@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 4,
+  "id": "starter-040",
+  "packId": "depot",
+  "title": "Pop, pop",
+  "instruction": "Bump, through. The same two commands open either balloon.",
+  "width": 3,
+  "height": 7,
+  "robot": {
+    "x": 1,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 1,
+    "y": 1
+  },
+  "dock": {
+    "x": 1,
+    "y": 6
+  },
+  "walls": [
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 0,
+      "y": 2
+    },
+    {
+      "x": 2,
+      "y": 4
+    },
+    {
+      "x": 0,
+      "y": 4
+    }
+  ],
+  "balloons": [
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 1,
+      "y": 4
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "action",
+    "procedure1"
+  ],
+  "instructionLimit": 6,
+  "procedureSlots": 2,
+  "parCommands": 8
+}

@@ -1,0 +1,53 @@
+{
+  "purpose": "Rule 6 of docs/agents/PROTOCOL.md: no rejection without a fixture. Every sheet that was turned down is kept here so the same round cannot happen twice, and so the drawing side has 'not like these' instead of 'better'.",
+  "command": "python3 tool/art_regressions.py",
+  "fixtures": [
+    {
+      "file": "wall-impasto-4e2b660.png",
+      "from": "agent/raster-wall-sheet-v2 @ 4e2b660",
+      "date": "2026-09-02",
+      "reason": "Uniform impasto edge to edge: maximum high-frequency energy and no drawing. Tuned to a metric that asked for detail without asking where it went.",
+      "caught": "metric",
+      "by": "calm_fraction 0.0 < 0.20 on variants 2 and 3; concentration 1.84-1.98 < 2.2",
+      "args": [
+        "--cells",
+        "3",
+        "--block",
+        "--reference",
+        "docs/art/wall-reference.png"
+      ]
+    },
+    {
+      "file": "wall-sparse-99501fa.png",
+      "from": "agent/raster-wall-sheet-v2 @ 99501fa",
+      "date": "2026-09-02",
+      "reason": "The opposite failure and the same cause. A nearly blank face carrying a few floating scratches, a stray dark diamond and a zigzag that reads as a twig in mid-air. It clears every threshold precisely because it is nearly blank, and it is within the painter's own variance of the wall the code already draws: the front face is empty and nothing says what the wall is made of.",
+      "caught": "eyes",
+      "by": "no number separates it from acceptable work, and the obvious candidate has now been tried and refuted rather than merely deferred. With wall-reference.png realigned to the 512 cell pitch, its own three cells agree to within 0.056 \u2014 so the 16.94 spread the distance-from-code gate was calibrated against was registration error entirely. On the corrected basis this sheet sits 18.7-20.7 from the code and the impasto sheet 23.1-23.9: both far away, both rejected. Distance from the code reports difference, not quality.",
+      "args": [
+        "--cells",
+        "3",
+        "--block",
+        "--reference",
+        "docs/art/wall-reference.png"
+      ]
+    },
+    {
+      "file": "paper-seam-before.png",
+      "from": "assets/art/bg/paper-1..2.png @ eded965",
+      "date": "2026-09-03",
+      "reason": "Two good drawings that did not tile. The six joins the checker creates stepped by up to 3.79 levels, coherently along the whole 512px edge, against an interior signed-step deviation of 0.13 -- 29x, and in one direction at once, which is what the eye turns into a line rather than into noise.",
+      "caught": "measurement, then confirmed by eye at 1:1 and unmistakably at 16x",
+      "fixed_by": "tool/make_seamless.py, which corrects the edges without redrawing: worst join 0.09 levels, block sd and frequency profile unchanged"
+    },
+    {
+      "file": "floor-surface-2026-09-03.png",
+      "from": "assets/art/floor/floor-1..6.png @ 500687c",
+      "date": "2026-09-03",
+      "reason": "Right colour, right tone gap, right total variance -- and all of it at coarse scale. Top row is four clean reference faces, bottom row is floor-1..4 at the same size: the reference has pores, pits and paper tooth, these are airbrushed cloud.",
+      "caught": "measurement at matched scale, then confirmed side by side",
+      "numbers": "Resampled to the reference's 193px cell: residual after blur 1 is 0.35-0.53 against the reference's 1.14-1.46; luma range 25 against 77. Pixels at least 5 levels darker than their local background: 0.01-0.45% against 5.0-8.4%. Pixels at least 10 levels darker: zero against 0.26-0.38%.",
+      "my_fault": "The request gave residual targets without saying at what scale to measure them. Measured at 512 they looked met; the residual after a fixed blur radius is scale-dependent and the targets were the reference's own 193px cell."
+    }
+  ]
+}

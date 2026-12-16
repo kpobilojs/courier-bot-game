@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "id": "starter-011",
+  "packId": "starter",
+  "title": "Equal corridors",
+  "instruction": "Each open corridor has the same length. Reuse one procedure through the turns.",
+  "width": 6,
+  "height": 7,
+  "robot": {
+    "x": 0,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 0,
+    "y": 3
+  },
+  "dock": {
+    "x": 3,
+    "y": 6
+  },
+  "walls": [
+    {
+      "x": 3,
+      "y": 2
+    },
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 2,
+      "y": 4
+    },
+    {
+      "x": 1,
+      "y": 4
+    },
+    {
+      "x": 0,
+      "y": 4
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action",
+    "procedure1"
+  ],
+  "instructionLimit": 7,
+  "procedureSlots": 3,
+  "parCommands": 10
+}

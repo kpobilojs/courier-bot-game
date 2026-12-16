@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 2,
+  "id": "starter-002",
+  "packId": "starter",
+  "title": "Turn the corner",
+  "instruction": "Pick up the orange parcel. Turn right at the corner, then drop the parcel at the green delivery point.",
+  "instructionPinned": true,
+  "width": 4,
+  "height": 4,
+  "robot": {
+    "x": 0,
+    "y": 2,
+    "direction": "north"
+  },
+  "parcel": {
+    "x": 0,
+    "y": 1
+  },
+  "dock": {
+    "x": 2,
+    "y": 0
+  },
+  "walls": [],
+  "allowedCommands": [
+    "forward",
+    "right",
+    "action"
+  ],
+  "instructionLimit": 7,
+  "procedureSlots": 0,
+  "parCommands": 7
+}

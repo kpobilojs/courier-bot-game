@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "id": "starter-006",
+  "packId": "starter",
+  "title": "Two doors",
+  "instruction": "Two gaps in the wall, and only one of them is on your way.",
+  "width": 4,
+  "height": 5,
+  "robot": {
+    "x": 2,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 1,
+    "y": 0
+  },
+  "dock": {
+    "x": 0,
+    "y": 4
+  },
+  "walls": [
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 0,
+      "y": 2
+    },
+    {
+      "x": 3,
+      "y": 4
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action"
+  ],
+  "instructionLimit": 11,
+  "procedureSlots": 0,
+  "parCommands": 11
+}

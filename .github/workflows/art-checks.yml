@@ -1,0 +1,108 @@
+name: Art checks
+
+# This exists to take a person out of the mechanical half of an art review. Two
+# agents iterate on sprites asynchronously; if the arithmetic verdict waits for
+# a human to wake up, read a sheet and measure it, every round costs hours. Here
+# it costs seconds, and the failure text names the threshold in
+# docs/ART_SPEC.md that was missed and why that threshold exists.
+on:
+  pull_request:
+    paths:
+      - 'docs/art/**'
+      - 'tool/art_*.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sheets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - run: pip install --quiet pillow
+
+      - name: Whose turn is it
+        run: python3 tool/handoff.py --whose
+
+      # Rule 12 of docs/agents/PROTOCOL.md. Everything we ever turned down, put
+      # back through the thresholds we turned it down with -- so a loosening
+      # that would let a rejected sheet through fails here rather than shipping,
+      # and so the sheets rejected by judgement alone are named on every run
+      # instead of being quietly forgotten.
+      - name: Sheets we already rejected must stay rejected
+        run: python3 tool/art_regressions.py
+
+      - name: Prepare reports
+        run: mkdir -p .art-ci
+
+      # A wall does not tile, so it is judged on its inset block against the
+      # painter's own geometry; anything else is judged whole. Each invocation
+      # measures once and writes both machine-readable JSON and the human-facing
+      # verdict table from that same pass.
+      - name: Judge the wall sheets
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          status=0
+          for sheet in docs/art/review/*wall*sheet*.png; do
+            name="${sheet##*/}"
+            stem="${name%.png}"
+            echo "::group::$sheet"
+            python3 tool/art_metrics.py "$sheet" --block \
+              --reference docs/art/wall-reference.png --check \
+              --json-out ".art-ci/${stem}.json" \
+              --summary-out ".art-ci/${stem}.md" || status=1
+            echo "::endgroup::"
+          done
+          exit $status
+
+      - name: Judge every other sheet
+        if: always()
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          status=0
+          for sheet in docs/art/review/*sheet*.png; do
+            case "$sheet" in *wall*) continue ;; esac
+            name="${sheet##*/}"
+            stem="${name%.png}"
+            echo "::group::$sheet"
+            python3 tool/art_metrics.py "$sheet" --check \
+              --json-out ".art-ci/${stem}.json" \
+              --summary-out ".art-ci/${stem}.md" || status=1
+            echo "::endgroup::"
+          done
+          exit $status
+
+      - name: Publish art verdicts
+        if: always()
+        run: |
+          {
+            echo '## Art acceptance verdicts'
+            echo
+            mapfile -d '' reports < <(find .art-ci -maxdepth 1 -name '*.md' -print0 | sort -z)
+            if ((${#reports[@]} == 0)); then
+              echo 'No review sheets matched this run.'
+            else
+              for report in "${reports[@]}"; do
+                cat "$report"
+                echo
+              done
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Preserve failed review evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: art-review-${{ github.run_id }}
+          if-no-files-found: ignore
+          path: |
+            docs/art/review/*.png
+            .art-ci/**

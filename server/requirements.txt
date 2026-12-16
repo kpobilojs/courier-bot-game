@@ -1,0 +1,5 @@
+# Pinned, because this service is unattended and always-on: an unpinned
+# dependency turns a redeploy into a surprise. Bumping these is a deliberate
+# change with a deploy behind it.
+fastapi==0.118.0
+uvicorn==0.37.0

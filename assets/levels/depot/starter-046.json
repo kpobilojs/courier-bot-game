@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 5,
+  "id": "starter-046",
+  "packId": "depot",
+  "title": "One turn you keep",
+  "instruction": "Turning yourself costs a command. The plate does the second corner for nothing.",
+  "width": 5,
+  "height": 5,
+  "robot": {
+    "x": 0,
+    "y": 4,
+    "direction": "north"
+  },
+  "parcel": {
+    "x": 3,
+    "y": 4
+  },
+  "dock": {
+    "x": 4,
+    "y": 0
+  },
+  "walls": [
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 3,
+      "y": 2
+    }
+  ],
+  "turntables": [
+    {
+      "x": 4,
+      "y": 4,
+      "turn": "left"
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action"
+  ],
+  "instructionLimit": 11,
+  "procedureSlots": 0,
+  "parCommands": 11
+}

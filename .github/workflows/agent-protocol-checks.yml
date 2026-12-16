@@ -1,0 +1,26 @@
+name: Agent protocol checks
+
+on:
+  pull_request:
+    paths:
+      - 'tool/handoff.py'
+      - 'tool/test_handoff.py'
+      - 'docs/agents/**'
+      - 'docs/art/turn.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  handoff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile and test the handoff state machine
+        run: |
+          python3 -m py_compile tool/handoff.py tool/test_handoff.py
+          python3 -m unittest -v tool/test_handoff.py

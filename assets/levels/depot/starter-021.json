@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 3,
+  "id": "starter-021",
+  "packId": "depot",
+  "title": "The long rink",
+  "instruction": "Three laps get you round the yard. Getting home from there is one command more.",
+  "width": 5,
+  "height": 7,
+  "robot": {
+    "x": 4,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 4,
+    "y": 6
+  },
+  "dock": {
+    "x": 2,
+    "y": 0
+  },
+  "walls": [
+    {
+      "x": 3,
+      "y": 1
+    },
+    {
+      "x": 2,
+      "y": 1
+    },
+    {
+      "x": 1,
+      "y": 1
+    },
+    {
+      "x": 3,
+      "y": 2
+    },
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 3,
+      "y": 3
+    },
+    {
+      "x": 2,
+      "y": 3
+    },
+    {
+      "x": 1,
+      "y": 3
+    },
+    {
+      "x": 3,
+      "y": 4
+    },
+    {
+      "x": 2,
+      "y": 4
+    },
+    {
+      "x": 1,
+      "y": 4
+    },
+    {
+      "x": 3,
+      "y": 5
+    },
+    {
+      "x": 2,
+      "y": 5
+    },
+    {
+      "x": 1,
+      "y": 5
+    },
+    {
+      "x": 3,
+      "y": 0
+    }
+  ],
+  "ice": [
+    {
+      "x": 4,
+      "y": 1
+    },
+    {
+      "x": 4,
+      "y": 2
+    },
+    {
+      "x": 4,
+      "y": 3
+    },
+    {
+      "x": 4,
+      "y": 4
+    },
+    {
+      "x": 4,
+      "y": 5
+    },
+    {
+      "x": 3,
+      "y": 6
+    },
+    {
+      "x": 2,
+      "y": 6
+    },
+    {
+      "x": 1,
+      "y": 6
+    },
+    {
+      "x": 0,
+      "y": 5
+    },
+    {
+      "x": 0,
+      "y": 4
+    },
+    {
+      "x": 0,
+      "y": 3
+    },
+    {
+      "x": 0,
+      "y": 2
+    },
+    {
+      "x": 0,
+      "y": 1
+    },
+    {
+      "x": 1,
+      "y": 0
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action",
+    "procedure1"
+  ],
+  "instructionLimit": 6,
+  "procedureSlots": 2,
+  "parCommands": 8
+}

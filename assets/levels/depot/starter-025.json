@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 3,
+  "id": "starter-025",
+  "packId": "depot",
+  "title": "Belt drive",
+  "instruction": "A conveyor carries the robot its own way. It does not turn it: the robot rides facing however it stepped on.",
+  "width": 5,
+  "height": 5,
+  "robot": {
+    "x": 0,
+    "y": 1,
+    "direction": "east"
+  },
+  "parcel": {
+    "x": 1,
+    "y": 1
+  },
+  "dock": {
+    "x": 2,
+    "y": 4
+  },
+  "walls": [],
+  "conveyors": [
+    {
+      "x": 2,
+      "y": 1,
+      "direction": "south"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "direction": "south"
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "direction": "south"
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action"
+  ],
+  "instructionLimit": 4,
+  "procedureSlots": 0,
+  "parCommands": 4
+}

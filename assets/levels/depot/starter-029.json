@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 3,
+  "id": "starter-029",
+  "packId": "depot",
+  "title": "Junction",
+  "instruction": "Two belts leave from here. Step on facing the right way and you need no turn at the far end.",
+  "width": 6,
+  "height": 6,
+  "robot": {
+    "x": 0,
+    "y": 0,
+    "direction": "east"
+  },
+  "parcel": {
+    "x": 1,
+    "y": 0
+  },
+  "dock": {
+    "x": 5,
+    "y": 5
+  },
+  "walls": [
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 3,
+      "y": 2
+    },
+    {
+      "x": 0,
+      "y": 4
+    },
+    {
+      "x": 1,
+      "y": 4
+    }
+  ],
+  "conveyors": [
+    {
+      "x": 2,
+      "y": 0,
+      "direction": "east"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "direction": "south"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "direction": "south"
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "direction": "east"
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "direction": "east"
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action"
+  ],
+  "instructionLimit": 11,
+  "procedureSlots": 0,
+  "parCommands": 11
+}

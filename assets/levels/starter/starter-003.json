@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 2,
+  "id": "starter-003",
+  "packId": "starter",
+  "title": "The long way",
+  "instruction": "Every turn is a command. The route that looks shortest is not always the shortest program.",
+  "width": 4,
+  "height": 5,
+  "robot": {
+    "x": 0,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 0,
+    "y": 2
+  },
+  "dock": {
+    "x": 3,
+    "y": 4
+  },
+  "walls": [],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action"
+  ],
+  "instructionLimit": 10,
+  "procedureSlots": 0,
+  "parCommands": 10
+}

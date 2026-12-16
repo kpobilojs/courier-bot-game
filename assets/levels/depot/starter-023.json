@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 3,
+  "id": "starter-023",
+  "packId": "depot",
+  "title": "Braking distance",
+  "instruction": "The wall is where the slide ends. Choose which wall.",
+  "width": 5,
+  "height": 6,
+  "robot": {
+    "x": 2,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 3,
+    "y": 4
+  },
+  "dock": {
+    "x": 4,
+    "y": 3
+  },
+  "walls": [
+    {
+      "x": 2,
+      "y": 5
+    },
+    {
+      "x": 3,
+      "y": 3
+    }
+  ],
+  "ice": [
+    {
+      "x": 2,
+      "y": 1
+    },
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 2,
+      "y": 3
+    },
+    {
+      "x": 2,
+      "y": 4
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action"
+  ],
+  "instructionLimit": 8,
+  "procedureSlots": 0,
+  "parCommands": 8
+}

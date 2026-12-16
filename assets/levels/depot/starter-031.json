@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 3,
+  "id": "starter-031",
+  "packId": "depot",
+  "title": "Two stages",
+  "instruction": "One belt feeds the next. Step on at the right place and both work for you.",
+  "width": 5,
+  "height": 7,
+  "robot": {
+    "x": 4,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 4,
+    "y": 1
+  },
+  "dock": {
+    "x": 0,
+    "y": 0
+  },
+  "walls": [
+    {
+      "x": 3,
+      "y": 1
+    },
+    {
+      "x": 3,
+      "y": 2
+    },
+    {
+      "x": 3,
+      "y": 3
+    },
+    {
+      "x": 3,
+      "y": 4
+    },
+    {
+      "x": 3,
+      "y": 5
+    },
+    {
+      "x": 2,
+      "y": 1
+    },
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 2,
+      "y": 3
+    },
+    {
+      "x": 2,
+      "y": 4
+    },
+    {
+      "x": 2,
+      "y": 5
+    },
+    {
+      "x": 1,
+      "y": 1
+    },
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 1,
+      "y": 3
+    },
+    {
+      "x": 1,
+      "y": 4
+    },
+    {
+      "x": 1,
+      "y": 5
+    },
+    {
+      "x": 2,
+      "y": 0
+    }
+  ],
+  "conveyors": [
+    {
+      "x": 3,
+      "y": 6,
+      "direction": "west"
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "direction": "west"
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "direction": "west"
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "direction": "north"
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "direction": "north"
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "direction": "north"
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action"
+  ],
+  "instructionLimit": 14,
+  "procedureSlots": 0,
+  "parCommands": 14
+}

@@ -1,0 +1,35 @@
+{
+  "turn": "codex",
+  "sides": [
+    "review",
+    "codex"
+  ],
+  "since": "2026-09-03T15:50:30+00:00",
+  "ref": "44df832de7c71f292ab59307db7dc5f3447bdd7b",
+  "verdict": "ACCEPT",
+  "note": "six plain tiles accepted, all inside the stated bands; next: assets/art/floor/cracked-1..4.png at 512, two light two dark, the same stones with one forked hairline crack that thins to nothing and runs off the edge",
+  "protocol": 1,
+  "state": "ready",
+  "task_id": "channel-smoke-20260903T073406Z",
+  "message_id": "ce1cfece-10a9-428e-a49f-35e5f84689a3",
+  "sequence": 22,
+  "round": 3,
+  "max_rounds": 8,
+  "reply_to": "6086e6aa-e868-4c9e-936d-ce8fcf478905",
+  "from": "review",
+  "to": "codex",
+  "kind": "ACCEPT",
+  "repo": "kpobilojs/courier-bot",
+  "branch": "master",
+  "claim_id": null,
+  "claimed_by": null,
+  "claimed_at": null,
+  "lease_until": null,
+  "last_completed": {
+    "message_id": "6086e6aa-e868-4c9e-936d-ce8fcf478905",
+    "sequence": 21,
+    "claim_id": "9f43f54d-c048-4e34-9f22-1bf979a10f71",
+    "completed_at": "2026-09-03T15:50:30+00:00"
+  },
+  "created_at": "2026-09-03T15:50:30+00:00"
+}

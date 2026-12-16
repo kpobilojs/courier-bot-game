@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 4,
+  "id": "starter-043",
+  "packId": "depot",
+  "title": "The brake",
+  "instruction": "The belt stops where the balloon is. That is the only brake it has, and it works once.",
+  "width": 4,
+  "height": 5,
+  "robot": {
+    "x": 3,
+    "y": 3,
+    "direction": "north"
+  },
+  "parcel": {
+    "x": 0,
+    "y": 2
+  },
+  "dock": {
+    "x": 1,
+    "y": 4
+  },
+  "walls": [
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 0,
+      "y": 1
+    },
+    {
+      "x": 0,
+      "y": 3
+    },
+    {
+      "x": 0,
+      "y": 4
+    },
+    {
+      "x": 2,
+      "y": 1
+    },
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 2,
+      "y": 4
+    },
+    {
+      "x": 3,
+      "y": 4
+    }
+  ],
+  "ice": [
+    {
+      "x": 3,
+      "y": 2
+    },
+    {
+      "x": 3,
+      "y": 1
+    }
+  ],
+  "conveyors": [
+    {
+      "x": 3,
+      "y": 0,
+      "direction": "west"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "direction": "west"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "direction": "south"
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "direction": "south"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "direction": "south"
+    }
+  ],
+  "balloons": [
+    {
+      "x": 1,
+      "y": 3
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action"
+  ],
+  "instructionLimit": 10,
+  "procedureSlots": 0,
+  "parCommands": 10
+}

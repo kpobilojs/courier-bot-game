@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "id": "starter-005",
+  "packId": "starter",
+  "title": "Route around",
+  "instruction": "The direct route is blocked. Use turns to guide the parcel around the wall.",
+  "width": 4,
+  "height": 4,
+  "robot": {
+    "x": 0,
+    "y": 3,
+    "direction": "east"
+  },
+  "parcel": {
+    "x": 0,
+    "y": 2
+  },
+  "dock": {
+    "x": 3,
+    "y": 0
+  },
+  "walls": [
+    {
+      "x": 1,
+      "y": 3
+    },
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 2,
+      "y": 2
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action"
+  ],
+  "instructionLimit": 10,
+  "procedureSlots": 0,
+  "parCommands": 10
+}

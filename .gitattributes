@@ -1,0 +1,8 @@
+# The handoff threads are append-only. If both agents appended at once, keeping
+# both blocks is always right and picking a side is always wrong, so let git do
+# it rather than making whoever pulls second decide.
+docs/art/HANDOFF.md merge=union
+docs/agents/**/HANDOFF.md merge=union
+
+# Sheets and goldens are binary; a textual merge of one is never wanted.
+*.png binary

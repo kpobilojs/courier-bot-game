@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 4,
+  "id": "starter-044",
+  "packId": "depot",
+  "title": "Twice in a row",
+  "instruction": "Turn, burst, go. The same three commands cover one square here and five down the ice.",
+  "width": 3,
+  "height": 6,
+  "robot": {
+    "x": 0,
+    "y": 1,
+    "direction": "north"
+  },
+  "parcel": {
+    "x": 0,
+    "y": 0
+  },
+  "dock": {
+    "x": 2,
+    "y": 5
+  },
+  "walls": [
+    {
+      "x": 2,
+      "y": 0
+    }
+  ],
+  "ice": [
+    {
+      "x": 1,
+      "y": 1
+    },
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 1,
+      "y": 3
+    },
+    {
+      "x": 1,
+      "y": 4
+    }
+  ],
+  "balloons": [
+    {
+      "x": 1,
+      "y": 0
+    },
+    {
+      "x": 1,
+      "y": 5
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action",
+    "procedure1"
+  ],
+  "instructionLimit": 7,
+  "procedureSlots": 3,
+  "parCommands": 10
+}

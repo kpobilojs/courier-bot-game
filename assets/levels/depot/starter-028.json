@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 3,
+  "id": "starter-028",
+  "packId": "depot",
+  "title": "The long side",
+  "instruction": "The belt runs one side of the yard. Walking that side costs more than you have.",
+  "width": 5,
+  "height": 6,
+  "robot": {
+    "x": 4,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 4,
+    "y": 1
+  },
+  "dock": {
+    "x": 0,
+    "y": 0
+  },
+  "walls": [
+    {
+      "x": 3,
+      "y": 1
+    },
+    {
+      "x": 3,
+      "y": 2
+    },
+    {
+      "x": 3,
+      "y": 3
+    },
+    {
+      "x": 3,
+      "y": 4
+    },
+    {
+      "x": 2,
+      "y": 1
+    },
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 2,
+      "y": 3
+    },
+    {
+      "x": 2,
+      "y": 4
+    },
+    {
+      "x": 1,
+      "y": 1
+    },
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 1,
+      "y": 3
+    },
+    {
+      "x": 1,
+      "y": 4
+    },
+    {
+      "x": 2,
+      "y": 0
+    }
+  ],
+  "conveyors": [
+    {
+      "x": 3,
+      "y": 5,
+      "direction": "west"
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "direction": "west"
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "direction": "west"
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action"
+  ],
+  "instructionLimit": 15,
+  "procedureSlots": 0,
+  "parCommands": 15
+}

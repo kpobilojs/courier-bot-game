@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Courier Bot — Privacy</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    margin: 0 auto; padding: 2.5rem 1.25rem 4rem; max-width: 38rem;
+    background: #F3E9D4; color: #33241A;
+    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  h1 { font-size: 1.6rem; letter-spacing: -0.02em; margin: 0 0 0.25rem; }
+  h2 { font-size: 1.05rem; margin: 2rem 0 0.5rem; }
+  .sub { color: #8A7358; margin: 0 0 2rem; }
+  ul { padding-left: 1.2rem; }
+  code {
+    background: #FFE3A8; padding: 0.1em 0.35em; border-radius: 4px;
+    font-size: 0.9em;
+  }
+  footer { margin-top: 3rem; color: #8A7358; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+
+<h1>Privacy</h1>
+<p class="sub">Courier Bot — last updated 16 December 2026</p>
+
+<p>Short version: the game does not know who you are, and cannot find out.
+There is no account and no sign-in. Your progress stays on your own device and
+nowhere else; the handful of anonymous counts described below are the only
+thing that ever leaves it.</p>
+
+<h2>What stays on your device</h2>
+<p>Which levels you have finished, your best command count for each, the date
+you first opened the game, the language you picked, whether the game has
+already asked you for a review, in the Chrome extension your answer about the
+anonymous counts described below, and, on the website, whether you unlocked
+every level for testing. This is kept in your browser's local storage so the
+game remembers where you were. This record is never sent. The date in it never
+leaves your device either, though the number of levels that date has opened
+does, as described below. Clearing your browser's site data for this game
+erases it, and that is the only copy.</p>
+
+<h2>What is sent</h2>
+<p>If this build has measurement enabled, the game sends a short report when
+one of four things happens, and each report carries only what is listed with
+it:</p>
+<ul>
+  <li><strong>the game was opened</strong> — with the edition,
+      <code>full</code> or <code>demo</code>, and how many levels are open;</li>
+  <li><strong>a level was started</strong> — which level, by its code, such as
+      <code>starter-004</code>;</li>
+  <li><strong>a level was finished</strong> — which level, how many commands
+      the program used, and that level's target;</li>
+  <li><strong>a run ended without a delivery</strong> — which level, and the
+      reason: <code>blocked</code>, <code>invalidAction</code>,
+      <code>objectiveNotMet</code> or <code>carriedInLoop</code>.</li>
+</ul>
+
+<p><strong>The Chrome extension asks you first:</strong> it sends nothing, not
+even the report that the game was opened, unless you allow it, on its level
+list or on its About screen, and you can change your answer at any time on its
+About screen.</p>
+
+<p>Every report also carries the game's version number, such as
+<code>0.1.3</code>, and which kind of build sent it: <code>web</code> for the
+website, <code>extension</code> for the Chrome extension, <code>itch</code> for
+the version on itch.io, or <code>android</code> for an Android app. Builds made
+before that last detail was added do not send it.</p>
+
+<p><strong>How many levels are open</strong> is 25 on the day your browser
+first opens the game, plus one for each calendar day since, up to every level
+the build has: 50 in the full game, while the demo, which has 13 levels, always
+says 13. On itch.io every level is open from the first minute, so there this
+number is always 50 and says nothing at all about days; that is the one place
+the calendar does not run. Whatever the build, a copy unlocked for testing
+sends no reports at all, this count included. So in the full game,
+until it reaches 50, it is a count of days in disguise: with the hour the report
+arrives, it tells us roughly when that browser first opened the game — though
+not who. We use it to tell a level people stop on from a level the calendar had
+not yet opened for them.</p>
+
+<p>That is the complete list. No report carries an account, a device
+identifier, a cookie or a session identifier. The one thing that can tie
+reports to a browser is that count: read with the day a report arrives, it
+points back to the day that browser first opened the game, so for up to 25 days
+the <code>opened</code> reports from browsers that started on the same day can
+be put together. When few people started on a given day, that group can be a
+single browser's visits, though nothing in it says whose. On itch.io, where
+that count is always 50, not even this applies: nothing in those reports points
+back to a browser at all. The other three
+reports carry nothing of the kind. We cannot count how many people play: the
+most the reports show is how many different first days there were, and how many
+times each level was started and finished.</p>
+
+<p>Apart from that count of days, a report carries no time of any kind: no
+date, no clock time, no timestamp. What we write down is the hour it reached
+us, rounded down, and never the minute or the second. Two reports that arrive
+together are stored no differently from two an hour apart, so arriving together
+says nothing about whether one person sent both. We keep the hour at all
+because it is what tells us whether a level got harder on the day we changed
+it.</p>
+
+<p>We do this to answer one question: which level do people stop on. That tells
+us which levels are unclear, and it is the only way a game made by one person
+finds that out.</p>
+
+<h2>What is never collected</h2>
+<p>No name, e-mail address, phone number, contacts, advertising identifier or
+payment details. No text you type. The commands you write are never sent — only
+how many of them there were.</p>
+
+<p>Nothing about where you are: the game never asks your browser for a
+location, never works one out, and never sends or stores one. The one thing
+that touches this is the IP address every request on the internet carries. Our
+hosting sees it in transit and our code receives it, as any server does; it is
+not stored, and nothing is derived from it. The paragraph on hosting below says
+so in full.</p>
+
+<h2>Third parties</h2>
+<p>No advertising, no analytics SDK, no social widgets, no trackers. The game
+loads everything it needs — code, fonts, levels — from its own files, never
+from anyone else's. Chrome extensions may not load remote code, and this one
+does not: its files are all inside it. The website's files are served by GitHub
+Pages, and GitHub logs the IP address of every visit to the website for
+security, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">its own privacy statement</a>.</p>
+
+<p>The reports above, in a build that sends them, go to the one address that
+build was given when it was made, the only request the game makes by itself.
+That is our own code (the <code>server/</code> directory of the game's source),
+running on a hosting provider. The provider handles the connection, and so
+technically sees the IP address a request comes from while it is in transit,
+and our code receives it with the request, as any server does. We do not store
+IP addresses. Nothing is sold, shared or handed to anyone for their own use. A
+build made without that address, which is what the public source produces by
+default, sends no reports at all.</p>
+
+<p>One other address exists, and only your own tap reaches it. After some
+levels the Chrome extension offers to let you rate it; pressing that button
+opens this game's page in the Chrome Web Store, in a new tab. Nothing is sent
+with it, and the store is not told which page you came from. Pressing nothing
+reaches nothing.</p>
+
+<p>The use of information received from the Courier Bot extension adheres to
+the Chrome Web Store User Data Policy, including the
+<a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use">Limited Use requirements</a>.
+Reports from the website are handled the same way.</p>
+
+<h2>Children</h2>
+<p>The game is not directed at children, collects nothing that could identify
+anyone of any age, and shows no advertising.</p>
+
+<h2>Changes</h2>
+<p>If what is collected ever changes, this page changes with it before the
+build that collects it ships — never after — and the date above moves. The list
+above is already written for measurement being switched on, so the build that
+starts reporting adds nothing to it.</p>
+
+<footer>
+Courier Bot is published by The Courier Bot Authors. Questions about this page
+or the game: open an issue on the game's GitHub repository.
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 2,
+  "id": "starter-004",
+  "packId": "starter",
+  "title": "Count them out",
+  "instruction": "Only so many commands fit. Spend them where they take you furthest.",
+  "width": 3,
+  "height": 6,
+  "robot": {
+    "x": 1,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 1,
+    "y": 1
+  },
+  "dock": {
+    "x": 1,
+    "y": 5
+  },
+  "walls": [],
+  "allowedCommands": [
+    "forward",
+    "action"
+  ],
+  "instructionLimit": 7,
+  "procedureSlots": 0,
+  "parCommands": 7
+}

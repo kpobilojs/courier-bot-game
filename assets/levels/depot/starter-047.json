@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 5,
+  "id": "starter-047",
+  "packId": "depot",
+  "title": "Zig, then zag",
+  "instruction": "One plate turns right and the next turns left, so the whole weave is forwards.",
+  "width": 5,
+  "height": 6,
+  "robot": {
+    "x": 0,
+    "y": 5,
+    "direction": "north"
+  },
+  "parcel": {
+    "x": 2,
+    "y": 2
+  },
+  "dock": {
+    "x": 3,
+    "y": 0
+  },
+  "walls": [
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 0,
+      "y": 1
+    },
+    {
+      "x": 1,
+      "y": 1
+    },
+    {
+      "x": 1,
+      "y": 3
+    },
+    {
+      "x": 1,
+      "y": 4
+    },
+    {
+      "x": 1,
+      "y": 5
+    },
+    {
+      "x": 4,
+      "y": 1
+    },
+    {
+      "x": 4,
+      "y": 2
+    }
+  ],
+  "turntables": [
+    {
+      "x": 0,
+      "y": 2,
+      "turn": "right"
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "turn": "left"
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action"
+  ],
+  "instructionLimit": 10,
+  "procedureSlots": 0,
+  "parCommands": 10
+}

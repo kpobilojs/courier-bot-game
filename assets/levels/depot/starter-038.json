@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 4,
+  "id": "starter-038",
+  "packId": "depot",
+  "title": "Burst the ice",
+  "instruction": "Ice carries the robot to the balloon and throws it back. It only has to happen once.",
+  "width": 3,
+  "height": 7,
+  "robot": {
+    "x": 1,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 1,
+    "y": 0
+  },
+  "dock": {
+    "x": 1,
+    "y": 6
+  },
+  "walls": [
+    {
+      "x": 2,
+      "y": 3
+    },
+    {
+      "x": 0,
+      "y": 3
+    }
+  ],
+  "ice": [
+    {
+      "x": 1,
+      "y": 1
+    },
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 1,
+      "y": 4
+    },
+    {
+      "x": 1,
+      "y": 5
+    }
+  ],
+  "balloons": [
+    {
+      "x": 1,
+      "y": 3
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "action"
+  ],
+  "instructionLimit": 5,
+  "procedureSlots": 0,
+  "parCommands": 5
+}

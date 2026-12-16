@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 4,
+  "id": "starter-037",
+  "packId": "depot",
+  "title": "Two balloons",
+  "instruction": "Each one costs a command before it costs any distance.",
+  "width": 3,
+  "height": 7,
+  "robot": {
+    "x": 1,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 1,
+    "y": 1
+  },
+  "dock": {
+    "x": 1,
+    "y": 6
+  },
+  "walls": [
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 0,
+      "y": 2
+    },
+    {
+      "x": 2,
+      "y": 4
+    },
+    {
+      "x": 0,
+      "y": 4
+    }
+  ],
+  "balloons": [
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 1,
+      "y": 4
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "action"
+  ],
+  "instructionLimit": 10,
+  "procedureSlots": 0,
+  "parCommands": 10
+}

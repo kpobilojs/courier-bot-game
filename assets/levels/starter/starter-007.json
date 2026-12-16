@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 2,
+  "id": "starter-007",
+  "packId": "starter",
+  "title": "Reusable route",
+  "instruction": "Main has only 5 slots. Put two Forward commands in Procedure 1, then call P1 three times.",
+  "width": 3,
+  "height": 7,
+  "robot": {
+    "x": 1,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 1,
+    "y": 2
+  },
+  "dock": {
+    "x": 1,
+    "y": 6
+  },
+  "walls": [],
+  "allowedCommands": [
+    "forward",
+    "action",
+    "procedure1"
+  ],
+  "instructionLimit": 5,
+  "procedureSlots": 2,
+  "parCommands": 7
+}

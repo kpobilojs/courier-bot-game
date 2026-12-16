@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "id": "starter-001",
+  "packId": "starter",
+  "title": "First delivery",
+  "instruction": "Move to the orange parcel. Pick / Drop collects it and unloads it at the green delivery point.",
+  "instructionPinned": true,
+  "width": 3,
+  "height": 4,
+  "robot": {
+    "x": 1,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 1,
+    "y": 1
+  },
+  "dock": {
+    "x": 1,
+    "y": 3
+  },
+  "walls": [],
+  "allowedCommands": [
+    "forward",
+    "action"
+  ],
+  "instructionLimit": 5,
+  "procedureSlots": 0,
+  "parCommands": 5,
+  "demo": [
+    "forward",
+    "action",
+    "forward",
+    "forward",
+    "action"
+  ]
+}

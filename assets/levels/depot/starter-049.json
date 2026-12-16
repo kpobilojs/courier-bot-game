@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 5,
+  "id": "starter-049",
+  "packId": "depot",
+  "title": "The slide turns",
+  "instruction": "Ice keeps the facing you brought it. Only the rink that ends on a plate turns you.",
+  "width": 5,
+  "height": 5,
+  "robot": {
+    "x": 0,
+    "y": 0,
+    "direction": "east"
+  },
+  "parcel": {
+    "x": 4,
+    "y": 2
+  },
+  "dock": {
+    "x": 0,
+    "y": 4
+  },
+  "walls": [],
+  "turntables": [
+    {
+      "x": 4,
+      "y": 0,
+      "turn": "right"
+    }
+  ],
+  "ice": [
+    {
+      "x": 1,
+      "y": 0
+    },
+    {
+      "x": 2,
+      "y": 0
+    },
+    {
+      "x": 3,
+      "y": 0
+    },
+    {
+      "x": 3,
+      "y": 4
+    },
+    {
+      "x": 2,
+      "y": 4
+    },
+    {
+      "x": 1,
+      "y": 4
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action"
+  ],
+  "instructionLimit": 9,
+  "procedureSlots": 0,
+  "parCommands": 9
+}

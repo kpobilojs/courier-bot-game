@@ -1,0 +1,49 @@
+name: courier_bot
+description: A calm logic puzzle about programming a delivery robot.
+publish_to: none
+version: 0.1.3+1
+
+environment:
+  sdk: '>=3.11.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  http: ^1.2.0
+  shared_preferences: ^2.5.5
+
+dev_dependencies:
+  # Only for the in-memory preferences fake the daily-clock test uses.
+  shared_preferences_platform_interface: ^2.4.0
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/levels/starter/
+    - assets/levels/depot/
+    # Accepted raster materials (docs/art/BREAKDOWN.md). A missing file is not
+    # fatal: the painter retains a Canvas fallback for every material.
+    - assets/art/bg/
+    - assets/art/floor/
+    - assets/art/props/
+    - assets/art/robot/
+    # Cut to the glyphs the ARB files actually use by tool/l10n/pack_fonts.py.
+    # The engine's own font has no Devanagari, Bengali, Arabic or Han, and the
+    # web build cannot reach a font CDN, so without these scripts render as
+    # empty boxes.
+    #
+    # Assets, deliberately not a `fonts:` declaration. A declared font is
+    # fetched at startup whatever the reader's language: every player was
+    # downloading 1.7 MB of faces for twelve scripts they cannot read. These
+    # are loaded at runtime instead, by lib/theme/script_fonts.dart, which
+    # reads faces.json and takes only what the screen needs. That file is not
+    # called manifest.json because a Chrome extension package may hold only
+    # one file by that name, and the extension's own manifest has it.
+    - assets/fonts/

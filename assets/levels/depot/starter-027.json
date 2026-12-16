@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 3,
+  "id": "starter-027",
+  "packId": "depot",
+  "title": "The depot",
+  "instruction": "Ice on two sides, a belt down the third, and one step that fits all three.",
+  "width": 6,
+  "height": 6,
+  "robot": {
+    "x": 0,
+    "y": 0,
+    "direction": "east"
+  },
+  "parcel": {
+    "x": 5,
+    "y": 0
+  },
+  "dock": {
+    "x": 0,
+    "y": 5
+  },
+  "walls": [
+    {
+      "x": 1,
+      "y": 1
+    },
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 1,
+      "y": 3
+    },
+    {
+      "x": 1,
+      "y": 4
+    },
+    {
+      "x": 2,
+      "y": 1
+    },
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 2,
+      "y": 3
+    },
+    {
+      "x": 2,
+      "y": 4
+    },
+    {
+      "x": 3,
+      "y": 1
+    },
+    {
+      "x": 3,
+      "y": 2
+    },
+    {
+      "x": 3,
+      "y": 3
+    },
+    {
+      "x": 3,
+      "y": 4
+    },
+    {
+      "x": 4,
+      "y": 1
+    },
+    {
+      "x": 4,
+      "y": 2
+    },
+    {
+      "x": 4,
+      "y": 3
+    },
+    {
+      "x": 4,
+      "y": 4
+    }
+  ],
+  "ice": [
+    {
+      "x": 1,
+      "y": 0
+    },
+    {
+      "x": 2,
+      "y": 0
+    },
+    {
+      "x": 3,
+      "y": 0
+    },
+    {
+      "x": 4,
+      "y": 0
+    },
+    {
+      "x": 4,
+      "y": 5
+    },
+    {
+      "x": 3,
+      "y": 5
+    },
+    {
+      "x": 2,
+      "y": 5
+    },
+    {
+      "x": 1,
+      "y": 5
+    }
+  ],
+  "conveyors": [
+    {
+      "x": 5,
+      "y": 1,
+      "direction": "south"
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "direction": "south"
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "direction": "south"
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "direction": "south"
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action",
+    "procedure1"
+  ],
+  "instructionLimit": 5,
+  "procedureSlots": 2,
+  "parCommands": 7
+}

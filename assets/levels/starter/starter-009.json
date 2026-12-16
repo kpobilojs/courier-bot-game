@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "id": "starter-009",
+  "packId": "starter",
+  "title": "Around the block",
+  "instruction": "One reusable route segment can carry the parcel around three sides of the block.",
+  "width": 3,
+  "height": 3,
+  "robot": {
+    "x": 0,
+    "y": 0,
+    "direction": "east"
+  },
+  "parcel": {
+    "x": 2,
+    "y": 0
+  },
+  "dock": {
+    "x": 0,
+    "y": 2
+  },
+  "walls": [
+    {
+      "x": 0,
+      "y": 1
+    },
+    {
+      "x": 1,
+      "y": 1
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "right",
+    "action",
+    "procedure1"
+  ],
+  "instructionLimit": 5,
+  "procedureSlots": 3,
+  "parCommands": 8
+}

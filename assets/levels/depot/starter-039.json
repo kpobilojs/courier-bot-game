@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 4,
+  "id": "starter-039",
+  "packId": "depot",
+  "title": "Loading bay",
+  "instruction": "There is a belt on the other side. It is going your way.",
+  "width": 5,
+  "height": 6,
+  "robot": {
+    "x": 2,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 2,
+    "y": 1
+  },
+  "dock": {
+    "x": 0,
+    "y": 5
+  },
+  "walls": [
+    {
+      "x": 4,
+      "y": 2
+    },
+    {
+      "x": 3,
+      "y": 2
+    },
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 0,
+      "y": 2
+    }
+  ],
+  "conveyors": [
+    {
+      "x": 2,
+      "y": 3,
+      "direction": "west"
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "direction": "west"
+    }
+  ],
+  "balloons": [
+    {
+      "x": 2,
+      "y": 2
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action"
+  ],
+  "instructionLimit": 8,
+  "procedureSlots": 0,
+  "parCommands": 8
+}

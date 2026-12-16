@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "id": "starter-012",
+  "packId": "starter",
+  "title": "Switchbacks",
+  "instruction": "Every long corridor is two tiles. Compress the route through the switchbacks.",
+  "width": 3,
+  "height": 7,
+  "robot": {
+    "x": 2,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 0,
+    "y": 0
+  },
+  "dock": {
+    "x": 2,
+    "y": 6
+  },
+  "walls": [
+    {
+      "x": 1,
+      "y": 1
+    },
+    {
+      "x": 2,
+      "y": 3
+    },
+    {
+      "x": 1,
+      "y": 3
+    },
+    {
+      "x": 1,
+      "y": 5
+    },
+    {
+      "x": 0,
+      "y": 5
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action",
+    "procedure1"
+  ],
+  "instructionLimit": 11,
+  "procedureSlots": 2,
+  "parCommands": 13
+}

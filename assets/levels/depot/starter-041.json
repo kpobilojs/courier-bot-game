@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 4,
+  "id": "starter-041",
+  "packId": "depot",
+  "title": "Around and through",
+  "instruction": "Two balloons, a corner between them, and a step that only covers part of the way.",
+  "width": 3,
+  "height": 7,
+  "robot": {
+    "x": 1,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 1,
+    "y": 1
+  },
+  "dock": {
+    "x": 2,
+    "y": 6
+  },
+  "walls": [
+    {
+      "x": 2,
+      "y": 3
+    },
+    {
+      "x": 0,
+      "y": 3
+    },
+    {
+      "x": 1,
+      "y": 5
+    },
+    {
+      "x": 0,
+      "y": 5
+    }
+  ],
+  "balloons": [
+    {
+      "x": 1,
+      "y": 3
+    },
+    {
+      "x": 2,
+      "y": 5
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action",
+    "procedure1"
+  ],
+  "instructionLimit": 10,
+  "procedureSlots": 2,
+  "parCommands": 12
+}

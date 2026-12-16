@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 5,
+  "id": "starter-048",
+  "packId": "depot",
+  "title": "The same plate twice",
+  "instruction": "One plate is the only way in and out of the middle, and it turns whatever facing you bring it.",
+  "width": 5,
+  "height": 5,
+  "robot": {
+    "x": 2,
+    "y": 4,
+    "direction": "north"
+  },
+  "parcel": {
+    "x": 0,
+    "y": 2
+  },
+  "dock": {
+    "x": 2,
+    "y": 0
+  },
+  "walls": [
+    {
+      "x": 0,
+      "y": 1
+    },
+    {
+      "x": 1,
+      "y": 1
+    },
+    {
+      "x": 3,
+      "y": 1
+    },
+    {
+      "x": 4,
+      "y": 1
+    },
+    {
+      "x": 0,
+      "y": 3
+    },
+    {
+      "x": 1,
+      "y": 3
+    },
+    {
+      "x": 3,
+      "y": 3
+    },
+    {
+      "x": 4,
+      "y": 3
+    }
+  ],
+  "turntables": [
+    {
+      "x": 2,
+      "y": 2,
+      "turn": "left"
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action"
+  ],
+  "instructionLimit": 12,
+  "procedureSlots": 0,
+  "parCommands": 12
+}

@@ -1,0 +1,26 @@
+{
+  "Noto Nastaliq Urdu": {
+    "400": "NotoNastaliqUrdu-400.ttf",
+    "700": "NotoNastaliqUrdu-700.ttf"
+  },
+  "Noto Sans Arabic": {
+    "400": "NotoSansArabic-400.ttf",
+    "700": "NotoSansArabic-700.ttf"
+  },
+  "Noto Sans Bengali": {
+    "400": "NotoSansBengali-400.ttf",
+    "700": "NotoSansBengali-700.ttf"
+  },
+  "Noto Sans Devanagari": {
+    "400": "NotoSansDevanagari-400.ttf",
+    "700": "NotoSansDevanagari-700.ttf"
+  },
+  "Noto Sans JP": {
+    "400": "NotoSansJP-400.ttf",
+    "700": "NotoSansJP-700.ttf"
+  },
+  "Noto Sans SC": {
+    "400": "NotoSansSC-400.ttf",
+    "700": "NotoSansSC-700.ttf"
+  }
+}

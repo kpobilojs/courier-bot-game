@@ -1,0 +1,215 @@
+name: CI
+
+# This runs on a pull request that is **ready for review**, and not before.
+#
+# The reason is minutes. A pull request is where the work happens, and the work
+# is pushed many times: this file's own change landed over three pushes, which
+# under the old trigger was three full toolchain installs, three `pub get`s and
+# three test suites for one merge. The Flutter setup alone is most of each run.
+#
+# So the flow is: **open the pull request as a draft, push as much as you like,
+# and mark it ready when it is the last step before `master`.** A draft costs
+# nothing here. Marking it ready is the signal that the branch is meant to
+# merge, and that is the moment worth paying for.
+#
+# `synchronize` is deliberately kept, so a push to an already-ready pull
+# request still runs. Dropping it would be cheaper again and would be wrong:
+# the check would then belong to an older commit than the one being merged, and
+# a green tick against code nobody ran is worse than no tick at all.
+#
+# `workflow_dispatch` is the escape hatch -- re-run a job that died on a runner,
+# or check a draft on purpose, without toggling its state.
+#
+# A pull request that changes only `docs/`, `server/` or Markdown at the
+# repository root still runs, and still runs the checks that need no
+# Flutter -- the documents against the code, the endpoint's tests (with its
+# pinned Python requirements), the tests of the report that reads what it
+# stores, the translations against the English and the fonts against the
+# translations. It skips everything from
+# "Set up Flutter" down, because nothing there is read by the tests or the
+# build. The analyzer is the exception to watch: it reads every
+# Dart file in the repository, so a `.dart` file, `pubspec.yaml` or
+# `analysis_options.yaml` anywhere -- `docs/` and `server/` included -- runs the
+# Flutter steps whatever else the pull request touches. The check still reports,
+# so the pull request shows a green tick for what was actually checked rather
+# than nothing.
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  flutter:
+    # A manual dispatch has no pull request attached, so `draft` is empty rather
+    # than false; naming both keeps the escape hatch working.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      # Two commits deep, so the merge commit a pull request is tested as has
+      # its first parent -- the base branch as it stands -- to diff against.
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+
+      # Decides whether the Flutter steps below run. Anything it cannot decide
+      # runs them: a manual dispatch, a diff that fails, an empty diff, any Dart
+      # file or package configuration wherever it is, or any path outside the
+      # list. Renames are split into a delete and an add, so
+      # moving a file out of lib/ into docs/ still counts as touching lib/.
+      - name: Decide whether Flutter is needed
+        id: scope
+        run: |
+          set -uo pipefail
+          needed=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] &&
+             files=$(git diff --no-renames --name-only HEAD^1 HEAD) &&
+             [ -n "$files" ]; then
+            needed=false
+            while IFS= read -r path; do
+              case "$path" in
+                *.dart|pubspec.*|*/pubspec.*|analysis_options.yaml|*/analysis_options.yaml)
+                  needed=true ;;
+                docs/*|server/*) ;;
+                */*) needed=true ;;
+                *.md) ;;
+                *) needed=true ;;
+              esac
+            done <<< "$files"
+          fi
+          echo "needed=$needed" >> "$GITHUB_OUTPUT"
+          if [ "$needed" = true ]; then
+            echo 'Flutter steps will run.'
+          else
+            echo 'Only docs/, server/ or root Markdown changed; Flutter steps are skipped.'
+          fi
+
+      # Before the Flutter steps: it needs no toolchain, it is the cheapest
+      # check in the file, and a document that disagrees with the code is worth
+      # knowing about whether or not the tests pass.
+      - name: Check the documents against the code
+        run: python3 tool/check_docs.py
+
+      # The endpoint's HTTP tests (`server/test_main.py`) need its web
+      # framework, so the pinned requirements are installed here -- the same
+      # `pip install` a deploy of the endpoint runs, a handful of wheels and
+      # nothing to compile. Without them those tests skip, which is right on a laptop and
+      # wrong here, so COURIER_HTTP_TESTS turns the skip into a failure.
+      #
+      # 3.14, because that is the Python the endpoint was deployed on. The
+      # toolcache on the runner already holds it, so this downloads nothing.
+      - name: Set up Python for the endpoint
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+
+      - name: Install the endpoint's pinned dependencies
+        run: python -m pip install -r server/requirements.txt
+
+      # Free of Flutter too, and it is the check that stops the endpoint and
+      # the game drifting apart: the four events are declared in Dart and
+      # enforced again in Python, and nothing but this holds them together.
+      # It also holds each field's accepted values to the code that produces
+      # them, and runs `server/main.py` itself.
+      - name: Test the analytics endpoint
+        env:
+          COURIER_HTTP_TESTS: required
+        run: python -m unittest discover -s server
+
+      # The reader for what that endpoint stores. Toolchain-free and well under
+      # a second: it is the check that the drop-off curve is still counted by
+      # catalogue position rather than by level id (D-055), and it reads the
+      # real catalogue and the endpoint's schema to do it.
+      - name: Test the analytics report
+        run: python3 -m unittest discover -s tool -p test_events_report.py
+
+      # Every locale carries the same keys and the same placeholders as the
+      # English, and every plural has exactly the forms its language uses.
+      # docs/ARCHITECTURE.md has long called this the gate on every locale, and
+      # nothing ran it: a dropped `{count}` would have reached the build.
+      # Standard library only, and a fraction of a second.
+      - name: Check every translation against the English
+        run: python3 tool/l10n/check_translations.py
+
+      # The check above and the font cutter both read plurals through a
+      # hand-written parser. These pin what it accepts and refuses, so a change
+      # to it cannot quietly make the gate pass everything.
+      - name: Test the plural reader
+        run: python3 -m unittest discover -s tool/l10n -p test_plurals.py
+
+      # Every character a locale can show, and every language's own name in
+      # the picker, must be in the face bundled for its script. What it
+      # catches is silent otherwise: a string added without re-cutting the
+      # fonts ships as empty boxes that no English-reading reviewer sees.
+      #
+      # It reads the cut fonts with fontTools, the one thing on this side of
+      # "Set up Flutter" that is not in the standard library. One pinned wheel
+      # is a few seconds, so it is installed rather than the check skipped. It
+      # goes into a throwaway virtual environment rather than the runner's own
+      # Python, which Ubuntu marks as externally managed (PEP 668), and which
+      # every other step here uses as it comes.
+      - name: Check the bundled fonts can draw every string
+        run: |
+          python3 -m venv "$RUNNER_TEMP/fonts"
+          "$RUNNER_TEMP/fonts/bin/pip" install --quiet --disable-pip-version-check fonttools==4.65.0
+          "$RUNNER_TEMP/fonts/bin/python" tool/l10n/pack_fonts.py --check
+
+      - name: Set up Flutter
+        if: steps.scope.outputs.needed == 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Resolve dependencies
+        if: steps.scope.outputs.needed == 'true'
+        run: flutter pub get
+
+      - name: Check formatting
+        if: steps.scope.outputs.needed == 'true'
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Analyze
+        if: steps.scope.outputs.needed == 'true'
+        run: |
+          set +e
+          dart analyze --format=machine > /tmp/analyze.txt
+          status=$?
+          cat /tmp/analyze.txt
+          if [ "$status" -ne 0 ]; then
+            python3 - <<'PY'
+          from pathlib import Path
+          for line in Path('/tmp/analyze.txt').read_text().splitlines():
+              parts = line.split('|', 7)
+              if len(parts) != 8:
+                  continue
+              severity, kind, code, file, row, column, length, message = parts
+              level = 'error' if severity == 'ERROR' else 'warning'
+              message = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print(f'::{level} file={file},line={row},col={column}::{code}: {message}')
+          PY
+            exit "$status"
+          fi
+
+      - name: Test
+        if: steps.scope.outputs.needed == 'true'
+        run: flutter test --reporter expanded
+
+      # The URL unlock is a compile-time flag, so its "on" behaviour cannot be
+      # reached by the run above -- the tests for it skip themselves there.
+      # This pass compiles them with the flag the web deploy uses.
+      - name: Test the unlockable build
+        if: steps.scope.outputs.needed == 'true'
+        run: |
+          flutter test --reporter expanded \
+            --dart-define=COURIER_URL_UNLOCK=true \
+            test/persistence/url_unlock_enabled_test.dart

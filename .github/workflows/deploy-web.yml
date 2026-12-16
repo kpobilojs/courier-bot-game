@@ -1,0 +1,125 @@
+name: Deploy web build to GitHub Pages
+
+# Run by hand. Before the first run, enable GitHub Pages for this repository
+# with "GitHub Actions" as the source (Settings -> Pages); until then the deploy
+# step has nowhere to go. To publish on every merge instead, add
+#
+#   push:
+#     branches: [master]
+#     paths-ignore: ['docs/**', 'server/**', '*.md']
+#
+# under `on:` -- the same list `ci.yml` skips Flutter for. Markdown is ignored
+# at the repository root only: README.md files sit inside asset directories
+# that pubspec.yaml bundles whole, so a `**.md` pattern would let a real change
+# to the bundle go unpublished.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      # A project page is served from /<repository>/, so the base href is the
+      # repository's name. A base href that does not match the path serves a
+      # blank page.
+      #
+      # --wasm because it is measurably lighter, measured over a whole first
+      # load of the real site with everything counted: 7.26 MB against 9.40 MB,
+      # and the largest single file drops from a 5.18 MB CanvasKit to a 3.43 MB
+      # skwasm. It costs nothing in reach -- the build still emits main.dart.js,
+      # so a browser without WasmGC falls back to it.
+      #
+      # --no-web-resources-cdn stays. It is what keeps the renderer on this
+      # site instead of gstatic, and an app that will not start at all when a
+      # third party is unreachable is worse than a heavy one.
+      #
+      # COURIER_URL_UNLOCK is what lets `?open=all` on this site skip the
+      # calendar, so the levels a fortnight away can be played and reviewed
+      # today; `?open=days` puts the calendar back. It is set here and nowhere
+      # else -- tool/build_extension.sh does not pass it, so a packed extension
+      # ignores the parameter entirely.
+      #
+      # COURIER_CONTACT_URL is this repository's issue tracker, which is where
+      # the About screen's "Questions, problems or ideas" row leads.
+      #
+      # COURIER_ANALYTICS_ENDPOINT is optional, read from a repository variable
+      # so that turning measurement on is a settings change rather than a
+      # commit (D-068). **It is not set in the public repository, so this build
+      # reports nothing**: the flag is not passed at all and the game's default
+      # is NoAnalytics. Setting it also obliges a privacy page that matches.
+      # COURIER_SURFACE=web is what every report from this build would say it
+      # came from; a session on this site with `?open=all` in force reports
+      # nothing at all, whatever is set here.
+      #
+      # The https check is not tidiness. The address is compiled into the
+      # bundle, so a typo has to stop the build here rather than reach the
+      # site.
+      - name: Build web app
+        env:
+          BASE_HREF: /${{ github.event.repository.name }}/
+          CONTACT_URL: ${{ github.server_url }}/${{ github.repository }}/issues
+          ANALYTICS_ENDPOINT: ${{ vars.COURIER_ANALYTICS_ENDPOINT }}
+        run: |
+          set -euo pipefail
+          endpoint="${ANALYTICS_ENDPOINT:-}"
+          defines=(
+            --dart-define=COURIER_URL_UNLOCK=true
+            --dart-define=COURIER_SURFACE=web
+            "--dart-define=COURIER_CONTACT_URL=$CONTACT_URL"
+          )
+          if [ -n "$endpoint" ]; then
+            case "$endpoint" in
+              https://*) ;;
+              *)
+                echo "COURIER_ANALYTICS_ENDPOINT must be an https:// URL." >&2
+                exit 1
+                ;;
+            esac
+            defines+=("--dart-define=COURIER_ANALYTICS_ENDPOINT=$endpoint")
+            echo "This build reports to $endpoint, as surface web"
+          else
+            echo 'No analytics endpoint configured; this build reports nothing.'
+          fi
+          flutter build web --wasm --release --no-web-resources-cdn \
+            "${defines[@]}" \
+            --base-href "$BASE_HREF"
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/web
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "id": "starter-014",
+  "packId": "depot",
+  "title": "Everything you have",
+  "instruction": "The same four-step block does three of the legs — turn between the calls to aim it.",
+  "width": 4,
+  "height": 7,
+  "robot": {
+    "x": 3,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 1,
+    "y": 1
+  },
+  "dock": {
+    "x": 0,
+    "y": 6
+  },
+  "walls": [
+    {
+      "x": 3,
+      "y": 2
+    },
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 1,
+      "y": 4
+    },
+    {
+      "x": 0,
+      "y": 4
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action",
+    "procedure1"
+  ],
+  "instructionLimit": 9,
+  "procedureSlots": 4,
+  "parCommands": 13
+}

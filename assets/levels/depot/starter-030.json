@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 3,
+  "id": "starter-030",
+  "packId": "depot",
+  "title": "Free ride",
+  "instruction": "One side of the yard is a belt. The step you repeat only has to cover the others.",
+  "width": 5,
+  "height": 5,
+  "robot": {
+    "x": 0,
+    "y": 0,
+    "direction": "east"
+  },
+  "parcel": {
+    "x": 2,
+    "y": 0
+  },
+  "dock": {
+    "x": 0,
+    "y": 4
+  },
+  "walls": [
+    {
+      "x": 1,
+      "y": 1
+    },
+    {
+      "x": 2,
+      "y": 1
+    },
+    {
+      "x": 3,
+      "y": 1
+    },
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 3,
+      "y": 2
+    },
+    {
+      "x": 1,
+      "y": 3
+    },
+    {
+      "x": 2,
+      "y": 3
+    },
+    {
+      "x": 3,
+      "y": 3
+    },
+    {
+      "x": 0,
+      "y": 2
+    }
+  ],
+  "conveyors": [
+    {
+      "x": 4,
+      "y": 1,
+      "direction": "south"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "direction": "south"
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "direction": "south"
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action",
+    "procedure1"
+  ],
+  "instructionLimit": 9,
+  "procedureSlots": 2,
+  "parCommands": 11
+}

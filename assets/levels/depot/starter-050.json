@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 5,
+  "id": "starter-050",
+  "packId": "depot",
+  "title": "Round the ring",
+  "instruction": "The corner plates hand the block back rotated, so one body walks a different side each call.",
+  "width": 5,
+  "height": 5,
+  "robot": {
+    "x": 0,
+    "y": 4,
+    "direction": "north"
+  },
+  "parcel": {
+    "x": 0,
+    "y": 2
+  },
+  "dock": {
+    "x": 4,
+    "y": 2
+  },
+  "walls": [
+    {
+      "x": 1,
+      "y": 1
+    },
+    {
+      "x": 2,
+      "y": 1
+    },
+    {
+      "x": 3,
+      "y": 1
+    },
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 3,
+      "y": 2
+    },
+    {
+      "x": 1,
+      "y": 3
+    },
+    {
+      "x": 2,
+      "y": 3
+    },
+    {
+      "x": 3,
+      "y": 3
+    }
+  ],
+  "turntables": [
+    {
+      "x": 0,
+      "y": 0,
+      "turn": "right"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "turn": "right"
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action",
+    "procedure1"
+  ],
+  "instructionLimit": 7,
+  "procedureSlots": 2,
+  "parCommands": 9
+}

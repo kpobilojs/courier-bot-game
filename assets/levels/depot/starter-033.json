@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 3,
+  "id": "starter-033",
+  "packId": "depot",
+  "title": "The crossing",
+  "instruction": "The wall runs the width of the yard. The belt is the only way over.",
+  "width": 5,
+  "height": 7,
+  "robot": {
+    "x": 4,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 4,
+    "y": 1
+  },
+  "dock": {
+    "x": 0,
+    "y": 0
+  },
+  "walls": [
+    {
+      "x": 2,
+      "y": 0
+    },
+    {
+      "x": 2,
+      "y": 1
+    },
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 2,
+      "y": 3
+    },
+    {
+      "x": 2,
+      "y": 4
+    },
+    {
+      "x": 2,
+      "y": 5
+    },
+    {
+      "x": 3,
+      "y": 2
+    },
+    {
+      "x": 3,
+      "y": 3
+    }
+  ],
+  "conveyors": [
+    {
+      "x": 3,
+      "y": 6,
+      "direction": "west"
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "direction": "west"
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "direction": "west"
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action"
+  ],
+  "instructionLimit": 17,
+  "procedureSlots": 0,
+  "parCommands": 17
+}

@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 3,
+  "id": "starter-026",
+  "packId": "depot",
+  "title": "Corner belt",
+  "instruction": "Belts can turn. The robot does not: it is put down at the far end facing exactly the way it stepped on.",
+  "width": 5,
+  "height": 6,
+  "robot": {
+    "x": 4,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 4,
+    "y": 1
+  },
+  "dock": {
+    "x": 0,
+    "y": 5
+  },
+  "walls": [
+    {
+      "x": 3,
+      "y": 1
+    },
+    {
+      "x": 3,
+      "y": 2
+    },
+    {
+      "x": 4,
+      "y": 4
+    },
+    {
+      "x": 1,
+      "y": 4
+    },
+    {
+      "x": 2,
+      "y": 0
+    },
+    {
+      "x": 2,
+      "y": 1
+    }
+  ],
+  "conveyors": [
+    {
+      "x": 4,
+      "y": 2,
+      "direction": "south"
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "direction": "west"
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "direction": "west"
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "direction": "south"
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "direction": "south"
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action"
+  ],
+  "instructionLimit": 7,
+  "procedureSlots": 0,
+  "parCommands": 7
+}

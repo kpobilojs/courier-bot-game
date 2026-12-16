@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 3,
+  "id": "starter-015",
+  "packId": "depot",
+  "title": "Slick floor",
+  "instruction": "The pale tiles are ice. Step onto them and the robot keeps going until the ice runs out.",
+  "width": 3,
+  "height": 7,
+  "robot": {
+    "x": 1,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 1,
+    "y": 0
+  },
+  "dock": {
+    "x": 1,
+    "y": 6
+  },
+  "walls": [],
+  "ice": [
+    {
+      "x": 1,
+      "y": 1
+    },
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 1,
+      "y": 3
+    },
+    {
+      "x": 1,
+      "y": 4
+    },
+    {
+      "x": 1,
+      "y": 5
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "action"
+  ],
+  "instructionLimit": 3,
+  "procedureSlots": 0,
+  "parCommands": 3
+}

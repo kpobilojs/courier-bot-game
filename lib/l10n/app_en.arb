@@ -1,0 +1,951 @@
+{
+  "@@locale": "en",
+  "appTitle": "Courier Bot",
+  "@appTitle": {
+    "description": "The game's name. Not translated."
+  },
+  "appTagline": "Program the robot. Deliver the parcel.",
+  "@appTagline": {
+    "description": "One line under the game's name on the level list."
+  },
+  "offlineFooter": "Progress is saved on this device. The game works offline.",
+  "@offlineFooter": {
+    "description": "Footer under the level list."
+  },
+  "language": "Language",
+  "@language": {
+    "description": "The globe on the level list, and the heading of the list of languages it opens. The languages themselves are named in their own scripts and are not translated."
+  },
+  "progressCount": "⁦{done} / {total}⁩",
+  "@progressCount": {
+    "description": "Solved levels out of all of them.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tagSolved": "Solved",
+  "@tagSolved": {
+    "description": "Badge on a level the player has finished."
+  },
+  "tagNotSolved": "Not solved",
+  "@tagNotSolved": {
+    "description": "Badge on a level not yet finished."
+  },
+  "tagSlots": "{count, plural, one{{count} slot} other{{count} slots}}",
+  "@tagSlots": {
+    "description": "Badge on a level card: how many commands the level's program may hold. Bundled levels have from 3 to 17.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagProcedure": "P1 ×{count}",
+  "@tagProcedure": {
+    "description": "How many slots the reusable P1 routine has.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "opensTomorrow": "Opens tomorrow",
+  "@opensTomorrow": {
+    "description": "A locked level that unlocks in a day."
+  },
+  "opensInDays": "{days, plural, one{Opens in {days} day} other{Opens in {days} days}}",
+  "@opensInDays": {
+    "description": "A locked level that unlocks in more than one day; a level one day away says opensTomorrow instead. {days} is never 1 but can be 21 or more, so write every branch as a sentence a player could read.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "levelCardSolved": "Level {number}, {title}. Solved.",
+  "@levelCardSolved": {
+    "description": "Screen-reader label for a finished level.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "levelCardNotSolved": "Level {number}, {title}. Not solved.",
+  "@levelCardNotSolved": {
+    "description": "Screen-reader label for an unfinished level.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "levelCardLocked": "Level {number}, {title}. Locked. {opens}.",
+  "@levelCardLocked": {
+    "description": "Screen-reader label for a locked level.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      },
+      "opens": {
+        "type": "String"
+      }
+    }
+  },
+  "consentTitle": "Help find the levels that are unclear?",
+  "@consentTitle": {
+    "description": "Heading of a card at the top of the level list, shown only by the Chrome extension, once, before it sends anything. It asks whether the game may send anonymous counts; the player answers Allow or No thanks. Warm and plain, a question between people, not legal language."
+  },
+  "consentBody": "The game would like to send a few anonymous counts: which levels are started, finished or failed, and how many are open. They help find the levels that are unclear. Nothing in them says who you are, and nothing is sent unless you allow it.",
+  "@consentBody": {
+    "description": "Under consentTitle. This is what the player agrees to, so every fact in it has to survive translation: what is sent (which level was started, finished or failed, and how many levels are open to the player), why (to find the levels that are hard to understand), that nothing in it identifies the player, and that nothing at all is sent unless they allow it. Say it so that only Allow starts the sending: not 'until you choose', which reads as if No thanks would start it too. Plain words; the Privacy link under it gives the detail."
+  },
+  "consentAllow": "Allow",
+  "@consentAllow": {
+    "description": "Button on the consent card: the game may send the anonymous counts. Drawn exactly like consentDecline, so neither answer is pushed."
+  },
+  "consentDecline": "No thanks",
+  "@consentDecline": {
+    "description": "Button on the consent card: the game sends nothing. The card does not come back, and the player can change the answer on the About screen, so this must not promise to ask later ('Not now', 'Maybe later')."
+  },
+  "about": "About",
+  "@about": {
+    "description": "The i button beside the globe on the level list, and the name a screen reader gives the screen it opens: the game's version, its privacy page, an address to write to and the licences."
+  },
+  "aboutVersion": "Version {version}",
+  "@aboutVersion": {
+    "description": "Under the game's name on the About screen. The number is digits and dots, for example 0.1.0.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutPrivacy": "Privacy",
+  "@aboutPrivacy": {
+    "description": "Button: opens the game's privacy page."
+  },
+  "aboutPrivacyCounts": "The game sends a few anonymous counts to help find unclear levels.",
+  "@aboutPrivacyCounts": {
+    "description": "Second line of the Privacy button on the About screen, and the in-game notice that the game reports: which level was started, finished or failed, and how many levels are open. Anonymous: nothing in them says who the player is. The point is finding levels that are hard to understand. Plain words, not legal language; the privacy page it sits on gives the detail. In the Chrome extension, which asks first, it is the line under aboutCountsOn instead, shown only while the player has the counts on."
+  },
+  "aboutCountsOn": "Anonymous counts: On",
+  "@aboutCountsOn": {
+    "description": "A row on the About screen of the Chrome extension that turns the anonymous counts on and off, while they are on; pressing it turns them off. The counts are the ones consentBody describes. The line under it is aboutPrivacyCounts."
+  },
+  "aboutCountsOff": "Anonymous counts: Off",
+  "@aboutCountsOff": {
+    "description": "The same row while the counts are off, including before the player has answered the consent card; pressing it turns them on. The line under it is aboutCountsOffDetail."
+  },
+  "aboutCountsOffDetail": "The game sends nothing. Turn this on to send a few anonymous counts that help find unclear levels.",
+  "@aboutCountsOffDetail": {
+    "description": "Under aboutCountsOff: while the counts are off, no report of any kind leaves the device. The second sentence says what pressing the row starts, because the row is also a way to allow the counts, and a player may press it before ever reading the consent card: the same anonymous counts as aboutPrivacyCounts, for the same reason."
+  },
+  "aboutContact": "Questions, problems or ideas",
+  "@aboutContact": {
+    "description": "Button: opens the player's own email app with a message addressed to the developer. An invitation to write about anything, not a support desk: it promises no reply time."
+  },
+  "aboutLicences": "Licenses",
+  "@aboutLicences": {
+    "description": "Button: lists the open-source licences the game ships with, the fonts' among them. Opens Flutter's own page, titled \"Licenses\" in English, so spelled to match."
+  },
+  "aboutPublisher": "Published by ⁨{publisher}⁩",
+  "@aboutPublisher": {
+    "description": "Credit line at the foot of the About screen. {publisher} is the company's legal name and is never translated or transliterated.",
+    "placeholders": {
+      "publisher": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutOpensNewTab": "Opens in a new tab.",
+  "@aboutOpensNewTab": {
+    "description": "Screen-reader hint on Privacy, so nobody leaves the game without being told."
+  },
+  "aboutOpensMail": "Opens your email app.",
+  "@aboutOpensMail": {
+    "description": "Screen-reader hint on the questions button. The game sends nothing itself."
+  },
+  "backToList": "Back to the level list",
+  "@backToList": {
+    "description": "Screen-reader label for the back arrow."
+  },
+  "levelOfCount": "Level {number} of {count}",
+  "@levelOfCount": {
+    "description": "Position of the level being played.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sectionMainShort": "MAIN",
+  "@sectionMainShort": {
+    "description": "Heading of the main program row."
+  },
+  "sectionMain": "Main",
+  "@sectionMain": {
+    "description": "The main program row, in a sentence."
+  },
+  "sectionProcedure1": "Procedure 1",
+  "@sectionProcedure1": {
+    "description": "The reusable routine, in a sentence."
+  },
+  "slotOfSection": "Slot {index} of {section}",
+  "@slotOfSection": {
+    "description": "Screen-reader label for one program slot.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "slotWithCommand": "Slot {index}, {command}",
+  "@slotWithCommand": {
+    "description": "Screen-reader label for a filled program slot.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "slotStoppedHere": "{command} — stopped here",
+  "@slotStoppedHere": {
+    "description": "Tooltip on the command a failed run stopped at.",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "slotEmpty": "Slot {index}, empty",
+  "@slotEmpty": {
+    "description": "Screen-reader label for an unfilled program slot.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "slotEmptyTooltip": "Empty slot {index}",
+  "@slotEmptyTooltip": {
+    "description": "Tooltip on an unfilled program slot.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "slotRunningNow": "{slot}, running now",
+  "@slotRunningNow": {
+    "description": "Screen-reader label for the slot being executed.",
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "slotFailedHere": "{slot}, failed here",
+  "@slotFailedHere": {
+    "description": "Screen-reader label for the slot a run stopped at.",
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceWith": "Replace with",
+  "@replaceWith": {
+    "description": "Menu heading: swap this slot's command."
+  },
+  "insertBefore": "Insert before",
+  "@insertBefore": {
+    "description": "Menu heading: add a command before this slot."
+  },
+  "insertAfter": "Insert after",
+  "@insertAfter": {
+    "description": "Menu heading: add a command after this slot."
+  },
+  "deleteThisCommand": "Delete this command",
+  "@deleteThisCommand": {
+    "description": "Menu item."
+  },
+  "sectionFull": "{section} is full — edit a slot or free one up.",
+  "@sectionFull": {
+    "description": "Shown when the player adds to a full program row.",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "callP1Explainer": "Call P1 runs the whole P1 row, every time.",
+  "@callP1Explainer": {
+    "description": "Explains the procedure command."
+  },
+  "programSlotsUsed": "{section}: {limit, plural, one{{used} of {limit} slot used} other{{used} of {limit} slots used}}",
+  "@programSlotsUsed": {
+    "description": "Screen-reader label for a program row: how many of its slots hold a command. {section} is the row's name in a sentence (Main, Procedure 1). The plural may turn on {used} or on {limit}, whichever the noun agrees with in the language.",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      },
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "addCommand": "Add {command}",
+  "@addCommand": {
+    "description": "Screen-reader label for a command key.",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "clearSection": "Clear {section}",
+  "@clearSection": {
+    "description": "Tooltip on the erase key.",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "objective": "Objective: {instruction}",
+  "@objective": {
+    "description": "Screen-reader label for the level's line.",
+    "placeholders": {
+      "instruction": {
+        "type": "String"
+      }
+    }
+  },
+  "hintHidden": "Hint, hidden. Activate to read it.",
+  "@hintHidden": {
+    "description": "Screen-reader label for the folded hint."
+  },
+  "hint": "Hint",
+  "@hint": {
+    "description": "Label on the folded hint panel."
+  },
+  "stuckSemantics": "Stuck? A hint is available below.",
+  "@stuckSemantics": {
+    "description": "Screen-reader nudge after several failed runs."
+  },
+  "stuckText": "Stuck? There is a hint for this level.",
+  "@stuckText": {
+    "description": "Nudge after several failed runs."
+  },
+  "deliveryComplete": "Delivery complete",
+  "@deliveryComplete": {
+    "description": "Heading when the level is solved."
+  },
+  "deliveryCompleteSemantics": "{count, plural, one{Delivery complete. {count} command, which is the shortest possible.} other{Delivery complete. {count} commands, which is the shortest possible.}}",
+  "@deliveryCompleteSemantics": {
+    "description": "Screen-reader announcement when the level is solved: what deliveryComplete and completionShortest say on the screen.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "completionShortest": "{count, plural, one{{count} command — the shortest there is.} other{{count} commands — the shortest there is.}}",
+  "@completionShortest": {
+    "description": "Second line of the solved-level panel, under deliveryComplete. {count} is how many commands the solve used. A level has exactly as many slots as its shortest program, so every solve is the shortest one and this says so: a small boast, not a score. One line of a narrow panel on a phone, so short.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "savingProgress": "Saving progress…",
+  "@savingProgress": {
+    "description": "While the solve is being written."
+  },
+  "saveFailed": "Progress could not be saved on this device.",
+  "@saveFailed": {
+    "description": "When the solve could not be written."
+  },
+  "reviewInvite": "Enjoying Courier Bot? A rating helps other players find it.",
+  "@reviewInvite": {
+    "description": "Shown in the console under the line that says the parcel arrived, at most twice in the life of an install: after the player finishes level 29 and level 50. Short and warm, and no guilt: no 'please', no 'it only takes a second', nothing about the person who made the game. The game's name is not translated."
+  },
+  "reviewInviteRate": "Rate it",
+  "@reviewInviteRate": {
+    "description": "Button: opens the game's store page in a new tab, where the player can leave a rating."
+  },
+  "reviewInviteRateHint": "Opens the store page in a new tab.",
+  "@reviewInviteRateHint": {
+    "description": "Screen-reader hint on the rate button, so nobody leaves the game without being told."
+  },
+  "reviewInviteDismiss": "No thanks",
+  "@reviewInviteDismiss": {
+    "description": "Button: closes the invitation. It is not asked again for this level, so this must not promise a later ('Not now', 'Maybe later')."
+  },
+  "run": "Run",
+  "@run": {
+    "description": "Starts the program."
+  },
+  "runAgain": "Run again",
+  "@runAgain": {
+    "description": "Starts a finished program over."
+  },
+  "resume": "Resume",
+  "@resume": {
+    "description": "Continues a paused program."
+  },
+  "stop": "Stop",
+  "@stop": {
+    "description": "Halts a running program."
+  },
+  "next": "Next",
+  "@next": {
+    "description": "Goes to the next level."
+  },
+  "done": "Done",
+  "@done": {
+    "description": "Returns to the level list."
+  },
+  "stepBack": "Step back one instruction",
+  "@stepBack": {
+    "description": "Tooltip on the rewind key."
+  },
+  "stepForward": "Step forward one instruction",
+  "@stepForward": {
+    "description": "Tooltip on the step key."
+  },
+  "playbackSpeed": "Playback speed: {speed}",
+  "@playbackSpeed": {
+    "description": "Tooltip on the speed key.",
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackSpeedTap": "Playback speed {speed}, tap to change",
+  "@playbackSpeedTap": {
+    "description": "Screen-reader label for the speed key.",
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "speedSlow": "Slow",
+  "@speedSlow": {
+    "description": "Playback speed."
+  },
+  "speedNormal": "Normal",
+  "@speedNormal": {
+    "description": "Playback speed."
+  },
+  "speedFast": "Fast",
+  "@speedFast": {
+    "description": "Playback speed."
+  },
+  "commandForward": "Forward",
+  "@commandForward": {
+    "description": "Command: drive one square ahead."
+  },
+  "commandLeft": "Left",
+  "@commandLeft": {
+    "description": "Command: turn a quarter to the left."
+  },
+  "commandRight": "Right",
+  "@commandRight": {
+    "description": "Command: turn a quarter to the right."
+  },
+  "commandAction": "Pick / Drop",
+  "@commandAction": {
+    "description": "Command: take the parcel here, or leave it here. The single most important label in the game -- a player who cannot read it can move but cannot deliver."
+  },
+  "commandProcedure1": "Call P1",
+  "@commandProcedure1": {
+    "description": "Command: run the whole P1 row."
+  },
+  "statusDemo": "Watch one delivery. Touch anything to take over.",
+  "@statusDemo": {
+    "description": "While the game demonstrates the level to a new player."
+  },
+  "statusRunning": "Running…",
+  "@statusRunning": {
+    "description": "While the program runs."
+  },
+  "statusPausedStopped": "Paused. Step through it, edit it, or run it again.",
+  "@statusPausedStopped": {
+    "description": "After the player stops a run."
+  },
+  "statusNeedsProcedure": "Add at least one command to Procedure 1.",
+  "@statusNeedsProcedure": {
+    "description": "The program calls P1 but P1 is empty."
+  },
+  "statusPausedOnStep": "Paused on step {step} of {total}.",
+  "@statusPausedOnStep": {
+    "description": "Stepping through a program by hand.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "statusEmpty": "Tap a command below to start the program.",
+  "@statusEmpty": {
+    "description": "No commands written yet."
+  },
+  "statusReady": "Press Run to execute the program.",
+  "@statusReady": {
+    "description": "The program is written but not run."
+  },
+  "outcomeCompleted": "Delivery complete!",
+  "@outcomeCompleted": {
+    "description": "The run delivered the parcel."
+  },
+  "outcomeBlocked": "Blocked: a wall or the board edge is ahead.",
+  "@outcomeBlocked": {
+    "description": "The run drove into something."
+  },
+  "outcomeInvalidAction": "Nothing to pick up or drop off on this tile.",
+  "@outcomeInvalidAction": {
+    "description": "Pick / Drop was used on an empty square."
+  },
+  "outcomeObjectiveNotMet": "The program ended before the parcel was delivered.",
+  "@outcomeObjectiveNotMet": {
+    "description": "The run finished without delivering."
+  },
+  "outcomeCarriedInLoop": "The robot was carried in a loop and never set down.",
+  "@outcomeCarriedInLoop": {
+    "description": "Belts fed the robot back into themselves."
+  },
+  "levelTitleStarter014": "Everything you have",
+  "@levelTitleStarter014": {
+    "description": "Title of level starter-014."
+  },
+  "levelLineStarter014": "The same four-step block does three of the legs — turn between the calls to aim it.",
+  "@levelLineStarter014": {
+    "description": "The line shown on level starter-014."
+  },
+  "levelTitleStarter015": "Slick floor",
+  "@levelTitleStarter015": {
+    "description": "Title of level starter-015."
+  },
+  "levelLineStarter015": "The pale tiles are ice. Step onto them and the robot keeps going until the ice runs out.",
+  "@levelLineStarter015": {
+    "description": "The line shown on level starter-015."
+  },
+  "levelTitleStarter016": "Stop short",
+  "@levelTitleStarter016": {
+    "description": "Title of level starter-016."
+  },
+  "levelLineStarter016": "A slide only ends where the ice does, or where a wall does. Plan for where you land.",
+  "@levelLineStarter016": {
+    "description": "The line shown on level starter-016."
+  },
+  "levelTitleStarter017": "Two directions",
+  "@levelTitleStarter017": {
+    "description": "Title of level starter-017."
+  },
+  "levelLineStarter017": "Ice keeps whatever direction you brought to it. Use one field going down and one going across.",
+  "@levelLineStarter017": {
+    "description": "The line shown on level starter-017."
+  },
+  "levelTitleStarter018": "Pick your side",
+  "@levelTitleStarter018": {
+    "description": "Title of level starter-018."
+  },
+  "levelLineStarter018": "Two lanes of ice, running side by side. Only one of them puts the robot where it needs to be.",
+  "@levelLineStarter018": {
+    "description": "The line shown on level starter-018."
+  },
+  "levelTitleStarter019": "Round the rink",
+  "@levelTitleStarter019": {
+    "description": "Title of level starter-019."
+  },
+  "levelLineStarter019": "One slide and one turn is the whole lap. The ice makes each leg a different length.",
+  "@levelLineStarter019": {
+    "description": "The line shown on level starter-019."
+  },
+  "levelTitleStarter020": "Zigzag ice",
+  "@levelTitleStarter020": {
+    "description": "Title of level starter-020."
+  },
+  "levelLineStarter020": "Find the step that crosses one patch and lines up for the next, then reuse it.",
+  "@levelLineStarter020": {
+    "description": "The line shown on level starter-020."
+  },
+  "levelTitleStarter021": "The long rink",
+  "@levelTitleStarter021": {
+    "description": "Title of level starter-021."
+  },
+  "levelLineStarter021": "Three laps get you round the yard. Getting home from there is one command more.",
+  "@levelLineStarter021": {
+    "description": "The line shown on level starter-021."
+  },
+  "levelTitleStarter022": "Wrong lane",
+  "@levelTitleStarter022": {
+    "description": "Title of level starter-022."
+  },
+  "levelLineStarter022": "One of these fields sets you down where you want to be. The other does not.",
+  "@levelLineStarter022": {
+    "description": "The line shown on level starter-022."
+  },
+  "levelTitleStarter023": "Braking distance",
+  "@levelTitleStarter023": {
+    "description": "Title of level starter-023."
+  },
+  "levelLineStarter023": "The wall is where the slide ends. Choose which wall.",
+  "@levelLineStarter023": {
+    "description": "The line shown on level starter-023."
+  },
+  "levelTitleStarter024": "Rink and repeat",
+  "@levelTitleStarter024": {
+    "description": "Title of level starter-024."
+  },
+  "levelLineStarter024": "One step that crosses a field and lines up for the next.",
+  "@levelLineStarter024": {
+    "description": "The line shown on level starter-024."
+  },
+  "levelTitleStarter025": "Belt drive",
+  "@levelTitleStarter025": {
+    "description": "Title of level starter-025."
+  },
+  "levelLineStarter025": "A conveyor carries the robot its own way. It does not turn it: the robot rides facing however it stepped on.",
+  "@levelLineStarter025": {
+    "description": "The line shown on level starter-025."
+  },
+  "levelTitleStarter026": "Corner belt",
+  "@levelTitleStarter026": {
+    "description": "Title of level starter-026."
+  },
+  "levelLineStarter026": "Belts can turn. The robot does not: it is put down at the far end facing exactly the way it stepped on.",
+  "@levelLineStarter026": {
+    "description": "The line shown on level starter-026."
+  },
+  "levelTitleStarter027": "The depot",
+  "@levelTitleStarter027": {
+    "description": "Title of level starter-027."
+  },
+  "levelLineStarter027": "Ice on two sides, a belt down the third, and one step that fits all three.",
+  "@levelLineStarter027": {
+    "description": "The line shown on level starter-027."
+  },
+  "levelTitleStarter028": "The long side",
+  "@levelTitleStarter028": {
+    "description": "Title of level starter-028."
+  },
+  "levelLineStarter028": "The belt runs one side of the yard. Walking that side costs more than you have.",
+  "@levelLineStarter028": {
+    "description": "The line shown on level starter-028."
+  },
+  "levelTitleStarter029": "Junction",
+  "@levelTitleStarter029": {
+    "description": "Title of level starter-029."
+  },
+  "levelLineStarter029": "Two belts leave from here. Step on facing the right way and you need no turn at the far end.",
+  "@levelLineStarter029": {
+    "description": "The line shown on level starter-029."
+  },
+  "levelTitleStarter030": "Free ride",
+  "@levelTitleStarter030": {
+    "description": "Title of level starter-030."
+  },
+  "levelLineStarter030": "One side of the yard is a belt. The step you repeat only has to cover the others.",
+  "@levelLineStarter030": {
+    "description": "The line shown on level starter-030."
+  },
+  "levelTitleStarter031": "Two stages",
+  "@levelTitleStarter031": {
+    "description": "Title of level starter-031."
+  },
+  "levelLineStarter031": "One belt feeds the next. Step on at the right place and both work for you.",
+  "@levelLineStarter031": {
+    "description": "The line shown on level starter-031."
+  },
+  "levelTitleStarter032": "Handover",
+  "@levelTitleStarter032": {
+    "description": "Title of level starter-032."
+  },
+  "levelLineStarter032": "The slide ends on the belt, and you board it sideways. You come off still facing that way.",
+  "@levelLineStarter032": {
+    "description": "The line shown on level starter-032."
+  },
+  "levelTitleStarter033": "The crossing",
+  "@levelTitleStarter033": {
+    "description": "Title of level starter-033."
+  },
+  "levelLineStarter033": "The wall runs the width of the yard. The belt is the only way over.",
+  "@levelLineStarter033": {
+    "description": "The line shown on level starter-033."
+  },
+  "levelTitleStarter034": "Yard shift",
+  "@levelTitleStarter034": {
+    "description": "Title of level starter-034."
+  },
+  "levelLineStarter034": "A belt down one side, a rink along another, and one step that fits both.",
+  "@levelLineStarter034": {
+    "description": "The line shown on level starter-034."
+  },
+  "levelTitleStarter035": "Pop",
+  "@levelTitleStarter035": {
+    "description": "Title of level starter-035."
+  },
+  "levelLineStarter035": "The balloon is not a wall. Bump into it and it bursts; the next step goes through.",
+  "@levelLineStarter035": {
+    "description": "The line shown on level starter-035."
+  },
+  "levelTitleStarter036": "Round the back",
+  "@levelTitleStarter036": {
+    "description": "Title of level starter-036."
+  },
+  "levelLineStarter036": "Bursting it is only half of it. The dock is off the corridor.",
+  "@levelLineStarter036": {
+    "description": "The line shown on level starter-036."
+  },
+  "levelTitleStarter037": "Two balloons",
+  "@levelTitleStarter037": {
+    "description": "Title of level starter-037."
+  },
+  "levelLineStarter037": "Each one costs a command before it costs any distance.",
+  "@levelLineStarter037": {
+    "description": "The line shown on level starter-037."
+  },
+  "levelTitleStarter038": "Burst the ice",
+  "@levelTitleStarter038": {
+    "description": "Title of level starter-038."
+  },
+  "levelLineStarter038": "Ice carries the robot to the balloon and throws it back. It only has to happen once.",
+  "@levelLineStarter038": {
+    "description": "The line shown on level starter-038."
+  },
+  "levelTitleStarter039": "Loading bay",
+  "@levelTitleStarter039": {
+    "description": "Title of level starter-039."
+  },
+  "levelLineStarter039": "There is a belt on the other side. It is going your way.",
+  "@levelLineStarter039": {
+    "description": "The line shown on level starter-039."
+  },
+  "levelTitleStarter040": "Pop, pop",
+  "@levelTitleStarter040": {
+    "description": "Title of level starter-040."
+  },
+  "levelLineStarter040": "Bump, through. The same two commands open either balloon.",
+  "@levelLineStarter040": {
+    "description": "The line shown on level starter-040."
+  },
+  "levelTitleStarter041": "Around and through",
+  "@levelTitleStarter041": {
+    "description": "Title of level starter-041."
+  },
+  "levelLineStarter041": "Two balloons, a corner between them, and a step that only covers part of the way.",
+  "@levelLineStarter041": {
+    "description": "The line shown on level starter-041."
+  },
+  "levelTitleStarter042": "Through the yard",
+  "@levelTitleStarter042": {
+    "description": "Title of level starter-042."
+  },
+  "levelLineStarter042": "Ice, a belt and a balloon between the robot and the dock.",
+  "@levelLineStarter042": {
+    "description": "The line shown on level starter-042."
+  },
+  "levelTitleStarter043": "The brake",
+  "@levelTitleStarter043": {
+    "description": "Title of level starter-043."
+  },
+  "levelLineStarter043": "The belt stops where the balloon is. That is the only brake it has, and it works once.",
+  "@levelLineStarter043": {
+    "description": "The line shown on level starter-043."
+  },
+  "levelTitleStarter044": "Twice in a row",
+  "@levelTitleStarter044": {
+    "description": "Title of level starter-044."
+  },
+  "levelLineStarter044": "Turn, burst, go. The same three commands cover one square here and five down the ice.",
+  "@levelLineStarter044": {
+    "description": "The line shown on level starter-044."
+  },
+  "levelTitleStarter045": "The turning plate",
+  "@levelTitleStarter045": {
+    "description": "Title of level starter-045."
+  },
+  "levelLineStarter045": "The plate at the end of the lane turns the robot as it arrives. Spend no turn of your own.",
+  "@levelLineStarter045": {
+    "description": "The line shown on level starter-045."
+  },
+  "levelTitleStarter046": "One turn you keep",
+  "@levelTitleStarter046": {
+    "description": "Title of level starter-046."
+  },
+  "levelLineStarter046": "Turning yourself costs a command. The plate does the second corner for nothing.",
+  "@levelLineStarter046": {
+    "description": "The line shown on level starter-046."
+  },
+  "levelTitleStarter047": "Zig, then zag",
+  "@levelTitleStarter047": {
+    "description": "Title of level starter-047."
+  },
+  "levelLineStarter047": "One plate turns right and the next turns left, so the whole weave is forwards.",
+  "@levelLineStarter047": {
+    "description": "The line shown on level starter-047."
+  },
+  "levelTitleStarter048": "The same plate twice",
+  "@levelTitleStarter048": {
+    "description": "Title of level starter-048."
+  },
+  "levelLineStarter048": "One plate is the only way in and out of the middle, and it turns whatever facing you bring it.",
+  "@levelLineStarter048": {
+    "description": "The line shown on level starter-048."
+  },
+  "levelTitleStarter049": "The slide turns",
+  "@levelTitleStarter049": {
+    "description": "Title of level starter-049."
+  },
+  "levelLineStarter049": "Ice keeps the facing you brought it. Only the rink that ends on a plate turns you.",
+  "@levelLineStarter049": {
+    "description": "The line shown on level starter-049."
+  },
+  "levelTitleStarter050": "Round the ring",
+  "@levelTitleStarter050": {
+    "description": "Title of level starter-050."
+  },
+  "levelLineStarter050": "The corner plates hand the block back rotated, so one body walks a different side each call.",
+  "@levelLineStarter050": {
+    "description": "The line shown on level starter-050."
+  },
+  "levelTitleStarter001": "First delivery",
+  "@levelTitleStarter001": {
+    "description": "Title of level starter-001."
+  },
+  "levelLineStarter001": "Move to the orange parcel. Pick / Drop collects it and unloads it at the green delivery point.",
+  "@levelLineStarter001": {
+    "description": "The line shown on level starter-001."
+  },
+  "levelTitleStarter002": "Turn the corner",
+  "@levelTitleStarter002": {
+    "description": "Title of level starter-002."
+  },
+  "levelLineStarter002": "Pick up the orange parcel. Turn right at the corner, then drop the parcel at the green delivery point.",
+  "@levelLineStarter002": {
+    "description": "The line shown on level starter-002."
+  },
+  "levelTitleStarter003": "The long way",
+  "@levelTitleStarter003": {
+    "description": "Title of level starter-003."
+  },
+  "levelLineStarter003": "Every turn is a command. The route that looks shortest is not always the shortest program.",
+  "@levelLineStarter003": {
+    "description": "The line shown on level starter-003."
+  },
+  "levelTitleStarter004": "Count them out",
+  "@levelTitleStarter004": {
+    "description": "Title of level starter-004."
+  },
+  "levelLineStarter004": "Only so many commands fit. Spend them where they take you furthest.",
+  "@levelLineStarter004": {
+    "description": "The line shown on level starter-004."
+  },
+  "levelTitleStarter005": "Route around",
+  "@levelTitleStarter005": {
+    "description": "Title of level starter-005."
+  },
+  "levelLineStarter005": "The direct route is blocked. Use turns to guide the parcel around the wall.",
+  "@levelLineStarter005": {
+    "description": "The line shown on level starter-005."
+  },
+  "levelTitleStarter006": "Two doors",
+  "@levelTitleStarter006": {
+    "description": "Title of level starter-006."
+  },
+  "levelLineStarter006": "Two gaps in the wall, and only one of them is on your way.",
+  "@levelLineStarter006": {
+    "description": "The line shown on level starter-006."
+  },
+  "levelTitleStarter007": "Reusable route",
+  "@levelTitleStarter007": {
+    "description": "Title of level starter-007."
+  },
+  "levelLineStarter007": "Main has only 5 slots. Put two Forward commands in Procedure 1, then call P1 three times.",
+  "@levelLineStarter007": {
+    "description": "The line shown on level starter-007."
+  },
+  "levelTitleStarter008": "Two streets",
+  "@levelTitleStarter008": {
+    "description": "Title of level starter-008."
+  },
+  "levelLineStarter008": "Reuse the same two-step procedure before and after the turn.",
+  "@levelLineStarter008": {
+    "description": "The line shown on level starter-008."
+  },
+  "levelTitleStarter009": "Around the block",
+  "@levelTitleStarter009": {
+    "description": "Title of level starter-009."
+  },
+  "levelLineStarter009": "One reusable route segment can carry the parcel around three sides of the block.",
+  "@levelLineStarter009": {
+    "description": "The line shown on level starter-009."
+  },
+  "levelTitleStarter010": "Stair step",
+  "@levelTitleStarter010": {
+    "description": "Title of level starter-010."
+  },
+  "levelLineStarter010": "Find a four-command step that ends facing the way it started, then reuse it three times.",
+  "@levelLineStarter010": {
+    "description": "The line shown on level starter-010."
+  },
+  "levelTitleStarter011": "Equal corridors",
+  "@levelTitleStarter011": {
+    "description": "Title of level starter-011."
+  },
+  "levelLineStarter011": "Each open corridor has the same length. Reuse one procedure through the turns.",
+  "@levelLineStarter011": {
+    "description": "The line shown on level starter-011."
+  },
+  "levelTitleStarter012": "Switchbacks",
+  "@levelTitleStarter012": {
+    "description": "Title of level starter-012."
+  },
+  "levelLineStarter012": "Every long corridor is two tiles. Compress the route through the switchbacks.",
+  "@levelLineStarter012": {
+    "description": "The line shown on level starter-012."
+  },
+  "levelTitleStarter013": "Corner to corner",
+  "@levelTitleStarter013": {
+    "description": "Title of level starter-013."
+  },
+  "levelLineStarter013": "The step that gets you round one corner gets you round all of them.",
+  "@levelLineStarter013": {
+    "description": "The line shown on level starter-013."
+  }
+}

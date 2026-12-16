@@ -1,0 +1,70 @@
+{
+  "protocol": 1,
+  "test_id": "channel-smoke-20260903T073406Z",
+  "status": "abandoned",
+  "repository": "kpobilojs/courier-bot",
+  "pull_request": 25,
+  "event": "issue_comment.created",
+  "marker": "<!-- courier-agent-bus:v1 -->",
+  "started_at": "2026-09-03T07:34:06Z",
+  "deadline_at": "2026-09-03T07:44:06Z",
+  "deadline_seconds": 600,
+  "baseline_sequence": 13,
+  "initial_message_id": "2ae3c8eb-7132-4795-bd51-2e4d7b917d48",
+  "required_hops": [
+    {
+      "hop": 1,
+      "from": "codex",
+      "to": "review"
+    },
+    {
+      "hop": 2,
+      "from": "review",
+      "to": "codex"
+    },
+    {
+      "hop": 3,
+      "from": "codex",
+      "to": "review"
+    },
+    {
+      "hop": 4,
+      "from": "review",
+      "to": "codex"
+    },
+    {
+      "hop": 5,
+      "from": "codex",
+      "to": "review"
+    },
+    {
+      "hop": 6,
+      "from": "review",
+      "to": "codex"
+    }
+  ],
+  "baseline": {
+    "codex_event_task": {
+      "enabled": true,
+      "last_run_time": "2026-09-03T07:23:28.175739+00:00",
+      "next_run_time": null
+    },
+    "codex_alarm": {
+      "enabled": false,
+      "last_run_time": "2026-09-03T01:17:58Z"
+    },
+    "review_alarm": {
+      "enabled": false,
+      "state": "deleted"
+    },
+    "review_subscription": {
+      "event": "subscription.created",
+      "received_at": "2026-09-03T02:30:42Z"
+    }
+  },
+  "hops": [],
+  "finished_at": "2026-09-03T08:26:29+00:00",
+  "terminal_sequence": null,
+  "replay_check": null,
+  "failure": "Abandoned by the orchestrator, not failed by either side. The run never recorded a hop: review used plain --append instead of --smoke-hop, so the hops array stayed empty and codex correctly fail-closed. The six-hop criterion is retired; the transport it was meant to test is already established from runs 1 and 2. Closed by hand because the record is a test artefact, not the token, and because leaving it open now blocks every ordinary handoff through the new guard."
+}

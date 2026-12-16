@@ -1,0 +1,33 @@
+.dart_tool/
+.packages
+.pub-cache/
+build/
+coverage/
+.flutter-plugins
+.flutter-plugins-dependencies
+.idea/
+.vscode/
+*.iml
+android/.gradle/
+android/local.properties
+__pycache__/
+*.pyc
+# The committed previews under tool/shots/ are force-added one at a time
+# (`git add -f`), so an ad-hoc render left in that directory is never swept
+# into a commit by a `git add tool`. What used to be swept in instead was
+# tool/failures/, which a golden comparison writes when it fails: six
+# megabytes of debris reached master that way on 2026-09-25.
+tool/shots/
+tool/failures/
+
+# Worktrees the desktop app makes for agents live inside the repository and are
+# git repositories themselves. A `git add -A` stages them as embedded repos,
+# which is never wanted; on 2026-09-28 it tried to stage sixteen.
+.claude/worktrees/
+.art-ci/
+tool/study/
+
+# Pulled copies of the analytics endpoint's events.jsonl. Private: the only
+# record of what players did, and not this repository's to publish.
+/analytics-data/
+events.jsonl

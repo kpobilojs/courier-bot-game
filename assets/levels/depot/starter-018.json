@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 3,
+  "id": "starter-018",
+  "packId": "depot",
+  "title": "Pick your side",
+  "instruction": "Two lanes of ice, running side by side. Only one of them puts the robot where it needs to be.",
+  "width": 5,
+  "height": 7,
+  "robot": {
+    "x": 2,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 1,
+    "y": 0
+  },
+  "dock": {
+    "x": 0,
+    "y": 5
+  },
+  "walls": [
+    {
+      "x": 1,
+      "y": 6
+    },
+    {
+      "x": 0,
+      "y": 6
+    },
+    {
+      "x": 3,
+      "y": 1
+    }
+  ],
+  "ice": [
+    {
+      "x": 3,
+      "y": 2
+    },
+    {
+      "x": 3,
+      "y": 3
+    },
+    {
+      "x": 3,
+      "y": 4
+    },
+    {
+      "x": 3,
+      "y": 5
+    },
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 1,
+      "y": 3
+    },
+    {
+      "x": 1,
+      "y": 4
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action"
+  ],
+  "instructionLimit": 9,
+  "procedureSlots": 0,
+  "parCommands": 9
+}

@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 3,
+  "id": "starter-022",
+  "packId": "depot",
+  "title": "Wrong lane",
+  "instruction": "One of these fields sets you down where you want to be. The other does not.",
+  "width": 5,
+  "height": 6,
+  "robot": {
+    "x": 4,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 4,
+    "y": 4
+  },
+  "dock": {
+    "x": 0,
+    "y": 5
+  },
+  "walls": [
+    {
+      "x": 4,
+      "y": 5
+    },
+    {
+      "x": 3,
+      "y": 5
+    },
+    {
+      "x": 1,
+      "y": 0
+    }
+  ],
+  "ice": [
+    {
+      "x": 4,
+      "y": 1
+    },
+    {
+      "x": 4,
+      "y": 2
+    },
+    {
+      "x": 4,
+      "y": 3
+    },
+    {
+      "x": 0,
+      "y": 1
+    },
+    {
+      "x": 0,
+      "y": 2
+    },
+    {
+      "x": 0,
+      "y": 3
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action"
+  ],
+  "instructionLimit": 10,
+  "procedureSlots": 0,
+  "parCommands": 10
+}

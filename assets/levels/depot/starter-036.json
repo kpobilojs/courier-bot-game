@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 4,
+  "id": "starter-036",
+  "packId": "depot",
+  "title": "Round the back",
+  "instruction": "Bursting it is only half of it. The dock is off the corridor.",
+  "width": 3,
+  "height": 7,
+  "robot": {
+    "x": 1,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 1,
+    "y": 1
+  },
+  "dock": {
+    "x": 2,
+    "y": 6
+  },
+  "walls": [
+    {
+      "x": 2,
+      "y": 3
+    },
+    {
+      "x": 0,
+      "y": 3
+    },
+    {
+      "x": 0,
+      "y": 5
+    }
+  ],
+  "balloons": [
+    {
+      "x": 1,
+      "y": 3
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action"
+  ],
+  "instructionLimit": 11,
+  "procedureSlots": 0,
+  "parCommands": 11
+}

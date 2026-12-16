@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 4,
+  "id": "starter-035",
+  "packId": "depot",
+  "title": "Pop",
+  "instruction": "The balloon is not a wall. Bump into it and it bursts; the next step goes through.",
+  "width": 3,
+  "height": 5,
+  "robot": {
+    "x": 1,
+    "y": 0,
+    "direction": "south"
+  },
+  "parcel": {
+    "x": 1,
+    "y": 1
+  },
+  "dock": {
+    "x": 1,
+    "y": 4
+  },
+  "walls": [
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 0,
+      "y": 2
+    }
+  ],
+  "balloons": [
+    {
+      "x": 1,
+      "y": 2
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "action"
+  ],
+  "instructionLimit": 7,
+  "procedureSlots": 0,
+  "parCommands": 7
+}

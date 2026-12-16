@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 5,
+  "id": "starter-045",
+  "packId": "depot",
+  "title": "The turning plate",
+  "instruction": "The plate at the end of the lane turns the robot as it arrives. Spend no turn of your own.",
+  "width": 5,
+  "height": 4,
+  "robot": {
+    "x": 0,
+    "y": 3,
+    "direction": "north"
+  },
+  "parcel": {
+    "x": 0,
+    "y": 2
+  },
+  "dock": {
+    "x": 4,
+    "y": 0
+  },
+  "walls": [
+    {
+      "x": 1,
+      "y": 1
+    },
+    {
+      "x": 2,
+      "y": 1
+    },
+    {
+      "x": 3,
+      "y": 1
+    },
+    {
+      "x": 4,
+      "y": 1
+    }
+  ],
+  "turntables": [
+    {
+      "x": 0,
+      "y": 0,
+      "turn": "right"
+    }
+  ],
+  "allowedCommands": [
+    "forward",
+    "left",
+    "right",
+    "action"
+  ],
+  "instructionLimit": 9,
+  "procedureSlots": 0,
+  "parCommands": 9
+}
