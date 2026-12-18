@@ -670,7 +670,6 @@ Future<ReportingSession> _extensionSession(_RecordingClient client) =>
     Reporting.openSession(
       access: const Access(unlocked: 3, calendarSkipped: false),
       consent: ConsentStore(SharedPreferencesAsync()),
-      edition: 'full',
       version: '0.1.0',
       endpoint: 'https://example.invalid/e',
       surface: 'extension',

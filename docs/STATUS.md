@@ -1,6 +1,6 @@
 # Development Status
 
-Updated: 2026-12-16
+Updated: 2026-12-18
 
 **The project is paused.** The MVP is playable end to end in a browser and as a
 Chrome extension; the Android scaffold builds a debug APK but has never been
@@ -110,9 +110,7 @@ events cannot answer.
 ## Not built
 
 - **An Android release.** The scaffold builds a debug APK; there is no signed
-  bundle, no store listing and no billing.
-- **Billing.** Designed as one non-consumable unlock (D-011) behind a service
-  boundary; not started.
+  bundle and no store listing.
 - **Sound and haptics.** Deliberately deferred; the direction is written down in
   `docs/SOUND.md`.
 - **The level editor.** Designed in `docs/LEVEL_EDITOR.md`; the solver it would

@@ -32,15 +32,11 @@ Do not add any of the following without an explicit product decision:
 - mandatory registration;
 - cloud-save backend;
 - custom account system;
-- ads;
-- subscriptions;
-- consumable currencies;
 - live-ops infrastructure;
 - complex physics;
 - 3D rendering;
 - user-generated levels;
-- achievements/leaderboards;
-- server-side purchase verification.
+- achievements/leaderboards.
 
 Prefer deleting or postponing a feature over delaying the first complete release.
 
@@ -67,16 +63,6 @@ Prefer deleting or postponing a feature over delaying the first complete release
 - Gameplay remains usable offline.
 - Local progress is accessed through a repository/service abstraction.
 - Storage format changes must support migration or safe fallback.
-- Paid entitlement must not rely only on an editable local boolean; Google Play remains the authority for restorable purchase ownership.
-
-### Purchases
-
-- MVP paid packs are one-time non-consumable products.
-- Purchase code must be isolated behind a service interface.
-- Handle pending, successful, failed, cancelled, already-owned, and restore/query flows explicitly.
-- A purchase must be acknowledged/finished according to current Google Play Billing requirements.
-- Never unlock paid content solely because a purchase UI returned success; follow the billing library's verified purchase state and current platform guidance.
-- Re-check official Google Play Billing documentation before implementation and before release.
 
 ### Backend
 
@@ -111,7 +97,7 @@ The app should be experiment-ready, not experiment-driven before it has enough u
 - Record experiment exposure only when the user is actually eligible and sees/uses the tested experience.
 - Never run an experiment without a written hypothesis, primary metric, guardrail metrics, eligibility rule, and stop/decision rule.
 - Do not claim statistical conclusions from the small mandatory Google Play closed-test cohort. Use that stage primarily for qualitative feedback, usability observation, bugs, and obvious funnel problems.
-- Do not experiment with purchase ownership correctness, misleading pricing, privacy choices, or anything that could create materially unfair treatment.
+- Do not experiment with privacy choices, or anything that could create materially unfair treatment.
 
 ## 6. Feedback loop
 
@@ -132,7 +118,7 @@ Repeated feedback themes should become issues or product hypotheses, not disappe
 
 - Collect the minimum data needed for product decisions and reliability.
 - Prefer anonymous analytics for the no-account MVP.
-- Do not send email, name, contacts, precise location, advertising identifiers, payment card data, command text typed by users, or other unnecessary personal data to analytics.
+- Do not send email, name, contacts, precise location, advertising identifiers, command text typed by users, or other unnecessary personal data to analytics.
 - Treat session replay as opt-in/explicitly reviewed functionality; mask sensitive content and verify Play Data Safety/privacy implications before enabling it in production.
 - Never commit API secrets, service-account credentials, Play Console keys, keystores, signing passwords, or production tokens.
 - All third-party SDKs must be reflected accurately in privacy documentation and Google Play Data Safety declarations.
@@ -146,7 +132,6 @@ At minimum:
 - pure game rules receive unit tests;
 - level parsing/validation receives tests;
 - critical widgets/flows receive targeted Flutter tests where valuable;
-- purchase code receives test coverage around state transitions and is manually tested with Google Play test tooling;
 - persistence is tested across app restart and schema changes;
 - analytics event names/properties should be testable without requiring the real analytics network;
 - release candidates are tested on at least one physical Android device plus the closed-test device pool.
@@ -207,7 +192,7 @@ During the M1 fun-gate and level-tuning stage:
 - build Android artifacts only through an intentional manual workflow at physical-device checkpoints or release-candidate stages;
 - cancel superseded CI and deployment runs when a newer change makes them irrelevant.
 
-Web testing does not replace physical Android validation before a milestone, closed test, billing check, or release.
+Web testing does not replace physical Android validation before a milestone, closed test, or release.
 
 ## 9. Definition of Done
 
@@ -219,7 +204,7 @@ A feature is done when:
 - offline behavior is considered;
 - analytics/feedback impact is considered and documented where applicable;
 - privacy/Data Safety implications are considered;
-- documentation is updated if behavior, architecture, events, level schema, billing, or release process changed;
+- documentation is updated if behavior, architecture, events, level schema, or release process changed;
 - user-facing changes have been manually exercised on the target platform where practical.
 
 ## 10. Git workflow
@@ -269,9 +254,7 @@ Record decisions with long-lived consequences in `docs/DECISIONS.md`, including:
 - technology/provider choices;
 - backend introduction;
 - analytics provider;
-- purchase verification strategy;
 - level format changes;
-- major monetization changes;
 - privacy-sensitive SDKs;
 - scope additions that materially affect the release plan.
 

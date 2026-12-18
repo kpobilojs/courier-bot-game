@@ -63,9 +63,9 @@ abstract final class Reporting {
   ///
   /// The accrual (D-023) is a retention rule, and it belongs to the surfaces a
   /// player comes back to: a bookmarked site, an installed extension. itch.io
-  /// is a shopfront opened once from a link, and a page that says "come back
-  /// tomorrow" after twenty-five levels is the one thing that audience does
-  /// not forgive — so there the whole catalogue is open (D-078).
+  /// is opened once from a link, and a page that says "come back tomorrow"
+  /// after twenty-five levels is the one thing that audience does not forgive
+  /// — so there the whole catalogue is open (D-078).
   ///
   /// **This is not the testing switch, and the difference is the point.**
   /// `COURIER_OPEN_ALL` and `?open=all` also open everything, and a session
@@ -134,7 +134,6 @@ abstract final class Reporting {
   static Future<ReportingSession> openSession({
     required Access access,
     required ConsentStore consent,
-    required String edition,
     required String version,
     String endpoint = Reporting.endpoint,
     String surface = Reporting.surface,
@@ -153,11 +152,7 @@ abstract final class Reporting {
         ? AnalyticsConsent(choice: await consent.read(), store: consent)
         : null;
     return ReportingSession._(
-      _ConsentGate(
-        reports,
-        answer,
-        GameEvents.opened(edition: edition, open: access.unlocked),
-      ),
+      _ConsentGate(reports, answer, GameEvents.opened(open: access.unlocked)),
       answer,
     );
   }

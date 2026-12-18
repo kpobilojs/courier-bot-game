@@ -4,7 +4,7 @@
 
 Courier Bot should be built so product decisions can be based on observed behavior and user feedback rather than intuition alone.
 
-Analytics is not a vanity dashboard. Every tracked event must answer a product, UX, monetization, or reliability question.
+Analytics is not a vanity dashboard. Every tracked event must answer a product, UX, or reliability question.
 
 ## Principles
 
@@ -38,20 +38,12 @@ Analytics is not a vanity dashboard. Every tracked event must answer a product, 
 
 - How many levels are completed per session?
 - How often do players return once production traffic is sufficient to measure retention?
-- How far through the free content do players progress?
-
-### Monetization
-
-- How many activated players view a paid pack?
-- How many start a purchase?
-- How many purchases succeed, fail, or are cancelled?
-- Does ownership restore reliably after reinstall/device change testing?
-- Which content state precedes a purchase decision?
+- How far through the catalogue do players progress?
 
 ### Quality
 
 - Are there crashes or ANRs?
-- Are billing errors clustered by device/app version?
+- Are errors clustered by device/app version?
 - Are save/load failures occurring?
 - Are analytics events/schema versions arriving as expected?
 
@@ -86,19 +78,6 @@ Do not duplicate provider auto-captured lifecycle events unless our semantic eve
 
 Avoid emitting one event for every robot step/animation frame. If command-level behavior becomes important, aggregate it into level completion/failure properties or add a specifically justified event later.
 
-### Packs and billing
-
-| Event | Purpose | Key properties |
-| --- | --- | --- |
-| `pack_viewed` | Paid-content funnel | `pack_id`, `entry_point`, `owned` |
-| `purchase_started` | Billing funnel | `pack_id`, `product_id` |
-| `purchase_completed` | Conversion | `pack_id`, `product_id`, `purchase_source` |
-| `purchase_cancelled` | Funnel loss | `pack_id`, `product_id` |
-| `purchase_failed` | Reliability | `pack_id`, `product_id`, `error_category` |
-| `entitlement_restored` | Restore reliability | `pack_id`, `source` |
-
-Never send payment-card data, raw purchase tokens, secrets, or unnecessary store payloads to product analytics.
-
 ### Feedback
 
 | Event | Purpose | Key properties |
@@ -127,9 +106,8 @@ The first useful dashboard should be small:
 
 1. Tutorial funnel: session → level 1 start → level 1 complete → tutorial complete.
 2. Level difficulty table: starts, completions, completion rate, median attempts, median solve time by `level_id`.
-3. Paid pack funnel: `pack_viewed` → `purchase_started` → `purchase_completed`.
-4. Reliability: crashes/errors plus `purchase_failed` by app version.
-5. Feedback participation and recurring qualitative themes maintained outside raw event charts.
+3. Reliability: crashes/errors by app version.
+4. Feedback participation and recurring qualitative themes maintained outside raw event charts.
 
 Retention dashboards become meaningful after enough real users exist.
 
@@ -170,7 +148,6 @@ Default position:
 
 - keep disabled until value and privacy implications are reviewed;
 - verify masking behavior on Flutter/Android;
-- do not record sensitive payment/store surfaces if avoidable;
 - update privacy policy/Data Safety accurately before production enablement;
 - consider enabling only for an explicitly controlled test cohort first.
 
@@ -202,7 +179,7 @@ Good trigger moments include:
 
 - after the tutorial;
 - after several completed levels;
-- after completing free content;
+- after completing the catalogue;
 - after a repeated failure pattern, with care not to annoy frustrated users.
 
 Avoid prompting after every level.
@@ -211,7 +188,7 @@ Avoid prompting after every level.
 
 ### Why the architecture supports it
 
-UI/UX choices often have competing plausible answers: tutorial layout, command palette organization, Run button prominence, pack presentation, level-complete screen, hint placement, or progression messaging.
+UI/UX choices often have competing plausible answers: tutorial layout, command palette organization, Run button prominence, level-complete screen, hint placement, or progression messaging.
 
 These should be configurable behind stable feature flags/experiment parameters when practical.
 
@@ -245,10 +222,9 @@ Every experiment must have a written record containing:
 - command buttons with icons only vs. icons + short labels;
 - command queue vertical vs. horizontal layout on relevant screen sizes;
 - tutorial instruction shown before first action vs. contextual prompt after first invalid attempt;
-- level-complete screen emphasizing “Next” vs. solution optimization;
-- paid-pack card showing mechanics preview vs. level-count emphasis.
+- level-complete screen emphasizing “Next” vs. solution optimization.
 
-Experiments must not manipulate purchase ownership correctness, hide material pricing facts, create fake scarcity, or interfere with privacy choices.
+Experiments must not create fake scarcity or interfere with privacy choices.
 
 ## Experiment implementation rules
 
@@ -293,7 +269,7 @@ If and when it ships, three things follow and none of them are optional: an acco
 
 Initial production cadence:
 
-- inspect crashes/purchase errors frequently around releases;
+- inspect crashes/errors frequently around releases;
 - review the activation funnel and level difficulty after enough sessions accumulate;
 - summarize tester/user feedback into themes;
 - maintain a small hypothesis backlog;

@@ -48,7 +48,6 @@ Future<ReportingSession> _open(
 }) => Reporting.openSession(
   access: access,
   consent: ConsentStore(SharedPreferencesAsync()),
-  edition: 'full',
   version: '0.1.0',
   endpoint: endpoint,
   surface: surface,
@@ -157,7 +156,6 @@ void main() {
       ]);
       expect(sent.first, {
         'event': 'opened',
-        'edition': 'full',
         'levels_open': 25,
         'version': '0.1.0',
         'surface': surface.name,
@@ -209,7 +207,6 @@ void main() {
       expect(await client.reports(), [
         {
           'event': 'opened',
-          'edition': 'full',
           'levels_open': 25,
           'version': '0.1.0',
           'surface': 'extension',

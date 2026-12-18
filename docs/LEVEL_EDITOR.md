@@ -11,8 +11,8 @@ to invent it.
 ## Why early
 
 Every level today is hand-authored JSON with a hand-counted `parCommands`. That
-is affordable for nine tutorial levels and is the wrong basis for a paid
-expansion. An editor changes three things at once:
+is affordable for nine tutorial levels and is the wrong basis for a growing
+catalogue. An editor changes three things at once:
 
 - authoring a level stops being a code-adjacent task;
 - a level's par stops being a human guess (see the solver below);
@@ -103,8 +103,8 @@ and only then:
 - publishing is an explicit, separate consent — building a level is not
   publishing it, and the difference has to be visible in the UI, not buried in
   terms;
-- consent covers the case that matters: if the level is later taken into a paid
-  pack, we already asked.
+- consent covers the case that matters: if the level is later shipped in the
+  game, we already asked.
 
 **This is what forces an account** — and it is the only thing that does (D-020).
 Not the editing, not the playing, not the progress, which stays local, and not
@@ -169,9 +169,9 @@ Play's user-generated-content obligations with it — moderation, a report
 mechanism, and a policy the store expects to see honoured. Do not acquire that
 surface until player levels are demonstrably worth it.
 
-Two rules to settle before the first player level ever ships in a paid pack:
+Two rules to settle before the first player level ever ships in the game:
 
-- **Rights.** Shipping someone's level in paid content needs their permission.
+- **Rights.** Shipping someone's level needs their permission.
   Ask for it explicitly at submission time, in plain words, and keep the record.
   This is cheap to do at the start and impossible to retrofit.
 - **Attribution.** Decide up front whether a bundled community level names its
@@ -235,12 +235,8 @@ the first is nearly free:
    content stream, and it should be decided as its own choice with its own cost,
    not slid in as an implementation detail of a reward.
 
-Non-statistical rewards worth recording so they are not re-invented: a named
-byline on the level (see rights and attribution above), a free copy of the
-expansion their level appears in — which is the least the project can do if it
-is selling their work — and, if paid visual themes ever exist, a theme given
-free to accepted authors. That last one costs
-literally nothing to grant and is the most valuable-feeling of the three.
+A non-statistical reward worth recording so it is not re-invented: a named
+byline on the level (see rights and attribution above).
 
 ## Player ratings, and dropping levels that do not land
 
