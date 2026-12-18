@@ -2,9 +2,9 @@
 
 ## Goal
 
-Testing should protect the parts of Courier Bot that are expensive to discover manually: deterministic game rules, content validity, progress persistence, purchase state, analytics semantics, and release behavior across Android devices.
+Testing should protect the parts of Courier Bot that are expensive to discover manually: deterministic game rules, content validity, progress persistence, analytics semantics, and release behavior across Android devices.
 
-The project does not need maximal test coverage. It needs high confidence in the paths that can block a player or lose money/progress.
+The project does not need maximal test coverage. It needs high confidence in the paths that can block a player or lose progress.
 
 ## Cost-aware development loop
 
@@ -37,7 +37,6 @@ Cover:
 - edge/corner cases;
 - level parsing and validation;
 - progression rules;
-- entitlement mapping/application rules;
 - analytics event construction where meaningful.
 
 The game simulator should be testable without rendering or network SDKs.
@@ -111,8 +110,6 @@ Use selectively for high-value UI behavior:
 - Run/Stop/Restart state transitions;
 - level completion overlay;
 - progression unlock UI;
-- paid-pack locked/unlocked presentation;
-- purchase loading/error states;
 - settings persistence;
 - experiment variant rendering where relevant.
 
@@ -124,35 +121,12 @@ Use for end-to-end flows that cross boundaries:
 
 - launch → level → command entry → run → win → progression saved;
 - app restart → progress restored;
-- entitlement state → paid pack becomes available;
-- billing callback sequence → application entitlement;
 - analytics adapter receives expected semantic events;
 - remote configuration unavailable → safe local defaults.
 
 External services should be faked in automated tests where possible.
 
-## 5. Google Play Billing tests
-
-Billing requires real platform testing in addition to unit fakes.
-
-Before release, test with current Google Play testing mechanisms/license testers:
-
-- product loads correctly;
-- test purchase succeeds;
-- cancellation returns to usable UI;
-- pending state is handled;
-- failed purchase is recoverable;
-- already-owned product does not produce duplicate ownership;
-- non-consumable cannot be repurchased incorrectly;
-- entitlement is restored after reinstall where the test environment permits;
-- ownership is re-synchronized after account/device scenarios;
-- acknowledgement/completion is performed according to current Billing requirements.
-
-Always re-check current official Google Play Billing test documentation immediately before implementing/releasing the purchase flow.
-
-Official starting point: https://developer.android.com/google/play/billing/test
-
-## 6. Analytics validation
+## 5. Analytics validation
 
 For every release that changes instrumentation:
 
@@ -167,7 +141,7 @@ For every release that changes instrumentation:
 
 Do not trust an analytics dashboard before checking raw/sample events from the release candidate.
 
-## 7. Manual exploratory testing
+## 6. Manual exploratory testing
 
 Manual play remains important because puzzle UX is not reducible to assertions.
 
@@ -180,13 +154,11 @@ At minimum explore:
 - app background/foreground during a level;
 - screen rotation behavior if rotation is supported;
 - airplane/offline mode;
-- low/no network during purchase attempt;
-- purchase screen navigation/cancellation;
-- reinstall/restore scenarios;
+- reinstall scenarios;
 - small and large Android screen sizes;
 - interrupted audio/haptics if present.
 
-## 8. Device strategy
+## 7. Device strategy
 
 During development:
 
@@ -211,9 +183,8 @@ Testers should receive a short script:
 2. Play without receiving gameplay instructions from the developer first.
 3. Complete at least the tutorial and several levels.
 4. Return for another session on another day if practical.
-5. Exercise the store/purchase test flow if assigned.
-6. Report blockers immediately.
-7. Submit short structured feedback.
+5. Report blockers immediately.
+6. Submit short structured feedback.
 
 ### Feedback questions
 
@@ -225,7 +196,6 @@ Useful prompts:
 - Which moment felt satisfying?
 - Which moment felt annoying rather than challenging?
 - Did anything look broken or unfinished?
-- Would the paid level pack feel like more useful content or an artificial gate?
 - What single change would most improve the game?
 
 Do not lead testers toward the answers the developer hopes to hear.
@@ -240,7 +210,6 @@ Before a build is promoted to closed testing or production:
 - core loop manually tested on physical Android;
 - offline mode checked;
 - progress persistence checked;
-- purchase states relevant to the track checked;
 - analytics sample events verified;
 - crash/error reporting initialized and verified if included;
 - privacy/Data Safety impact reviewed;

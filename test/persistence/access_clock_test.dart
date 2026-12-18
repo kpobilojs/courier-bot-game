@@ -122,7 +122,6 @@ void main() {
       await Reporting.openSession(
         access: access,
         consent: consent,
-        edition: 'full',
         version: '0.1.0',
         endpoint: 'https://example.invalid/e',
         surface: 'extension',
@@ -133,7 +132,6 @@ void main() {
       expect(client.sent, hasLength(1), reason: request);
       expect(jsonDecode(client.sent.single), {
         'event': 'opened',
-        'edition': 'full',
         'levels_open': AccessClock.openAtFirstVisit,
         'version': '0.1.0',
         'surface': 'extension',
@@ -164,7 +162,6 @@ void main() {
       final session = await Reporting.openSession(
         access: access,
         consent: ConsentStore(SharedPreferencesAsync()),
-        edition: 'full',
         version: '0.1.3',
         endpoint: 'https://example.invalid/e',
         surface: ReportSurface.itch.name,
@@ -177,7 +174,6 @@ void main() {
       expect(client.sent, hasLength(1));
       expect(jsonDecode(client.sent.single), {
         'event': 'opened',
-        'edition': 'full',
         // Always the catalogue, never a count of days, so the day cohorts of
         // D-071 do not exist on this surface. The privacy page says so.
         'levels_open': 50,

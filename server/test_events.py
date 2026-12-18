@@ -46,7 +46,7 @@ def sent(payload: dict) -> bytes:
 
 
 VALID = {
-    'opened': {'edition': 'full', 'levels_open': 25, 'version': '0.1.0'},
+    'opened': {'levels_open': 25, 'version': '0.1.0'},
     'level_started': {'level': 'starter-001', 'version': '0.1.0'},
     'level_completed': {
         'level': 'starter-001', 'commands': 5, 'par': 5, 'version': '0.1.0',
@@ -58,20 +58,21 @@ VALID = {
 
 # What the endpoint wrote for these bodies before its rules were tightened,
 # produced by the `server/` that was deployed on 2026-09-16 and pasted here.
+# The two `opened` rows are the exception: they are built in the current
+# format and were not captured from that server, so for `opened` these pin what
+# this receiver writes rather than a row already on the disk (D-079).
 # Tightening what is refused must not change a single byte of what is kept:
 # the rows already on the disk were written this way, and anything that reads
 # the file reads old and new rows alike.
 STORED_BEFORE = [
     (
-        {'event': 'opened', 'edition': 'full', 'levels_open': 25,
-         'version': '0.1.0'},
-        '{"event":"opened","edition":"full","levels_open":25,'
+        {'event': 'opened', 'levels_open': 25, 'version': '0.1.0'},
+        '{"event":"opened","levels_open":25,'
         '"version":"0.1.0","hour":"2026-09-08T19"}\n',
     ),
     (
-        {'event': 'opened', 'edition': 'demo', 'levels_open': 13,
-         'version': '0.1.0'},
-        '{"event":"opened","edition":"demo","levels_open":13,'
+        {'event': 'opened', 'levels_open': 50, 'version': '0.1.0'},
+        '{"event":"opened","levels_open":50,'
         '"version":"0.1.0","hour":"2026-09-08T19"}\n',
     ),
     (
@@ -166,7 +167,7 @@ class WhatTheGameSendsIsStoredAsBefore(unittest.TestCase):
     def test_a_surface_is_stored_after_version_and_before_hour(self):
         self.assertEqual(
             with_surface(STORED_BEFORE[0][1], 'web'),
-            '{"event":"opened","edition":"full","levels_open":25,'
+            '{"event":"opened","levels_open":25,'
             '"version":"0.1.0","surface":"web","hour":"2026-09-08T19"}\n',
         )
         for surface in SURFACES:
@@ -188,12 +189,11 @@ class WhatTheGameSendsIsStoredAsBefore(unittest.TestCase):
         self.assertEqual(events.line(row), with_surface(before, 'extension'))
 
     def test_the_sizes_the_live_check_saw(self):
-        # The end-to-end check after the first deploy: opening the site took `/healthz`
-        # from 287 to 381 bytes, and finishing the first level took it to 582.
-        opened, _, started, completed = (
-            len(before.encode()) for _, before in STORED_BEFORE[:4]
+        # The end-to-end check after the first deploy: finishing the first
+        # level took `/healthz` from 381 to 582 bytes.
+        started, completed = (
+            len(before.encode()) for _, before in STORED_BEFORE[2:4]
         )
-        self.assertEqual(opened, 381 - 287)
         self.assertEqual(started + completed, 582 - 381)
 
 
@@ -203,7 +203,7 @@ class EverythingElseIsRejected(unittest.TestCase):
             events.parse(payload_bytes, now=NOW)
 
     def test_unknown_event_name(self):
-        self.reject(body({'event': 'purchased', 'version': '0.1.0'}))
+        self.reject(body({'event': 'level_skipped', 'version': '0.1.0'}))
 
     def test_missing_field(self):
         self.reject(body({'event': 'level_started', 'version': '0.1.0'}))
@@ -235,8 +235,7 @@ class EverythingElseIsRejected(unittest.TestCase):
 
     def test_a_bool_is_not_an_int(self):
         self.reject(body({
-            'event': 'opened', 'edition': 'full',
-            'levels_open': True, 'version': '0.1.0',
+            'event': 'opened', 'levels_open': True, 'version': '0.1.0',
         }))
 
     def test_overlong_string(self):
@@ -279,12 +278,6 @@ class OnlyValuesTheGameSendsAreStored(unittest.TestCase):
             with self.subTest(field=field, value=value):
                 row = events.parse(self.with_value(name, field, value), now=NOW)
                 self.assertEqual(row[field], value)
-
-    def test_edition_is_one_of_the_two_builds(self):
-        self.assert_kept('opened', 'edition', ['full', 'demo'])
-        self.assert_refused('opened', 'edition', [
-            'Full', 'full ', 'premium', 'fu​ll', 'ｆｕｌｌ',
-        ])
 
     def test_outcome_is_a_failure_the_simulation_names(self):
         self.assert_kept('run_failed', 'outcome', [
@@ -363,7 +356,7 @@ class OnlyValuesTheGameSendsAreStored(unittest.TestCase):
             with self.subTest(raw=raw):
                 with self.assertRaises(events.Rejected):
                     events.parse(
-                        b'{"event":"opened","edition":"full","levels_open":'
+                        b'{"event":"opened","levels_open":'
                         + raw + b',"version":"0.1.0"}',
                         now=NOW,
                     )
@@ -388,7 +381,6 @@ class ARowCannotBeInflated(unittest.TestCase):
 
     # The longest value each rule allows.
     LONGEST = {
-        'edition': 'demo',
         'outcome': 'objectiveNotMet',
         'level': 'abcdefghijklmnop-999',
         'version': '9999.9999.9999',
@@ -448,9 +440,9 @@ class ARowCannotBeInflated(unittest.TestCase):
                 found.append(len(events.line(row).encode()))
             return min(found), max(found)
 
-        self.assertEqual(sizes(), (89, 114))
-        self.assertEqual(sizes('web'), (105, 130))
-        self.assertEqual(sizes('extension'), (111, 136))
+        self.assertEqual(sizes(), (77, 114))
+        self.assertEqual(sizes('web'), (93, 130))
+        self.assertEqual(sizes('extension'), (99, 136))
         largest_body = max(
             len(sent({**payload, 'surface': 'extension'}))
             for payload, _ in STORED_BEFORE
@@ -661,16 +653,6 @@ class TheRulesMatchTheGame(unittest.TestCase):
         # And it is the enum's name that is sent, not a label.
         screen = (ROOT / 'lib/game/presentation/game_screen.dart').read_text()
         self.assertRegex(screen, r'GameEvents\.runFailed\([^;]*outcome\.name\)')
-
-    def test_editions_are_the_ones_the_build_script_makes(self):
-        script = (ROOT / 'tool/build_web.sh').read_text()
-        built = set(re.findall(r'"\$edition" != "(\w+)"', script))
-        self.assertEqual(events.STRINGS['edition'], built)
-        catalog = (ROOT / 'lib/levels/level_catalog.dart').read_text()
-        default = re.search(
-            r"'COURIER_EDITION',\s*defaultValue: '(\w+)'", catalog,
-        ).group(1)
-        self.assertIn(default, events.STRINGS['edition'])
 
     def test_surfaces_are_the_ones_the_game_names(self):
         source = (ROOT / 'lib/analytics/analytics.dart').read_text()

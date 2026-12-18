@@ -2,7 +2,7 @@
 
 This is a lightweight record of decisions with long-lived product or technical consequences.
 
-Use statuses: `proposed`, `accepted`, `superseded`, `rejected`.
+Use statuses: `proposed`, `accepted`, `superseded`, `rejected`, `withdrawn`.
 
 **On the dates.** `Date` and `Status` were dropped from D-026 onward and have
 been restored from this file's own history. That recovery is exact for D-054
@@ -17,10 +17,12 @@ not reopen.
 **An entry is never edited to match a later world.** A decision that said the
 catalogue held 42 levels was true the day it was written, and rewriting it
 would destroy the only thing a log is for. Where a later fact changes what a
-decision *implies*, it goes in as a dated note inside that entry.
+decision *implies*, it goes in as a dated note inside that entry. The one
+exception is D-079: on the owner's instruction, three entries were withdrawn
+and passages in others were rewritten to match it.
 
 **This is the public copy, and it is redacted.** The entries are as written
-except where they recorded money (prices, plans, costs), hosting accounts and
+except where they recorded money (hosting plans and costs), hosting accounts and
 DNS records, store-dashboard and marketing figures, or links to working
 documents that are not published here. Those passages are shortened or
 replaced by a neutral description, marked *[Redacted in the public copy]* where
@@ -41,10 +43,10 @@ refer to the original private repository.
 
 - **Date:** 2026-08-14
 - **Status:** accepted
-- **Context:** The game has no account, multiplayer, chat, competitive state, or cloud-save requirement. Levels can ship with the app and non-consumable ownership can be restored through Google Play.
+- **Context:** The game has no account, multiplayer, chat, competitive state, or cloud-save requirement. Levels can ship with the app.
 - **Decision:** Do not build Symfony/MySQL infrastructure for the first release.
 - **Consequences:** Lower cost, fewer failure modes, easier privacy story, and faster delivery. Local progress does not sync across devices.
-- **Revisit if:** purchase fraud risk becomes material, cross-device sync becomes a validated need, or live content/admin workflows justify server state.
+- **Revisit if:** cross-device sync becomes a validated need, or live content/admin workflows justify server state.
 
 > **Note, 2026-09-17 — no longer backend-free.** D-065 (2026-09-08) is where
 > this stops being true, as that entry says: the analytics endpoint runs on its
@@ -56,26 +58,22 @@ refer to the original private repository.
 
 - **Date:** 2026-08-14
 - **Status:** accepted
-- **Context:** The product must support cheap creation of new free/paid level content without large art/code effort.
+- **Context:** The product must support cheap creation of new level content without large art/code effort.
 - **Decision:** Represent levels as versioned declarative data loaded through a validated level model.
 - **Consequences:** Level IDs become stable external identifiers for progress and analytics. Level validation/tooling is part of the product architecture.
 - **Revisit if:** a future mechanic genuinely cannot be expressed without scripted behavior; prefer schema extension before bespoke per-level code.
 
-## D-004 — Non-consumable paid level packs
+## D-004 — Withdrawn
 
 - **Date:** 2026-08-14
-- **Status:** superseded by D-011 for MVP packaging
-- **Context:** Monetization should align with the product: players buy additional game content, not consumable currency or recurring access.
-- **Decision:** The retained principle is that paid content uses one-time non-consumable Google Play ownership. The original assumption of multiple paid pack SKUs is superseded by D-011 for the first release.
-- **Consequences:** Entitlement restoration remains mandatory. Billing code must handle ownership/recovery correctly. No subscription/ad economy is needed for MVP. Content may still be grouped internally into packs without each grouping becoming a Play product.
-- **Revisit if:** later product evidence supports separable paid expansions and current Google Play rules permit them.
+- **Status:** withdrawn 2026-12-18 (D-079)
 
 ## D-005 — Analytics and feedback are MVP requirements
 
 - **Date:** 2026-08-14
 - **Status:** accepted
 - **Context:** The goal is not only to publish but to improve the game based on real behavior and tester/user feedback.
-- **Decision:** Instrument activation, progression/difficulty, monetization funnel, and reliability before meaningful closed testing. Provide a qualitative feedback path. Build an experiment/feature-flag seam early enough that UI/UX changes can later be A/B tested.
+- **Decision:** Instrument activation, progression/difficulty, and reliability before meaningful closed testing. Provide a qualitative feedback path. Build an experiment/feature-flag seam early enough that UI/UX changes can later be A/B tested.
 - **Consequences:** Event taxonomy, privacy/Data Safety, and analytics validation become Definition-of-Done concerns. Analytics failure must never block offline gameplay.
 - **Revisit if:** never; the provider can change, but evidence-driven development remains a project principle.
 
@@ -114,28 +112,24 @@ refer to the original private repository.
 
 - **Date:** 2026-08-14
 - **Status:** accepted
-- **Context:** M2 needs offline persistence for completed levels and best command counts, but this data is small, local, and non-critical. Purchase ownership must remain a separate Google Play concern.
+- **Context:** M2 needs offline persistence for completed levels and best command counts, but this data is small, local, and non-critical.
 - **Decision:** Persist local game progress through the `ProgressRepository` boundary using `shared_preferences` with its `SharedPreferencesAsync` API. Store a versioned JSON payload containing completed level IDs and best command counts.
-- **Consequences:** Progress survives normal app restarts without a database or backend. Corrupt local data falls back safely. Local storage is never treated as authoritative proof of paid entitlement.
+- **Consequences:** Progress survives normal app restarts without a database or backend. Corrupt local data falls back safely.
 - **Revisit if:** progress data becomes relational/large, cross-device sync is validated, or storage reliability requirements exceed the package's intended use.
 
-## D-010 — Project purpose: learning-oriented commercial MVP
+## D-010 — Project purpose: learning-oriented MVP
 
 - **Date:** 2026-08-14
-- **Status:** accepted
-- **Context:** The first game's highest value is learning the complete mobile game lifecycle in a real published product, while still behaving like a commercial release rather than a disposable tutorial project.
-- **Decision:** Treat Courier Bot as a learning-oriented commercial MVP. The primary success criterion is completing the real lifecycle from playable mechanic through Google Play production, analytics, billing, tester feedback and first real users. Developer time is treated as an investment in experience and reusable tooling.
-- **Consequences:** Shipping is mandatory. Analytics, billing and Play release work remain in scope because they are part of the learning objective, but speculative infrastructure and revenue-maximization work are deprioritized. Reusable validators, CI/release patterns, billing boundaries and measurement discipline have value beyond the first game's revenue.
-- **Revisit if:** the project unexpectedly acquires enough traction that revenue optimization becomes a primary objective, or if the learning goal has already been achieved and continued development competes with a better next project.
+- **Status:** accepted; rewritten 2026-12-18 (D-079)
+- **Context:** The first game's highest value is learning the complete mobile game lifecycle in a real published product, while still behaving like a real release rather than a disposable tutorial project.
+- **Decision:** Treat Courier Bot as a learning-oriented MVP. The primary success criterion is completing the real lifecycle from playable mechanic through Google Play production, analytics, tester feedback and first real users. Developer time is treated as an investment in experience and reusable tooling.
+- **Consequences:** Shipping is mandatory. Analytics and Play release work remain in scope because they are part of the learning objective, but speculative infrastructure is deprioritized. Reusable validators, CI/release patterns and measurement discipline have value beyond the first game.
+- **Revisit if:** the learning goal has already been achieved and continued development competes with a better next project.
 
-## D-011 — Single paid-content unlock for the MVP
+## D-011 — Withdrawn
 
 - **Date:** 2026-08-14
-- **Status:** accepted
-- **Context:** D-004 established non-consumable paid content, but multiple small level-pack SKUs would multiply Play Console configuration, entitlement states, UI states and testing effort without adding meaningful learning value to the first release.
-- **Decision:** Implement one non-consumable paid-content entitlement for the MVP, presented as a “Full Game” or equivalent unlock. Keep the purchase-service abstraction capable of supporting additional products later, but do not ship multiple paid SKUs unless evidence creates a concrete reason.
-- **Consequences:** The project still learns the complete Google Play Billing lifecycle — product loading, purchase, pending/cancel/failure, acknowledgement, ownership query and restoration — with fewer failure combinations. Exact price and free/paid content boundary are decided after playtesting rather than from speculative revenue models.
-- **Revisit if:** players demonstrably want separable content expansions after launch, or a later game uses the same billing abstraction with a different packaging model.
+- **Status:** withdrawn 2026-12-18 (D-079)
 
 ## D-012 — Validate programming depth before scaling content
 
@@ -152,7 +146,7 @@ refer to the original private repository.
 - **Status:** accepted
 - **Context:** The private repository consumes paid GitHub Actions capacity. During the M1 fun gate, most feedback concerns level clarity, command UX, and layout, which can be evaluated in Flutter Web without rebuilding and reinstalling Android after every small correction. The previous CI duplicated checks on pull requests and `master` and built an APK on every run.
 - **Decision:** Use the continuously deployed web application as the default rapid playtest surface. Pull-request CI runs formatting, analyzer, and automated tests once. The `master` workflow builds and deploys Web once after merge. Android debug APKs are produced only by an explicit manual workflow for deliberate physical-device or release checkpoints. Batch closely related playtest corrections and cancel superseded workflow runs.
-- **Consequences:** Faster feedback and materially lower CI-minute consumption while retaining automated protection for deterministic rules and bundled levels. Web behavior can differ from Android, so physical Android testing remains mandatory before milestone acceptance, closed testing, billing work, and release.
+- **Consequences:** Faster feedback and materially lower CI-minute consumption while retaining automated protection for deterministic rules and bundled levels. Web behavior can differ from Android, so physical Android testing remains mandatory before milestone acceptance, closed testing, and release.
 - **Revisit if:** native-only mechanics become central, Web stops representing the tested gameplay adequately, or the build/release pipeline changes enough to remove the duplicate-cost concern.
 
 ## D-014 — Draw the board with a Flutter CustomPainter instead of Flame
@@ -187,8 +181,8 @@ refer to the original private repository.
 - **Date:** 2026-09-01
 - **Status:** accepted
 - **Context:** D-015 chose a calm slate direction with flat shapes and a light/dark pair. Played on a real device it read as an editor rather than a game: correct, legible, and inert. The first non-developer to finish level 1 asked for the board to be redrawn "more three-dimensional, more cartoonish and cuter rather than abstract shapes", explicitly citing classic hand-drawn animation. Meanwhile the dark variant was costing a second set of decisions on every visual change while nobody had asked for it, and no evidence said it mattered to the audience.
-- **Decision:** Ship **one** theme: a warm cel-animation palette drawn with relief — every object is an ink-outlined silhouette with a lit top face and a shaded front face, lit consistently from the top of the screen, sitting on its own contact shadow. The robot becomes a character with a face, and the board carries a small amount of ambient decoration (floor cracks, litter, a spider that scurries aside) that is chosen deterministically from the level ID and never lands on a cell that carries a rule. Delete the dark variant; `themeMode` is pinned to light so a device in dark mode does not fall through to Material defaults. Additional palettes are recorded as a post-launch monetization idea in `docs/PRODUCT.md`, not as a shipped feature.
-- **Consequences:** One painting to maintain instead of two, so a visual change is decided once. The board reads as a place rather than a diagram, which is what the fun gate is trying to measure. The token layer from D-015 survives intact — this was a palette and painting change inside `CourierColors`, `BoardPalette` and `BoardPainter`, not a re-architecture — which is also what makes selling further palettes cheap later. Costs: relief drawing has more geometry to keep consistent (light direction, the order of overlapping parts on the robot), and a player who wants a dark screen at night does not get one.
+- **Decision:** Ship **one** theme: a warm cel-animation palette drawn with relief — every object is an ink-outlined silhouette with a lit top face and a shaded front face, lit consistently from the top of the screen, sitting on its own contact shadow. The robot becomes a character with a face, and the board carries a small amount of ambient decoration (floor cracks, litter, a spider that scurries aside) that is chosen deterministically from the level ID and never lands on a cell that carries a rule. Delete the dark variant; `themeMode` is pinned to light so a device in dark mode does not fall through to Material defaults.
+- **Consequences:** One painting to maintain instead of two, so a visual change is decided once. The board reads as a place rather than a diagram, which is what the fun gate is trying to measure. The token layer from D-015 survives intact — this was a palette and painting change inside `CourierColors`, `BoardPalette` and `BoardPainter`, not a re-architecture. Costs: relief drawing has more geometry to keep consistent (light direction, the order of overlapping parts on the robot), and a player who wants a dark screen at night does not get one.
 - **Supersedes:** D-015's calm direction and its light/dark requirement. D-015's other rules stand and are strengthened: meaning-named tokens, vector command glyphs, and colour never carrying a rule on its own.
 - **Revisit if:** playtesting shows the cartoon direction reads as childish to the intended audience, a dark screen is asked for by real players rather than assumed, or a store identity forces a different palette.
 
@@ -216,24 +210,13 @@ refer to the original private repository.
 - **Status:** accepted
 - **Context:** Player-authored levels (`docs/LEVEL_EDITOR.md`) raised the question of accounts. Walking through what actually needs one settled it: playing needs no account, progress is local, editing needs none, playing your own levels needs none, and even sharing a level needs none because a level travels as an export code. Exactly one thing requires a durable identity — showing an author how their published levels are doing, months after they published them, which means the level has to stay attached to a person.
 - **Decision:** Ship registration as an **optional, single-purpose** feature. It is offered at the moment a player publishes a level, never at launch, and the screen that offers it states plainly what it is for and what it is not: it lets us show you how your levels are doing, and nothing else changes. Store the minimum that makes that work — a stable identifier and a means of signing back in — and nothing that `docs/ANALYTICS.md` already forbids. Prefer a platform identity (Play Games or Google Sign-In) over email and password, so the project never holds a credential. Progress deliberately stays local and does not sync: the moment an account carries progress, every player needs one.
-- **Consequences:** A player who never publishes never sees an account prompt, which is the right default for a premium single-player game and avoids the launch-screen sign-up wall that loses players before the game has earned anything. Costs are real and must be paid before the feature ships: Google Play requires an in-app account-deletion path for apps that offer accounts, along with the corresponding Data Safety declaration and privacy-policy text; and one question has to be answered rather than discovered — whether deleting an account withdraws that author's published levels or merely detaches them from a name. Detaching is the better answer for players who already downloaded a pack containing the level, and it has to be what the consent screen said at publish time.
+- **Consequences:** A player who never publishes never sees an account prompt, which is the right default for a single-player game and avoids the launch-screen sign-up wall that loses players. Costs are real and must be paid before the feature ships: Google Play requires an in-app account-deletion path for apps that offer accounts, along with the corresponding Data Safety declaration and privacy-policy text; and one question has to be answered rather than discovered — whether deleting an account withdraws that author's published levels or merely detaches them from a name. Detaching is the better answer for players who already downloaded a pack containing the level, and it has to be what the consent screen said at publish time.
 - **Revisit if:** a feature that genuinely serves every player needs a server — cross-device progress asked for by real players rather than assumed, or a shared leaderboard — in which case the account stops being single-purpose and its framing has to be rewritten honestly rather than quietly widened.
 
-## D-021 — The web build is a demo; the unlock lives on Google Play
-
-> **Superseded by D-023.** The free tier is no longer nine levels and no longer
-> stops at a demo boundary: the extension and the web ship the whole catalogue
-> free, because the Chrome Web Store has no payment rail and there is nothing to
-> hold back, and what a player may open is decided by accrual. The build-time
-> content split below is kept, unused, because its reasoning still holds the day
-> a build has to physically exclude paid levels.
+## D-021 — Withdrawn
 
 - **Date:** 2026-09-01
-- **Status:** accepted
-- **Context:** The first release is planned for the web rather than Play, which raised a question that has to be answered before the first cross-link exists: if the web version is free and complete, the Play version has nothing to sell. The free/paid boundary that D-011 deferred to "after playtesting" now needs at least its shape decided, because it determines what the web build is allowed to contain.
-- **Decision:** The web build carries the **starter pack only** — levels 1 to 9, the whole command language, the slot limit and the procedure — and ends by pointing at the full game. Everything from level 10 (ice, conveyors, balloons, and whatever follows) is the unlock. Play ships as a **free install with the Full Game unlock** (D-011), not as a paid app, so the Play free tier and the web demo carry the same nine levels and a player meets the same game on either surface. The cut sits at level 9 because that is where the core language is complete and the player has just solved a real compression puzzle, and because everything after it is a new mechanic — which is a legible thing to be asked to pay for.
-- **Consequences:** The demo is also the fun-gate build, so one artefact serves both purposes. The paid levels **must not be bundled into the web build at all**: web assets are downloadable, so gating them client-side would be publishing them. That makes the free/paid line a build-time content split rather than a runtime entitlement check, and the two need to stay consistent when the entitlement layer does arrive. Level data now carries `packId` `starter` or `depot`, and a test holds the boundary: the demo must contain the procedure, or it has nothing to sell, and must not contain terrain or balloons, which are what the unlock buys.
-- **Revisit if:** the fun gate shows the procedure landing earlier or later than level 9; the web build's drop-off curve says the demo is too long or too short; or the level count grows enough that nine free levels stop being a fair sample of a much larger game.
+- **Status:** withdrawn 2026-12-18 (D-079)
 
 ## D-022 — Versioning, silent updates, and what that makes immutable
 
@@ -247,19 +230,16 @@ refer to the original private repository.
   Progress survives an extension update because it lives in the extension origin's storage; it does not survive the user removing and reinstalling. `ProgressState` currently rejects any schema but 1 and `LocalProgressRepository` turns every load failure into empty progress, which is right for corruption and **wrong for a version bump**: shipping schema 2 as things stand would silently erase everyone. A migration path has to exist before that schema number ever moves.
 - **Revisit if:** a level genuinely has to be fixed after publication rather than replaced — in which case decide explicitly what happens to recorded bests, rather than letting the answer be "nothing, and nobody noticed".
 
-## D-023 — Levels accrue by the day; the phone sells packs, and the first pack sells the editor
+## D-023 — Levels accrue by the day
 
 - **Date:** 2026-09-02
-- **Status:** accepted
-- **Supersedes:** D-021's nine-level demo and its "web demo / Play full game" split.
-- **Context:** Nine free levels was set from where the command language completes, which is a teaching argument rather than a retention one. On a free surface with nothing to buy at the end there is no reason to be stingy: the free tier's job is reach and feedback. Separately, a single free tier that never grows gives a player no reason to come back, and one level a day is not a reason either — nobody reopens a game for one puzzle, but seven waiting after a week is worth a visit.
+- **Status:** accepted; rewritten 2026-12-18 (D-079)
+- **Context:** A catalogue that never grows gives a player no reason to come back, and one level a day is not a reason either — nobody reopens a game for one puzzle, but seven waiting after a week is worth a visit. The opening has no reason to be stingy: its job is reach and feedback.
 - **Decision:**
   - **Extension and web:** 25 levels open on the day of the first visit, then **one more per calendar day**, whether or not the player came back. The ceiling is however many levels the build contains, so it rises with each release rather than being a number in the code. A level unlocks by date, not by finishing the one before it, so a player stuck on one is never walled in.
-  - **Phone:** ships with whatever is already free elsewhere (50-80) open from the start, and **each further pack of fifty is paid**.
-  - **The first paid pack also unlocks the level editor.** That settles an objection to shipping the editor free: behind the paywall it adds reason to buy, in front of it it competes with the levels being sold.
   - **The solver stays internal.** It validates levels, computes par, and gates a player-authored level before it can be published. It is never a player-facing feature — a button that solves the puzzle is a button that removes the game.
   - The separate daily-puzzle track is dropped: accrual does the same job with one mechanism instead of two.
-- **Consequences:** Content pace is now bound to mechanic pace, not to board count — a new kind of cell roughly every seven or eight levels (D-018), widening to about ten after fifty. That is the honest constraint: eight levels is an evening, a new cell type is a day or two of rules, drawing, validation and tests. It also means no generated filler: every level is authored around something new, and the generator stays a validation tool rather than a content source. Multiple paid packs reopen D-011's single-unlock choice and that has to be decided on its own terms before the first pack ships. The accrual epoch is the first visit, stored locally, so clearing site data restarts it — the same fragility the whole save already has.
+- **Consequences:** Content pace is now bound to mechanic pace, not to board count — a new kind of cell roughly every seven or eight levels (D-018), widening to about ten after fifty. That is the honest constraint: eight levels is an evening, a new cell type is a day or two of rules, drawing, validation and tests. It also means no generated filler: every level is authored around something new, and the generator stays a validation tool rather than a content source. The accrual epoch is the first visit, stored locally, so clearing site data restarts it — the same fragility the whole save already has.
 - **Revisit if:** the fun gate says twenty-five is the wrong opening size, or the drop-off curve shows players leaving before the accrual has any chance to matter.
 
 ## D-024 — New cells arrive on a fixed ten-level grid
@@ -311,7 +291,7 @@ refer to the original private repository.
 - **Status:** accepted
 - **Context:** With one build serving both, the question was which surface to finish first, and whether the web is needed at all once an extension can hand players onward. The arguments ran the other way on reach: Chrome for Android does not support extensions, so an extension reaches desktop only, while the game is drawn portrait for a phone; installing an extension is more friction than opening a link, which matters most for the fun gate, where the ask is already twenty minutes of somebody's attention; a funnel from a desktop extension into a phone app crosses devices, which is the leakiest handoff there is, whereas a web page opened on a phone hands the player to the app on the device already in their hand; and both surfaces need promoting equally, since Chrome Web Store search is a poor channel for games.
 - **Decision:** Ship the **extension first anyway**, because it is wanted for the experience of taking something through a store — listing, review, install count — which is a stated goal of this project rather than an audience calculation. The **web follows it**, and is the surface the fun gate and the announcements use. One build serves both: the extension is that build plus a manifest.
-- **Consequences:** The extension is the first published artefact, so the store listing, the privacy page and the data disclosure are on its critical path rather than the web's. It carries the whole catalogue free — the Chrome Web Store has no payment rail, so there is nothing to hold back — and accrual decides what is open. The layout had to grow a maximum width: a phone column stretched across a 1280-pixel tab reads as broken, and the extension is only ever seen in a desktop tab. Deferring the web also defers the fun gate, which is the real cost and should be paid back promptly: the gate is what tells us whether any of the rest is worth doing.
+- **Consequences:** The extension is the first published artefact, so the store listing, the privacy page and the data disclosure are on its critical path rather than the web's. It carries the whole catalogue, and accrual decides what is open. The layout had to grow a maximum width: a phone column stretched across a 1280-pixel tab reads as broken, and the extension is only ever seen in a desktop tab. Deferring the web also defers the fun gate, which is the real cost and should be paid back promptly: the gate is what tells us whether any of the rest is worth doing.
 - **Revisit if:** the extension's review or listing turns out to take long enough that the gate is waiting on it — in which case publish the web build immediately, since it is already deployed and needs no store at all.
 
 ## Template for new decisions
@@ -320,7 +300,7 @@ refer to the original private repository.
 ## D-XXX — Decision title
 
 - Date: YYYY-MM-DD
-- Status: proposed|accepted|superseded|rejected
+- Status: proposed|accepted|superseded|rejected|withdrawn
 - Context: why a decision is needed
 - Decision: what we chose
 - Consequences: benefits/costs/constraints
@@ -505,9 +485,7 @@ is separate and was reviewed on its own merits.)
   terrain. Weight is not the objection it looks like: assets are 1.7 MB of a
   17 MB extension today and the project ships **zero** images, so ~20 WebP
   sprites add 1–2 MB. The real cost is that every future cell needs an
-  illustration, and about ten are planned. It does fix one weak thing:
-  themes-for-sale becomes "another art set" rather than "another palette",
-  which is a product anyone understands.
+  illustration, and about ten are planned.
 - **Procedural texture.** Paper grain, stroke jitter, textured fills in the
   painter. Perhaps 60–70% of the way, no assets, new cells stay free.
 - **Hybrid (recommended).** The painter keeps everything that moves or has
@@ -540,11 +518,8 @@ the robot's face stays upright while its treads turn, the route line takes the
 shape of the path, a balloon bursts over twelve frames. Art takes what is static
 and repeated: floor, walls, terrain, props, litter, the plate.
 
-One consequence worth naming: **themes-for-sale gets a real product.** Selling a
-recoloured palette was always a thin proposition; selling another illustrated
-set is one anyone understands. The asset tree is therefore named for the set
-(`assets/art-<name>/`) from the first commit, so the second one drops in rather
-than being retrofitted.
+The asset tree is named for the set (`assets/art-<name>/`) from the first
+commit, so a second set drops in rather than being retrofitted.
 
 `docs/ART_SPEC.md` is the brief. The part of it that matters most is not the
 sizes: it is that the sprites must be **generated as sheets and sliced**, never
@@ -1400,14 +1375,10 @@ Two things this does not need, and did not get:
   first reorder, and that is expected rather than a mess to tidy: a test states
   the two are allowed to disagree, so a later "fix" that sorts the catalogue by
   filename fails instead of silently reordering the game.
-- **Consequences:** The free/paid split (kept but unused since D-023) follows
-  the position, not the id: the file physically moved to `assets/levels/depot/`
-  and its `packId` became `depot`, so a demo build still ships a contiguous
-  prefix. That prefix is now thirteen levels rather than fourteen. It still
-  ends on a procedure level and still carries no terrain, which is what the
-  boundary was for. `tool/build_web.sh`'s directory check needed no change —
-  it was already written against the pack directory rather than a filename
-  pattern, for exactly this kind of drift.
+- **Consequences:** The pack grouping follows the position, not the id: the
+  file physically moved to `assets/levels/depot/` and its `packId` became
+  `depot`, so the `starter` pack is still a contiguous prefix, now thirteen
+  levels rather than fourteen.
 - **Revisit if:** the difficulty curve is measured rather than judged, and
   says the run 12–13–15 now has the same step in it that 13–14–15 had.
 
@@ -1428,16 +1399,11 @@ Two things this does not need, and did not get:
   a tester who has seen everything still has to be able to see what a new
   player meets.
 - **Consequences:** This hands out nothing that was being withheld. Since D-023
-  the whole catalogue ships in the bundle every visitor downloads, free, and
-  the calendar decides only what is *offered*; the parameter skips the wait,
-  not a paywall. It is a build-time switch guarding a runtime one specifically
-  so that stays true if a build ever does have something to withhold — the flag
-  would simply not be set on it. Two test passes hold the pair: the ordinary
-  run proves a build without the flag ignores the URL, and a second CI pass
-  compiles the same tests with the flag to prove the site's build honours it.
-- **Revisit if:** a build ever ships content it must physically withhold, in
-  which case the unlock must be re-examined against D-021's reasoning rather
-  than assumed still harmless.
+  the whole catalogue ships in the bundle every visitor downloads, and the
+  calendar decides only what is *offered*; the parameter only skips the wait.
+  Two test passes hold the pair: the ordinary run proves a build without the
+  flag ignores the URL, and a second CI pass compiles the same tests with the
+  flag to prove the site's build honours it.
 
 ## D-057 — A belt moves the robot without turning it
 
@@ -1805,7 +1771,7 @@ endpoint the only instrument we have.**
   is gathered **continuously, from the deployed build**, through the four
   anonymous events already in `lib/analytics/`.
 - **What this buys.** The release sequence stops waiting on other people's
-  calendars. Nothing downstream — the store listing, the endpoint, billing —
+  calendars. Nothing downstream — the store listing, the endpoint —
   was ever technically blocked by the gate; it was blocked by a decision that
   needed strangers to make it.
 - **What it costs, stated plainly rather than discovered later.** Anonymous
@@ -2539,7 +2505,7 @@ and is left to the owner.**
     (the User Data FAQ, item 3, asks for that too).
     `test/analytics/privacy_page_describes_what_is_sent_test.dart` holds the
     page to the code: every failure reason `SimulationOutcome` can report, the
-    first-day allowance, the full game's and the demo's sizes, and the Limited
+    first-day allowance, the catalogue's size, and the Limited
     Use sentence. A catalogue that grows fails that test until the page says
     so.
   - The store listing's detailed description gains a paragraph.
@@ -3086,9 +3052,9 @@ privacy page does not change.**
 
 ## D-078
 
-**itch.io is a measuring instrument, not a market. The whole catalogue goes up
-free, and it exists to answer one question the project cannot otherwise
-answer: did anybody want this. The calendar does not run there.**
+**itch.io is a measuring instrument. The whole catalogue goes up, and it
+exists to answer one question the project cannot otherwise answer: did
+anybody want this. The calendar does not run there.**
 
 - **Date:** 2026-10-09
 - **Status:** accepted — the owner's decision: the thing blocking every further
@@ -3111,7 +3077,7 @@ answer: did anybody want this. The calendar does not run there.**
     the website's curve; the whole point is to read it apart.
   - **All fifty levels, from the first minute.** The accrual (D-023) is a
     retention rule for a copy somebody comes back to — a bookmark, an
-    installed extension. itch.io is a shopfront opened once from a link, and
+    installed extension. itch.io is a page opened once from a link, and
     "come back tomorrow" after twenty-five levels is the one thing that
     audience does not forgive. So the calendar is now a property of the
     surface (`Reporting.calendarApplies`) rather than of the game.
@@ -3126,7 +3092,7 @@ answer: did anybody want this. The calendar does not run there.**
   itch's dashboard against the furthest catalogue position reached from
   `tool/events_report.py --surface itch`, each threshold naming the next
   action (fix the page, fix the opening, fix the middle, or fix distribution).
-  *[Redacted in the public copy: the page and donation details.]*
+  *[Redacted in the public copy: the page details.]*
 - **Consequences:**
   - `levels_open` is a constant 50 on this surface, so the day cohorts of
     D-071 do not exist there and nothing in an itch report points back to a
@@ -3147,10 +3113,39 @@ answer: did anybody want this. The calendar does not run there.**
   - the itch build carries no review invitation: it links to the Chrome Web
     Store listing (D-052), which an itch player has not used.
 - **What this does not decide.** Not Steam, not a desktop build, not audio,
-  not a gamepad, not a price, not the second half of the catalogue a genre
+  not a gamepad, not the second half of the catalogue a genre
   audience would need. Those stay closed and this entry does not open them —
   it is the measurement that would tell us whether any of them is worth
   costing.
 - **Reversal trigger:** the page comes down if it starts costing more than it
   measures — a third surface drifting out of step with the other two, or
   needing an upload for every release.
+
+---
+
+## D-079
+
+**The game is free; all levels ship to everyone.**
+
+- **Date:** 2026-12-18
+- **Status:** accepted — the owner's decision.
+- **Context:** the owner's instruction of 2026-12-18: the project works on a
+  completely free version.
+- **Decision:** every build carries and offers the whole catalogue; the daily
+  accrual (D-023) and the surface rule (D-078) decide only when a level opens.
+  D-004, D-011 and D-021 are withdrawn and their text is removed. Passages in
+  other entries that depended on them were rewritten on the owner's
+  instruction, which is the one exception to this log's rule that entries are
+  not edited.
+- **Consequences:**
+  - the build-time catalogue split and its flag are gone;
+  - the `opened` event carries only `levels_open`. The receiver refuses a key
+    it does not expect, so an `opened` body from a build published before this
+    change, which still sends the field that was removed, is refused. The
+    source still reports `appVersion` 0.1.3, so until the next release moves
+    it, a row does not show whether its build came before this change or
+    after;
+  - the `starter` and `depot` folders and their `packId` values stay, as plain
+    grouping;
+  - `docs/ROADMAP.md` now has milestones M0 to M7, and `docs/TESTING.md`
+    sections 5 to 7 were renumbered from 6 to 8.

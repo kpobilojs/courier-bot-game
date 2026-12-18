@@ -134,7 +134,6 @@ Future<List<String>> _sessionSends(Access access) async {
   final session = await Reporting.openSession(
     access: access,
     consent: ConsentStore(SharedPreferencesAsync()),
-    edition: 'full',
     version: '0.1.0',
     endpoint: 'https://example.invalid/e',
     surface: 'web',

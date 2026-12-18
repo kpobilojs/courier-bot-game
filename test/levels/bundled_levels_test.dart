@@ -131,36 +131,19 @@ void main() {
       contains('drop the parcel at the green delivery point'),
       reason: 'The second tutorial must state the delivery action clearly.',
     );
-    // The pack boundary. Nothing currently builds the starter pack on its own
-    // (D-023: the extension ships everything free and accrual decides what is
-    // open), but the split still has to describe something coherent, because
-    // the day a build must physically exclude paid levels it is what will be
-    // used: the free side has to contain the procedure — the moment the game
-    // stops being a maze and becomes programming — and not the mechanics
-    // anyone would be asked to pay for.
-    final free = catalog.levels.where((level) => level.packId == 'starter');
-    final paid = catalog.levels.where((level) => level.packId == 'depot');
-
-    // Thirteen, not fourteen: "Everything you have" was the fourteenth and is
-    // now level 29 (the owner moved it -- it is a compression puzzle standing
-    // between two levels that are not). The free side still ends on a
-    // procedure level, which is the part that matters here.
-    expect(free, hasLength(13));
-    expect(paid, isNotEmpty);
+    // Every build ships every level: the catalogue the loader reads is every
+    // level file in the repository, whichever pack folder it sits in.
+    final files = Directory('assets/levels')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.json'))
+        .map((file) => file.path.replaceAll(r'\', '/'))
+        .toSet();
     expect(
-      free.where((level) => level.procedureEnabled),
-      isNotEmpty,
-      reason: 'A demo that ends before the procedure has nothing to sell.',
-    );
-    expect(
-      free.where((level) => level.hasTerrain || level.balloons.isNotEmpty),
-      isEmpty,
-      reason: 'Terrain and panels are what the unlock buys.',
-    );
-    expect(
-      catalog.levels.take(13).every((level) => level.packId == 'starter'),
-      isTrue,
-      reason: 'The demo has to be the first levels, not a selection.',
+      LevelCatalog.allPaths.toSet(),
+      files,
+      reason:
+          'A level file the catalogue does not list never reaches a player.',
     );
 
     expect(catalog.levels.any((level) => level.procedureEnabled), isTrue);

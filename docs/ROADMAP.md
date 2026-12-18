@@ -1,7 +1,7 @@
 # Roadmap
 
 > **Paused, December 2026.** Development stopped after the web build and the
-> Chrome extension shipped (M0–M4 in substance; M5–M8 not started). This file
+> Chrome extension shipped (M0–M4 in substance; M5–M7 not started). This file
 > is kept as the plan the work followed. What exists today is in
 > `docs/STATUS.md`.
 
@@ -29,11 +29,11 @@ Success therefore means more than “the APK runs”:
 
 - Prefer a finished, public product over speculative infrastructure.
 - Keep the first release small enough to remain an MVP.
-- Do not skip real-world lifecycle steps merely because they are commercially unnecessary at tiny scale; analytics, billing, testing and release are part of the learning objective.
+- Do not skip real-world lifecycle steps merely because they are unnecessary at tiny scale; analytics, testing and release are part of the learning objective.
 - Do not overbuild those same systems. Implement one real, understandable path and preserve replaceable interfaces where useful.
-- Validate **fun before scale**: do not author dozens of levels, finish monetization, or build experiment infrastructure around a mechanic that real players have not enjoyed.
+- Validate **fun before scale**: do not author dozens of levels or build experiment infrastructure around a mechanic that real players have not enjoyed.
 - Treat external product reviews, including the Claude review branch, as input to decisions rather than automatic project policy.
-- Re-check current Google Play rules immediately before implementing billing, starting closed testing, and submitting a release.
+- Re-check current Google Play rules immediately before starting closed testing and submitting a release.
 
 ## Current state — 2026-09-03
 
@@ -71,7 +71,7 @@ Deliverables:
 - analytics/feedback strategy;
 - Google Play release checklist;
 - AI/contributor rules;
-- explicit project purpose and financial objective.
+- explicit project purpose.
 
 Exit criteria:
 
@@ -255,11 +255,11 @@ Deliverables:
 - responsive layout on common Android screen sizes and larger text scales;
 - legibility not dependent on color alone;
 - level-complete/retry/next-level flow;
-- final free starter content and a small paid-content set;
+- final first-release content set;
 - accessibility/legibility pass;
 - no developer explanation required to complete the tutorial.
 
-Do not target an arbitrary large level count. The paid unlock must contain enough real value to be honest, but this project learns more from publishing 20 good levels than from delaying release for 60 mediocre ones.
+Do not target an arbitrary large level count. This project learns more from publishing 20 good levels than from delaying release for 60 mediocre ones.
 
 Exit criteria:
 
@@ -292,12 +292,9 @@ Start with approximately these events:
 - `level_started`;
 - `level_completed`;
 - `level_failed`;
-- `tutorial_completed`;
-- `pack_viewed`;
-- `purchase_completed`;
-- `purchase_failed`.
+- `tutorial_completed`.
 
-Add properties only when they answer a concrete product question, for example level ID, attempt count, command count, preceding level before the purchase offer, app version, or experiment variant.
+Add properties only when they answer a concrete product question, for example level ID, attempt count, command count, app version, or experiment variant.
 
 ### Experimentation rule
 
@@ -314,35 +311,7 @@ A real tester session creates interpretable product data, crashes can be investi
 
 ---
 
-## M5 — Google Play Billing: one real non-consumable unlock
-
-**Goal:** learn and ship a correct paid-content flow with the smallest useful product model.
-
-For the MVP, prefer **one “Full Game” / paid-content unlock** over multiple small packs. This preserves the important learning — products, ownership, restoration, pending/cancel/failure behavior and entitlement handling — while minimizing state combinations and Play Console work.
-
-Deliverables:
-
-- Play Console product configured for testing;
-- purchase-service abstraction;
-- product loading and purchase UI;
-- one-time non-consumable purchase;
-- pending/cancel/fail/success handling;
-- entitlement restoration/query after reinstall/device change as supported by Play;
-- local entitlement cache that never replaces Play ownership authority;
-- acknowledgement/completion according to current Google Play Billing requirements;
-- license-tester/internal-track testing;
-- analytics around offer view and purchase result;
-- purchase offer shown after a positive gameplay moment, not as monetized frustration.
-
-The exact price and free/paid content boundary should be chosen after M1/M3 playtesting rather than from speculative conversion math. Revenue optimization is secondary to shipping a correct, understandable first commercial flow.
-
-Exit criteria:
-
-A test user can purchase, unlock, restore ownership and continue offline correctly, without duplicate ownership or false unlocks.
-
----
-
-## M6 — Release candidate and Google Play package
+## M5 — Release candidate and Google Play package
 
 **Goal:** learn the complete release-preparation workflow.
 
@@ -369,7 +338,7 @@ A build can be submitted to the required Play testing track without known techni
 
 ---
 
-## M7 — Closed test and production-access learning
+## M6 — Closed test and production-access learning
 
 **Calendar constraint:** for applicable personal developer accounts created after 2023-11-13, current Google Play documentation requires at least 12 testers continuously opted in for at least 14 days before applying for production access. Re-check the requirement before starting the clock.
 
@@ -383,14 +352,13 @@ Deliverables:
 - structured qualitative feedback;
 - crash and funnel monitoring;
 - issue triage and release-blocker fixes;
-- purchase/restore validation on the appropriate Play testing track;
 - documented changes made from tester evidence;
 - honest answers/evidence for production-access questions.
 
 Exit criteria:
 
 - current Play testing requirement met;
-- no known release-blocking gameplay, reliability or purchase issue;
+- no known release-blocking gameplay or reliability issue;
 - feedback themes reviewed;
 - production-access application ready.
 
@@ -398,7 +366,7 @@ Official current reference: https://support.google.com/googleplay/android-develo
 
 ---
 
-## M8 — Production release
+## M7 — Production release
 
 **Goal:** finish the learning loop by shipping publicly and observing what happens.
 
@@ -408,15 +376,15 @@ Deliverables:
 - final policy/release checklist against current documentation;
 - production AAB submitted;
 - cautious/staged rollout where available and appropriate;
-- crash/purchase monitoring;
+- crash monitoring;
 - first production analytics baseline;
 - lightweight launch communication to the audience/tester pool.
 
 Exit criteria:
 
 - the game is publicly installable;
-- real users can complete free content and buy/restore the paid unlock;
-- the team can observe activation, progression, retention signals, failures and purchase behavior.
+- real users can play the whole catalogue;
+- the team can observe activation, progression, retention signals and failures.
 
 ---
 
@@ -426,24 +394,22 @@ Do not immediately expand into a large live-ops roadmap.
 
 Use evidence in this order:
 
-1. Fix crashes, purchase/restore problems and progression blockers.
+1. Fix crashes and progression blockers.
 2. Fix obvious tutorial/editor/difficulty friction.
 3. Improve the highest-leverage activation/progression problem.
-4. Improve store conversion or tester/user acquisition with small experiments.
+4. Improve tester/user acquisition with small experiments.
 5. Add levels only when engagement suggests players want more.
 6. Run controlled UI/UX experiments only when sample size supports them.
-7. Add mechanics/paid content only when the existing loop justifies it.
+7. Add mechanics only when the existing loop justifies it.
 
 ## What we deliberately defer
 
 Unless evidence changes the decision, the first release does **not** need:
 
 - backend/account system;
-- server-side purchase verification;
 - cloud saves;
 - multiplayer/social features;
 - user-generated levels;
-- subscriptions, ads or consumable currency;
 - a large remote feature-flag/experimentation platform;
 - session replay;
 - a large content-management system;
@@ -451,14 +417,13 @@ Unless evidence changes the decision, the first release does **not** need:
 
 ## Reusable output expected from this MVP
 
-Whatever the game achieves commercially, the project should leave behind reusable knowledge and patterns:
+Whatever the game achieves, the project should leave behind reusable knowledge and patterns:
 
 - Flutter/Android project and release setup;
 - deterministic game-domain architecture;
 - level schema, validator and tests;
 - CI APK/AAB workflow;
 - analytics abstraction and event discipline;
-- Play Billing abstraction and restore handling;
 - Play Console testing/release checklist;
 - tester recruitment/feedback process;
 - store listing and release experience;

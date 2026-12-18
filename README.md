@@ -9,9 +9,9 @@ directing AI coding agents under a written, repository-enforced process.
 > **Status: paused (December 2026).** The MVP is playable end to end: 50
 > levels, a step-through debugger, 13 languages. It was published as a Chrome
 > extension and a web build in September 2026 and as an itch.io package in
-> October. Android builds a debug APK and was never released; billing was
-> designed and not built. This repository is a public snapshot of the code and
-> documents, without history. Details in [docs/STATUS.md](docs/STATUS.md).
+> October. Android builds a debug APK and was never released. The game is free
+> and every level ships to everyone. This repository is a public snapshot of the
+> code and documents, without history. Details in [docs/STATUS.md](docs/STATUS.md).
 
 ![Level 50 paused on step 15 of 16: the main program calls the procedure P1, the executing command is highlighted, and the route so far is drawn on the board](tool/store/01-program.png)
 
@@ -132,7 +132,7 @@ Without the flag, 25 levels open on the first day and one more each calendar
 day (D-023), as in the published builds.
 
 ```bash
-tool/build_web.sh full          # release web build in build/web
+tool/build_web.sh               # release web build in build/web
 tool/build_extension.sh         # Chrome extension in build/extension (load unpacked)
 flutter build apk --debug       # Android debug APK
 ```
@@ -241,7 +241,7 @@ docs/                 design, decisions, process
 Product and planning:
 
 - [docs/STATUS.md](docs/STATUS.md) — what exists, what does not, and the numbers in one place.
-- [docs/DECISIONS.md](docs/DECISIONS.md) — the decision log (public copy, redacted where it recorded money or accounts).
+- [docs/DECISIONS.md](docs/DECISIONS.md) — the decision log (public copy, redacted where it recorded costs or accounts).
 - [docs/PRODUCT.md](docs/PRODUCT.md) — product scope, mechanics and quality bar.
 - [docs/ROADMAP.md](docs/ROADMAP.md) — the milestone plan the work followed.
 - [docs/EXTERNAL_REVIEW.md](docs/EXTERNAL_REVIEW.md) — disposition of an external AI audit.

@@ -13,9 +13,9 @@ class LevelLoader {
     return decode(source, sourceName: path);
   }
 
-  Future<LevelCatalog> loadStarterCatalog() async {
+  Future<LevelCatalog> loadCatalog() async {
     final levels = <LevelDefinition>[];
-    for (final path in LevelCatalog.assetPaths) {
+    for (final path in LevelCatalog.allPaths) {
       levels.add(await loadAsset(path));
     }
     return LevelCatalog(levels);

@@ -1,10 +1,10 @@
-{"event":"opened","edition":"full","levels_open":25,"version":"0.1.0","hour":"2026-09-16T17"}
+{"event":"opened","levels_open":25,"version":"0.1.0","hour":"2026-09-16T17"}
 {"event":"level_started","level":"starter-001","version":"0.1.0","hour":"2026-09-16T17"}
 {"event":"run_failed","level":"starter-001","outcome":"blocked","version":"0.1.0","hour":"2026-09-16T17"}
-{"event":"opened","edition":"full","levels_open":25,"version":"0.1.0","hour":"2026-09-16T19"}
+{"event":"opened","levels_open":25,"version":"0.1.0","hour":"2026-09-16T19"}
 {"event":"level_started","level":"starter-001","version":"0.1.0","hour":"2026-09-16T19"}
 {"event":"level_completed","level":"starter-001","commands":5,"par":5,"version":"0.1.0","hour":"2026-09-16T19"}
-{"event":"opened","edition":"full","levels_open":25,"version":"0.1.0","hour":"2026-09-17T08"}
+{"event":"opened","levels_open":25,"version":"0.1.0","hour":"2026-09-17T08"}
 {"event":"level_started","level":"starter-001","version":"0.1.0","hour":"2026-09-17T08"}
 {"event":"run_failed","level":"starter-001","outcome":"blocked","version":"0.1.0","hour":"2026-09-17T08"}
 {"event":"level_completed","level":"starter-001","commands":5,"par":5,"version":"0.1.0","hour":"2026-09-17T08"}
@@ -12,13 +12,13 @@
 {"event":"level_completed","level":"starter-002","commands":7,"par":6,"version":"0.1.0","hour":"2026-09-17T08"}
 {"event":"level_started","level":"starter-002","version":"0.1.0","hour":"2026-09-17T09"}
 {"event":"level_completed","level":"starter-002","commands":6,"par":6,"version":"0.1.0","hour":"2026-09-17T09"}
-{"event":"opened","edition":"full","levels_open":26,"version":"0.1.0","hour":"2026-09-17T09"}
+{"event":"opened","levels_open":26,"version":"0.1.0","hour":"2026-09-17T09"}
 {"event":"level_started","level":"starter-014","version":"0.1.0","hour":"2026-09-17T09"}
 {"event":"run_failed","level":"starter-014","outcome":"objectiveNotMet","version":"0.1.0","hour":"2026-09-17T09"}
 {"event":"level_started","level":
 {"event":"level_started","level":"daily-001","version":"0.1.0","hour":"2026-09-17T10"}
-{"event":"opened","edition":"full","levels_open":50,"version":"0.1.0","hour":"2026-09-17T10"}
-{"event":"purchased","version":"0.1.0","hour":"2026-09-17T10"}
-{"event":"opened","edition":"full","levels_open":true,"version":"0.1.0","hour":"2026-09-17T10"}
+{"event":"opened","levels_open":50,"version":"0.1.0","hour":"2026-09-17T10"}
+{"event":"level_skipped","version":"0.1.0","hour":"2026-09-17T10"}
+{"event":"opened","levels_open":true,"version":"0.1.0","hour":"2026-09-17T10"}
 
 {"event":"level_started","level":"starter-030","version":"0.1.0","hour":"2026-09-17T11"}

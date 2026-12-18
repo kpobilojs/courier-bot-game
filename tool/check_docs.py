@@ -267,9 +267,9 @@ def check_architecture_map(problems):
                 f'{directory.name}/')
     # A file named in the map must exist, unless it sits under a directory the
     # map marks "planned" -- naming a boundary before building it is half of
-    # what the map is for. `purchases/ # planned M5 boundary` covers the files
-    # indented beneath it, so the marker is carried down until the indent
-    # returns to that level or shallower.
+    # what the map is for. `experiments/ # planned lightweight seam` covers
+    # the files indented beneath it, so the marker is carried down until the
+    # indent returns to that level or shallower.
     planned_at = None
     for line in mapped.splitlines():
         if not line.strip():

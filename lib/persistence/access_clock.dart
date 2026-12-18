@@ -31,7 +31,7 @@ class AccessClock {
   static const _key = 'courier_bot_first_seen_v1';
 
   /// Levels open on the first day. Enough to show the game rather than tease
-  /// it: the free tier's job here is reach, not conversion.
+  /// it.
   static const openAtFirstVisit = 25;
 
   /// Opens the whole catalogue regardless of the calendar.
@@ -51,7 +51,7 @@ class AccessClock {
   /// refuses it, so the published extension cannot be talked into it by a URL.
   ///
   /// It is not a secret and is not meant to be. The whole catalogue is already
-  /// in the bundle any visitor downloads (D-023: everything ships free and the
+  /// in the bundle any visitor downloads (D-023: every level ships and the
   /// calendar decides what is *offered*), so this hands out nothing that was
   /// being withheld — it only lets the person testing skip the wait.
   static const urlUnlock = bool.fromEnvironment('COURIER_URL_UNLOCK');
