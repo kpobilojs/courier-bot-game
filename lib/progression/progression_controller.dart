@@ -9,30 +9,25 @@ class ProgressionController extends ChangeNotifier {
     required this.catalog,
     required ProgressRepository repository,
     required ProgressState progress,
-    required this.unlockedCount,
   }) : _repository = repository,
        _progress = progress;
 
   static Future<ProgressionController> create({
     required LevelCatalog catalog,
     required ProgressRepository repository,
-    int? unlockedCount,
   }) async {
     final progress = await repository.load();
     return ProgressionController._(
       catalog: catalog,
       repository: repository,
       progress: progress,
-      unlockedCount: unlockedCount ?? catalog.length,
     );
   }
 
+  /// Every level in it is open from the first launch, in any order (D-080):
+  /// a player stuck on one can move on and come back. What this tracks is
+  /// which of them have been solved.
   final LevelCatalog catalog;
-
-  /// How many levels are open today. Levels accrue by the calendar rather than
-  /// by completion (D-023), so a player stuck on one is not walled in behind
-  /// it — they can move on and come back.
-  final int unlockedCount;
   final ProgressRepository _repository;
   ProgressState _progress;
 
@@ -40,31 +35,6 @@ class ProgressionController extends ChangeNotifier {
 
   bool isCompleted(String levelId) {
     return _progress.completedLevelIds.contains(levelId);
-  }
-
-  bool isUnlocked(int index) {
-    if (index < 0 || index >= catalog.length) {
-      return false;
-    }
-    return index < unlockedCount;
-  }
-
-  /// The next level that has not been opened yet, or null once the whole
-  /// catalogue is open.
-  int? get nextUnlockAt =>
-      unlockedCount >= catalog.length ? null : unlockedCount;
-
-  /// How many days until [index] opens, or null if it is open already.
-  ///
-  /// One level accrues per calendar day (D-023), so the level immediately past
-  /// the open ones is a day away, the one after it two, and so on. The list
-  /// used to tell every locked level it opened tomorrow, which is true of
-  /// exactly one of them.
-  int? daysUntilUnlock(int index) {
-    if (index < 0 || index >= catalog.length || isUnlocked(index)) {
-      return null;
-    }
-    return index - unlockedCount + 1;
   }
 
   /// How many daily puzzles have been finished. This is the daily's index:

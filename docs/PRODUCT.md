@@ -150,7 +150,7 @@ The preferred content model includes:
 - optional par/optimal score metadata;
 - optional tutorial metadata.
 
-Content groupings are data organization. Every build carries the whole catalogue, and what a player may open is decided by the daily accrual (D-023).
+Content groupings are data organization. Every build carries the whole catalogue, and every level in it is open from the first launch (D-080).
 
 Level content should remain data, not forks of game code. The first release should favor fewer well-tested levels over a large quantity of filler.
 

@@ -33,7 +33,6 @@ NOT_A_COUNT = {
     'levelOfCount',         # "Level 3 of 50": a position in a list
     'levelCardSolved',      # {number} names a level
     'levelCardNotSolved',
-    'levelCardLocked',
     'slotOfSection',        # {index} names a slot
     'slotWithCommand',
     'slotEmpty',

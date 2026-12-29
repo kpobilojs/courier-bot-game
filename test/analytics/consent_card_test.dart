@@ -15,7 +15,6 @@ import 'package:courier_bot/l10n/languages.dart';
 import 'package:courier_bot/levels/about_screen.dart';
 import 'package:courier_bot/levels/level_catalog.dart';
 import 'package:courier_bot/levels/level_select_screen.dart';
-import 'package:courier_bot/persistence/access_clock.dart';
 import 'package:courier_bot/persistence/progress_repository.dart';
 import 'package:courier_bot/persistence/progress_state.dart';
 import 'package:courier_bot/progression/progression_controller.dart';
@@ -82,8 +81,8 @@ void main() {
       expect(find.text(en.consentBody), findsOneWidget);
       for (final fact in [
         'anonymous counts',
+        'when it is opened',
         'started, finished or failed',
-        'how many are open',
         'They help find the levels that are unclear',
         'Nothing in them says who you are',
         // The listing's words, and only Allow starts the sending: "until you
@@ -93,6 +92,8 @@ void main() {
         expect(en.consentBody, contains(fact));
       }
       expect(en.consentBody, isNot(contains('until you choose')));
+      // Nothing about open levels is sent any more (D-080).
+      expect(en.consentBody, isNot(contains('how many are open')));
 
       final link = find.bySemanticsLabel(en.aboutPrivacy);
       expect(
@@ -668,7 +669,6 @@ Future<List<Object?>> _sent(
 /// A launch of the Chrome extension, as `main` opens it, with an endpoint.
 Future<ReportingSession> _extensionSession(_RecordingClient client) =>
     Reporting.openSession(
-      access: const Access(unlocked: 3, calendarSkipped: false),
       consent: ConsentStore(SharedPreferencesAsync()),
       version: '0.1.0',
       endpoint: 'https://example.invalid/e',
@@ -715,7 +715,6 @@ Future<Widget> _list({
     progression: await ProgressionController.create(
       catalog: LevelCatalog([for (var i = 1; i <= 3; i++) _level(i)]),
       repository: _NoProgress(),
-      unlockedCount: 3,
     ),
     language: LocaleController(SharedPreferencesAsync(), initial: locale),
     analytics: session?.analytics ?? const NoAnalytics(),

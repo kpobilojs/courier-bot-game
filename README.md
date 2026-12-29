@@ -96,10 +96,10 @@ Nastaliq, and widget tests assert where the engine actually places characters.
 **One build, three surfaces.** The web build is the Flutter web output served
 with its own renderer (no CDN). The Chrome extension is that build plus a
 manifest: [`tool/build_extension.sh`](tool/build_extension.sh) refuses to pack
-anything that would fetch remote code, declare a permission, carry an inline
-script (which Manifest V3 silently refuses to run — a lesson recorded in
-[D-076](docs/DECISIONS.md)), or skip the daily level calendar. Android is the
-same code in the official scaffold; a manual workflow builds a debug APK.
+anything that would fetch remote code, declare a permission, or carry an
+inline script (which Manifest V3 silently refuses to run — a lesson recorded in
+[D-076](docs/DECISIONS.md)). Android is the same code in the official scaffold;
+a manual workflow builds a debug APK.
 
 **Privacy is designed, not bolted on.** The game has no account and keeps
 progress on the device. Analytics is four anonymous events with no identifiers
@@ -125,11 +125,9 @@ You need the Flutter SDK (stable channel) and Python 3.
 ```bash
 flutter pub get
 flutter run -d chrome                                   # play it locally
-flutter run -d chrome --dart-define=COURIER_OPEN_ALL=true   # all 50 levels open now
 ```
 
-Without the flag, 25 levels open on the first day and one more each calendar
-day (D-023), as in the published builds.
+Every level is open from the first launch, in every build (D-080).
 
 ```bash
 tool/build_web.sh               # release web build in build/web
@@ -143,7 +141,6 @@ Optional build-time settings, all off by default:
 |---|---|
 | `COURIER_ANALYTICS_ENDPOINT=https://…` | Turns on the four anonymous events, posted to that address |
 | `COURIER_CONTACT_URL=https://…` | Adds a "Questions, problems or ideas" row on the About screen |
-| `COURIER_URL_UNLOCK=true` | Lets `?open=all` in the page URL skip the calendar (test sites) |
 | `COURIER_REVIEW_URL=https://…` | Store listing that the review invitation links to |
 
 The analytics receiver runs locally with
@@ -160,11 +157,11 @@ python3 -m unittest discover -s server         # analytics receiver
 python3 -m unittest discover -s tool -p 'test_*.py'
 ```
 
-- **About 480 Dart tests in 65 files**: the simulator and solver; every bundled
+- **About 460 Dart tests in 63 files**: the simulator and solver; every bundled
   level (solvable at par, needs what it teaches, demo still delivers); widget
   tests for the editor, debugger, failure and completion flows; layout at phone
-  and desktop sizes; keyboard-only play; right-to-left rendering; persistence
-  and the daily calendar; analytics and consent, including that nothing is sent
+  and desktop sizes; keyboard-only play; right-to-left rendering; persistence;
+  analytics and consent, including that nothing is sent
   before consent and that the privacy page names every field.
 - **Python tests** for the analytics receiver (schema, size limits, CORS, no IP
   stored), the report that reads its data, the plural-form parser, and the
@@ -221,7 +218,7 @@ lib/
   game/application/   game session: running, stepping, outcomes
   game/presentation/  board painter, sprites, program strip, layouts
   levels/             catalogue, loader, level list, About screen, language picker
-  persistence/        progress repository, daily access clock
+  persistence/        progress repository, retired-key cleanup
   progression/        progression controller
   analytics/          events, consent, HTTP client (off by default)
   review/             store review invitation (off unless configured)

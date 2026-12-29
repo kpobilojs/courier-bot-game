@@ -51,22 +51,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get opensTomorrow => 'Откроется завтра';
-
-  @override
-  String opensInDays(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'Откроется через $days дня',
-      many: 'Откроется через $days дней',
-      few: 'Откроется через $days дня',
-      one: 'Откроется через $days день',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String levelCardSolved(int number, String title) {
     return 'Уровень $number, $title. Пройден.';
   }
@@ -77,16 +61,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String levelCardLocked(int number, String title, String opens) {
-    return 'Уровень $number, $title. Закрыт. $opens.';
-  }
-
-  @override
   String get consentTitle => 'Поможете найти непонятные уровни?';
 
   @override
   String get consentBody =>
-      'Игра хотела бы отправлять немного анонимной статистики: какие уровни начаты, пройдены или провалены и сколько из них открыто. Она помогает находить непонятные уровни. По ней нельзя узнать, кто вы, и без вашего разрешения ничего не отправляется.';
+      'Игра хотела бы отправлять немного анонимной статистики: когда её открывают и какие уровни начаты, пройдены или провалены. Она помогает находить непонятные уровни. По ней нельзя узнать, кто вы, и без вашего разрешения ничего не отправляется.';
 
   @override
   String get consentAllow => 'Разрешить';

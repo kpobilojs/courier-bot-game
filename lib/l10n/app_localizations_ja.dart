@@ -47,19 +47,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get opensTomorrow => '明日解放';
-
-  @override
-  String opensInDays(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days日後に解放',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String levelCardSolved(int number, String title) {
     return 'レベル$number、$title。クリア済み。';
   }
@@ -70,16 +57,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String levelCardLocked(int number, String title, String opens) {
-    return 'レベル$number、$title。ロック中。$opens。';
-  }
-
-  @override
   String get consentTitle => 'わかりにくいレベル探しに協力しませんか？';
 
   @override
   String get consentBody =>
-      'ゲームは匿名の集計を少しだけ送信したいと考えています。送るのは、どのレベルが開始・クリア・失敗されたかと、開いているレベルの数です。わかりにくいレベルを見つけるのに役立ちます。あなたが誰かわかる情報は含まれず、許可しない限り何も送信されません。';
+      'ゲームは匿名の集計を少しだけ送信したいと考えています。送るのは、ゲームを開いたときと、どのレベルが開始・クリア・失敗されたかです。わかりにくいレベルを見つけるのに役立ちます。あなたが誰かわかる情報は含まれず、許可しない限り何も送信されません。';
 
   @override
   String get consentAllow => '許可する';

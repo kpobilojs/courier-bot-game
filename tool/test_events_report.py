@@ -132,13 +132,10 @@ class TheFixtureIsCountedByPosition(unittest.TestCase):
         self.assertEqual([r['position'] for r in csv_rows],
                          ['1', '2', '3', '4'])
 
-    def test_opened_and_the_levels_open_distribution(self):
+    def test_opened_rows_are_counted_whatever_levels_open_said(self):
+        # The fixture's rows are from before D-080 and carry levels_open, which
+        # the report no longer reads.
         self.assertEqual(self.result.opens(), 3)
-        self.assertEqual(dict(self.result.opened), {25: 1, 26: 1, 50: 1})
-        self.assertEqual(self.result.opens_with_open(25), 3)
-        self.assertEqual(self.result.opens_with_open(26), 2)
-        self.assertEqual(self.result.opens_with_open(27), 1)
-        self.assertEqual(self.result.opens_with_open(51), 0)
 
     def test_an_unknown_level_is_counted_apart_and_not_dropped(self):
         self.assertEqual(set(self.result.unknown_levels), {'daily-001'})
@@ -152,7 +149,7 @@ class TheFixtureIsCountedByPosition(unittest.TestCase):
         reasons = dict(self.result.malformed)
         self.assertEqual(reasons[18], 'not JSON')
         self.assertEqual(reasons[21], 'no event, or not one of the four')
-        self.assertIn('levels_open', reasons[22])
+        self.assertIn('surface is none of', reasons[22])
         self.assertEqual(reasons[23], 'blank line')
 
     def test_skip_first_zero_counts_the_test_rows(self):
@@ -185,8 +182,8 @@ class ItDoesNotCrashOnBadInput(unittest.TestCase):
             '{"event": "level_started", "level": ""}',
             '{"event": "level_started", "level": 12}',
             '{"event": "run_failed", "level": null}',
-            '{"event": "opened", "levels_open": "25"}',
-            '{"event": "opened", "levels_open": false}',
+            '{"event": "opened", "surface": "chrome"}',
+            '{"event": "opened", "surface": 7}',
             '{"event": "__proto__", "level": "starter-001"}',
             # What `errors='replace'` makes of bytes that are not UTF-8.
             '\N{REPLACEMENT CHARACTER}' * 2,
@@ -201,39 +198,40 @@ class ItDoesNotCrashOnBadInput(unittest.TestCase):
         # malformed, so only the field each event is read by is required.
         result = report.tally(
             ['{"event": "level_completed", "level": "starter-002"}\n',
-             '{"event": "opened", "levels_open": 25}\n'],
+             '{"event": "opened"}\n'],
             CATALOGUE, skip_first=0)
         self.assertEqual(result.malformed, [])
         self.assertEqual(counts_at(result, 2).completions, 1)
-        self.assertEqual(dict(result.opened), {25: 1})
+        self.assertEqual(result.opens(), 1)
         self.assertEqual(dict(result.versions), {'(none)': 2})
 
-    def test_an_opened_row_with_a_key_the_schema_no_longer_has_counts(self):
+    def test_an_opened_row_with_keys_the_schema_no_longer_has_counts(self):
         # Every `opened` row stored before 2026-12-18 carries a field the
-        # schema has since dropped (D-079), and the file is append-only. A key
-        # the endpoint would refuse today must not make such a row malformed,
-        # or every historical open would leave "opens with it open".
-        retired = 'retired_field'
+        # schema has since dropped (D-079), every one stored before D-080
+        # carries `levels_open`, and the file is append-only. A key the
+        # endpoint would refuse today must not make such a row malformed, or
+        # every historical open would leave the count.
+        retired = ('retired_field', 'levels_open')
         bodies = [
-            {'event': 'opened', retired: 'a', 'levels_open': 25,
+            {'event': 'opened', 'retired_field': 'a', 'levels_open': 25,
              'version': '0.1.3', 'surface': 'web'},
-            {'event': 'opened', retired: 'b', 'levels_open': 13,
+            {'event': 'opened', 'retired_field': 'b', 'levels_open': 13,
              'version': '0.1.3'},
+            {'event': 'opened', 'levels_open': 50, 'version': '0.1.3',
+             'surface': 'itch'},
         ]
         lines = []
         for sent_body in bodies:
-            # The extra key is the only thing today's endpoint objects to.
+            # The retired keys are the only thing today's endpoint objects to.
             with self.assertRaises(events.Rejected):
                 events.parse(json.dumps(sent_body).encode(), now=NOW)
-            without = {k: v for k, v in sent_body.items() if k != retired}
+            without = {k: v for k, v in sent_body.items() if k not in retired}
             events.parse(json.dumps(without).encode(), now=NOW)
             lines.append(json.dumps({**sent_body, 'hour': '2026-12-01T10'},
                                     separators=(',', ':')) + '\n')
         result = report.tally(lines, CATALOGUE, skip_first=0)
         self.assertEqual(result.malformed, [])
-        self.assertEqual(result.opens(), 2)
-        self.assertEqual(dict(result.opened), {25: 1, 13: 1})
-        self.assertEqual(result.opens_with_open(14), 1)
+        self.assertEqual(result.opens(), 3)
 
     def test_a_file_shorter_than_skip_first(self):
         result = report.tally(fixture_lines()[:4], CATALOGUE)
@@ -245,7 +243,7 @@ class ItDoesNotCrashOnBadInput(unittest.TestCase):
         # The endpoint's own schema is the one the report judges by, so a row
         # it could have written is never reported as malformed.
         valid = {
-            'opened': {'levels_open': 25},
+            'opened': {},
             'level_started': {'level': 'starter-001'},
             'level_completed': {'level': 'starter-001', 'commands': 5,
                                 'par': 5},
@@ -274,8 +272,12 @@ class WhatARowSaysIsPrintedSafely(unittest.TestCase):
         for value in self.HOSTILE:
             lines.append(stored_before_the_value_rules(
                 'level_started', level=value, version=value))
-            lines.append(stored_before_the_value_rules(
-                'opened', levels_open=25, version=value))
+            # In the shape `opened` had then, with the count of open levels
+            # it lost in D-080: the endpoint's current schema cannot build it.
+            lines.append(events.line({
+                'event': 'opened', 'levels_open': 25, 'version': value,
+                'hour': events.stamp(NOW),
+            }))
         return lines
 
     def assert_printable(self, text: str) -> None:
@@ -293,7 +295,7 @@ class WhatARowSaysIsPrintedSafely(unittest.TestCase):
                 with self.assertRaises(events.Rejected):
                     stored('level_started', level=value)
                 with self.assertRaises(events.Rejected):
-                    stored('opened', levels_open=25, version=value)
+                    stored('opened', version=value)
 
     def test_the_report_escapes_them_and_counts_them(self):
         result = report.tally(self.lines(), CATALOGUE, skip_first=0)
@@ -353,16 +355,16 @@ def surface_lines() -> list[str]:
     """
     return [
         # Before surface: the web build as it reported until now.
-        stored('opened', levels_open=25),
+        stored('opened'),
         stored('level_started', level='starter-001'),
         # The website.
-        stored('opened', levels_open=25, surface='web'),
+        stored('opened', surface='web'),
         stored('level_started', level='starter-001', surface='web'),
         stored('level_completed', level='starter-001', commands=5, par=5,
                surface='web'),
         stored('level_started', level='daily-001', surface='web'),
         # The extension.
-        stored('opened', levels_open=27, surface='extension'),
+        stored('opened', surface='extension'),
         stored('level_started', level='starter-002', surface='extension'),
         stored('run_failed', level='starter-002', outcome='blocked',
                surface='extension'),
@@ -407,7 +409,7 @@ class RowsAreSplitBySurface(unittest.TestCase):
         self.assertEqual(counts_at(web, 1).starts, 1)
         self.assertEqual(counts_at(web, 1).completions, 1)
         self.assertEqual(counts_at(web, 2).rows(), 0)
-        self.assertEqual(dict(web.opened), {25: 1})
+        self.assertEqual(web.opens(), 1)
         self.assertEqual(set(web.unknown_levels), {'daily-001'})
 
         extension = report.tally(surface_lines(), CATALOGUE, skip_first=0,
@@ -417,8 +419,7 @@ class RowsAreSplitBySurface(unittest.TestCase):
         second = counts_at(extension, 2)
         self.assertEqual((second.starts, second.completions,
                           second.failed_runs), (1, 1, 1))
-        self.assertEqual(dict(extension.opened), {27: 1})
-        self.assertEqual(extension.opens_with_open(26), 1)
+        self.assertEqual(extension.opens(), 1)
         self.assertEqual(extension.unknown_levels, {})
 
         android = report.tally(surface_lines(), CATALOGUE, skip_first=0,
@@ -438,7 +439,7 @@ class RowsAreSplitBySurface(unittest.TestCase):
                               surface=report.UNKNOWN)
         self.assertEqual((result.counted, result.other_surfaces), (2, 8))
         self.assertEqual(counts_at(result, 1).starts, 1)
-        self.assertEqual(dict(result.opened), {25: 1})
+        self.assertEqual(result.opens(), 1)
 
     def test_every_row_in_the_fixture_is_from_before_surface(self):
         result = report.tally(fixture_lines(), CATALOGUE)
@@ -515,12 +516,11 @@ class TheReportSaysWhatTheNumbersCannotMean(unittest.TestCase):
                              str(FIXTURE))
         head = text.split('THE FILE')[0]
         for phrase in ('cannot be linked', 'Replays count',
-                       'calendar caps what can be started',
-                       'opens with it open', 'Counts are a floor',
+                       'Every level is open from the first launch',
+                       'partly the calendar', 'Counts are a floor',
                        'The first 6 line(s) were skipped',
                        'Surfaces are added together unless --surface',
-                       'unknown (before surface)',
-                       'sends nothing while it is on'):
+                       'unknown (before surface)'):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, head)
 
@@ -624,13 +624,14 @@ class TheCommandLine(unittest.TestCase):
             by_level = {row['level']: row for row in rows}
             self.assertEqual(by_level['starter-001']['starts'], '2')
 
-    def test_the_csv_columns_before_surface_keep_their_places(self):
-        # A spreadsheet built on the CSV from before `surface` reads its
-        # columns by position; the new one is added after them.
+    def test_the_csv_columns_and_their_places(self):
+        # A spreadsheet built on the CSV reads its columns by position, so
+        # their order is pinned. `surface` was added last; the column of opens
+        # with each level open went with the daily calendar (D-080).
         self.assertEqual(report.CSV_COLUMNS[-1], 'surface')
         self.assertEqual(report.CSV_COLUMNS[:-1], (
             'position', 'level', 'starts', 'completions', 'failed_runs',
-            'completion_rate', 'runs_per_start', 'opens_with_level_open',
+            'completion_rate', 'runs_per_start',
         ))
 
     def test_a_surface_that_is_not_one_is_a_usage_error(self):

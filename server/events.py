@@ -28,12 +28,14 @@ from collections.abc import AsyncIterable
 # `version` and `surface` are added to every event by the client
 # (`HttpAnalytics.send`) and are therefore not listed per-event.
 #
-# `opened` lost a field on 2026-12-18 (D-079). A build published before then
-# still sends it, and that body is refused like any other with a key it should
-# not have: the one case where a report from an older build is not kept, which
-# the rule stated at `OPTIONAL` below otherwise promises.
+# `opened` lost a field on 2026-12-18 (D-079) and its last one, `levels_open`,
+# on 2026-12-19 (D-080): every level is open from the first launch, so there
+# is no count of them to send. A build published before then still sends them,
+# and that body is refused like any other with a key it should not have: the
+# one case where a report from an older build is not kept, which the rule
+# stated at `OPTIONAL` below otherwise promises.
 SCHEMA: dict[str, dict[str, type]] = {
-    'opened': {'levels_open': int},
+    'opened': {},
     'level_started': {'level': str},
     'level_completed': {'level': str, 'commands': int, 'par': int},
     'run_failed': {'level': str, 'outcome': str},
@@ -69,7 +71,7 @@ MAX_BODY_BYTES = 2048
 # and about 450,000 of those fill the 1 GB disk. Every value below is ASCII and
 # short, so nothing grows on its way to the disk. The largest row these rules
 # allow is 154 bytes, and 132 without a `surface`; a build of the game writes
-# 77 to 114 bytes without one, and 93 to 136 with the three surfaces a build
+# 60 to 114 bytes without one, and 76 to 136 with the three surfaces a build
 # sends today — `itch` is four characters, between `web` and `extension`, so
 # it widened neither end of that range.
 #
@@ -104,9 +106,6 @@ STRINGS: dict[str, frozenset[str] | re.Pattern[str]] = {
 }
 
 INTEGERS: dict[str, range] = {
-    # `AccessClock.unlockedCount`: never fewer than one level, never more than
-    # the catalogue holds.
-    'levels_open': range(1, 1000),
     # Commands in the program that delivered, and the level's par. A delivery
     # needs at least one command, and neither can exceed the slots a level has.
     'commands': range(1, 100),

@@ -109,7 +109,7 @@ Use selectively for high-value UI behavior:
 - command queue editing;
 - Run/Stop/Restart state transitions;
 - level completion overlay;
-- progression unlock UI;
+- level list progress (which levels are solved);
 - settings persistence;
 - experiment variant rendering where relevant.
 

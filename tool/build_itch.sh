@@ -15,10 +15,6 @@
 #
 # Two things are different here from every other build, and both are the point:
 #
-# - **The whole catalogue is open from the first minute.** Not by a testing
-#   switch but by the surface's own rule (`Reporting.calendarApplies`), so the
-#   session still reports. The accrual (D-023) is a rule for a copy somebody
-#   comes back to; itch.io is a page somebody opens once from a link.
 # - **The base href is made relative.** itch.io serves the zip from a path of
 #   its own under html-classic.itch.zone, and Flutter's absolute base href
 #   would ask for the engine at the root of their domain.
@@ -61,18 +57,6 @@ for arg in "$@"; do
           exit 2
           ;;
       esac
-      ;;
-    # Both unlock switches are refused, and not for tidiness. Either one sets
-    # `Access.calendarSkipped`, which turns reporting off for the whole session
-    # -- so a build that passed one would open the same fifty levels this
-    # surface opens anyway and send nothing at all, which is the one outcome
-    # that makes this surface pointless.
-    --dart-define=COURIER_OPEN_ALL=* | --dart-define=COURIER_URL_UNLOCK=*)
-      key="${arg#--dart-define=}"
-      echo "FAIL: ${key%%=*} is refused here; the whole catalogue is already" >&2
-      echo "      open by this surface's rule, and either switch would stop" >&2
-      echo "      the build reporting (lib/analytics/reporting.dart, D-078)" >&2
-      exit 2
       ;;
     # The invitation links to the Chrome Web Store listing (D-052), and an
     # itch.io player has installed nothing there. Asking them to review it

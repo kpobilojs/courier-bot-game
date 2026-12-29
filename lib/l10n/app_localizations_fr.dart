@@ -49,20 +49,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get opensTomorrow => 'Ouvre demain';
-
-  @override
-  String opensInDays(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'Ouvre dans $days jours',
-      one: 'Ouvre dans $days jour',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String levelCardSolved(int number, String title) {
     return 'Niveau $number, $title. Résolu.';
   }
@@ -73,16 +59,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String levelCardLocked(int number, String title, String opens) {
-    return 'Niveau $number, $title. Verrouillé. $opens.';
-  }
-
-  @override
   String get consentTitle => 'Nous aider à repérer les niveaux peu clairs ?';
 
   @override
   String get consentBody =>
-      'Le jeu aimerait envoyer quelques statistiques anonymes : quels niveaux sont commencés, terminés ou ratés, et combien sont ouverts. Elles aident à repérer les niveaux peu clairs. Rien dans ces statistiques ne dit qui vous êtes, et rien n\'est envoyé sans votre autorisation.';
+      'Le jeu aimerait envoyer quelques statistiques anonymes : quand il est ouvert, et quels niveaux sont commencés, terminés ou ratés. Elles aident à repérer les niveaux peu clairs. Rien dans ces statistiques ne dit qui vous êtes, et rien n\'est envoyé sans votre autorisation.';
 
   @override
   String get consentAllow => 'Autoriser';

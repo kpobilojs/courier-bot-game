@@ -49,20 +49,6 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get opensTomorrow => 'আগামীকাল খুলবে';
-
-  @override
-  String opensInDays(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days দিনে খুলবে',
-      one: '$days দিনে খুলবে',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String levelCardSolved(int number, String title) {
     return 'স্তর $number, $title। সমাধান হয়েছে।';
   }
@@ -73,16 +59,11 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String levelCardLocked(int number, String title, String opens) {
-    return 'স্তর $number, $title। বন্ধ। $opens।';
-  }
-
-  @override
   String get consentTitle => 'অস্পষ্ট স্তরগুলো খুঁজে পেতে সাহায্য করবেন?';
 
   @override
   String get consentBody =>
-      'খেলাটি কিছু বেনামি পরিসংখ্যান পাঠাতে চায়: কোন স্তরগুলো শুরু, শেষ বা ব্যর্থ হয়েছে, আর কয়টি স্তর খোলা আছে। এগুলো অস্পষ্ট স্তরগুলো খুঁজে পেতে সাহায্য করে। এতে এমন কিছু থাকে না যা থেকে বোঝা যায় আপনি কে, আর আপনার অনুমতি ছাড়া কিছুই পাঠানো হয় না।';
+      'খেলাটি কিছু বেনামি পরিসংখ্যান পাঠাতে চায়: খেলাটি কখন খোলা হয়, আর কোন স্তরগুলো শুরু, শেষ বা ব্যর্থ হয়েছে। এগুলো অস্পষ্ট স্তরগুলো খুঁজে পেতে সাহায্য করে। এতে এমন কিছু থাকে না যা থেকে বোঝা যায় আপনি কে, আর আপনার অনুমতি ছাড়া কিছুই পাঠানো হয় না।';
 
   @override
   String get consentAllow => 'অনুমতি দিন';

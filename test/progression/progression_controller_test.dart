@@ -9,27 +9,6 @@ import 'package:courier_bot/progression/progression_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test(
-    'levels open by the calendar, not by finishing the one before',
-    () async {
-      final repository = _MemoryProgressRepository();
-      final controller = await ProgressionController.create(
-        catalog: LevelCatalog([_level('one'), _level('two'), _level('three')]),
-        repository: repository,
-        unlockedCount: 2,
-      );
-
-      expect(controller.isUnlocked(0), isTrue);
-      expect(
-        controller.isUnlocked(1),
-        isTrue,
-        reason: 'A player stuck on the first level must not be walled in.',
-      );
-      expect(controller.isUnlocked(2), isFalse);
-      expect(controller.nextUnlockAt, 2);
-    },
-  );
-
   test('a completion is recorded and persisted', () async {
     final repository = _MemoryProgressRepository();
     final controller = await ProgressionController.create(
@@ -43,14 +22,20 @@ void main() {
     expect(repository.saved.bestCommandCounts['one'], 3);
   });
 
-  test('the whole catalogue open means nothing left to wait for', () async {
+  test('a level can be solved without the ones before it', () async {
+    // Every level is open from the first launch (D-080), so a player stuck on
+    // one can solve a later one first, and both are kept.
+    final repository = _MemoryProgressRepository();
     final controller = await ProgressionController.create(
-      catalog: LevelCatalog([_level('one'), _level('two')]),
-      repository: _MemoryProgressRepository(),
+      catalog: LevelCatalog([_level('one'), _level('two'), _level('three')]),
+      repository: repository,
     );
 
-    expect(controller.isUnlocked(1), isTrue);
-    expect(controller.nextUnlockAt, isNull);
+    await controller.completeLevel('three', 3);
+
+    expect(controller.isCompleted('one'), isFalse);
+    expect(controller.isCompleted('three'), isTrue);
+    expect(repository.saved.completedLevelIds, {'three'});
   });
 }
 

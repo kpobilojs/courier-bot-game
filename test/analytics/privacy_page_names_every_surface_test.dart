@@ -13,8 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// disclosure's deploy has finished is still for a person to look at.
 ///
 /// Once both are in, it holds the page to the code: a surface added to
-/// [ReportSurface] fails here until the page names it, and so does a page that
-/// goes back to saying an unlocked copy reports.
+/// [ReportSurface] fails here until the page names it.
 void main() {
   final source = File('web/legal/privacy.html').readAsStringSync();
   // The page as a reader sees it: tags dropped, every run of white space one
@@ -41,30 +40,5 @@ void main() {
         '"${surface.name}", and the page does not name it.',
       );
     }
-  });
-
-  test('the page says a copy unlocked for testing sends nothing', () {
-    // A session that skipped the calendar sends no report at all, `opened`
-    // included (`Reporting.openSession`). D-071's page, written before that was
-    // true, says such a copy's `opened` "says 50 from the start", and D-071
-    // leaves the silence to be added "on the day it becomes true". This change
-    // was that day: rebased onto the disclosure, it changed that clause to this
-    // one, and the expectation that pinned it in
-    // privacy_page_describes_what_is_sent_test.dart, in the same commit. The
-    // page is in `build/web`, deployed by the same run as the game, so it
-    // cannot arrive before the build it describes. What the code does is held
-    // in reporting_test.dart and url_unlock_enabled_test.dart.
-    expectPage(
-      !page.contains('unlocked for testing says'),
-      'The page says a copy unlocked for testing reports a count, and it sends '
-      'nothing. Replace that clause with "a copy unlocked for testing sends no '
-      'reports at all", and update the expectation that pins it in '
-      'privacy_page_describes_what_is_sent_test.dart, in the same commit.',
-    );
-    expectPage(
-      page.contains('a copy unlocked for testing sends no reports at all'),
-      '$beforeDisclosure Once it is in, the page has to say that "a copy '
-      'unlocked for testing sends no reports at all".',
-    );
   });
 }

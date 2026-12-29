@@ -60,7 +60,7 @@ curl -i -X OPTIONS http://127.0.0.1:8099/v1/events \
 
 curl -i -X POST http://127.0.0.1:8099/v1/events \
   -H 'content-type: application/json' \
-  -d '{"event":"opened","levels_open":25,"version":"0.1.0","surface":"web"}'
+  -d '{"event":"opened","version":"0.1.0","surface":"web"}'
 ```
 
 `/healthz` answers **200** with `{"ok": true, ...}` — it writes a file and
@@ -109,12 +109,6 @@ The builds decide it, not the running game: `deploy-web.yml` passes
 `android` otherwise. `test_events.py` holds the names to `ReportSurface` in
 `lib/analytics/analytics.dart`, and every value a workflow or build script
 passes to them.
-
-A session that skipped the calendar with a testing switch — `?open=all` on the
-test site — sends nothing at all, so no row from a build that names its
-surface comes from one. That is decided in the game
-(`lib/analytics/reporting.dart`); nothing here can tell such a report apart,
-which is exactly why it is not sent.
 
 ## Four things that are not preferences
 

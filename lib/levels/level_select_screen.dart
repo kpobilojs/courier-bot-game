@@ -128,8 +128,6 @@ class LevelSelectScreen extends StatelessWidget {
                           return _LevelCard(
                             level: level,
                             number: index + 1,
-                            unlocked: progression.isUnlocked(index),
-                            opensInDays: progression.daysUntilUnlock(index),
                             completed: progression.isCompleted(level.id),
                             onTap: () => _openLevel(context, index),
                           );
@@ -167,10 +165,8 @@ class LevelSelectScreen extends StatelessWidget {
 
   MaterialPageRoute<void> _routeFor(int index, NavigatorState navigator) {
     final level = progression.catalog[index];
-    // The same gate the list draws a padlock for. Without this the Next button
-    // walked straight past it: the list said a level opened tomorrow and
-    // finishing the one before it opened it today.
-    final hasNext = progression.isUnlocked(index + 1);
+    // Every level is open (D-080), so every one but the last leads on.
+    final hasNext = index + 1 < progression.catalog.length;
 
     return MaterialPageRoute<void>(
       builder: (_) => GameScreen(
@@ -293,18 +289,12 @@ class _LevelCard extends StatelessWidget {
   const _LevelCard({
     required this.level,
     required this.number,
-    required this.unlocked,
-    required this.opensInDays,
     required this.completed,
     required this.onTap,
   });
 
   final LevelDefinition level;
   final int number;
-  final bool unlocked;
-
-  /// How many days until this level opens, or null once it has.
-  final int? opensInDays;
   final bool completed;
   final VoidCallback onTap;
 
@@ -316,8 +306,8 @@ class _LevelCard extends StatelessWidget {
 
     final title = levelTitleOf(context, level);
     return Semantics(
-      button: unlocked,
-      enabled: unlocked,
+      button: true,
+      enabled: true,
       // Says what the card says, because the card's own semantics are
       // excluded and this is the whole of it. It used to announce a best
       // command count and nothing about the slots; both are the same number,
@@ -325,12 +315,9 @@ class _LevelCard extends StatelessWidget {
       // played.
       label: completed
           ? text.levelCardSolved(number, title)
-          : unlocked
-          ? text.levelCardNotSolved(number, title)
-          : text.levelCardLocked(number, title, opensIn(text, opensInDays)),
+          : text.levelCardNotSolved(number, title),
       excludeSemantics: true,
       child: CourierPressSurface(
-        enabled: unlocked,
         radius: 11,
         rimWidth: 5,
         quiet: true,
@@ -339,16 +326,15 @@ class _LevelCard extends StatelessWidget {
           color: Colors.transparent,
           borderRadius: BorderRadius.circular(11),
           child: InkWell(
-            onTap: unlocked ? onTap : null,
-            // The surface draws the keyboard's ring instead (D-069). A locked
-            // card is no Tab stop, as it is no button.
+            onTap: onTap,
+            // The surface draws the keyboard's ring instead (D-069).
             focusColor: Colors.transparent,
             borderRadius: BorderRadius.circular(11),
             child: Container(
               padding: const EdgeInsets.all(12),
               child: Row(
                 children: [
-                  BoardThumbnail(level: level, size: 58, dimmed: !unlocked),
+                  BoardThumbnail(level: level, size: 58),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -374,21 +360,14 @@ class _LevelCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w700,
-                                  color: unlocked
-                                      ? colors.textPrimary
-                                      : colors.textSecondary,
+                                  color: colors.textPrimary,
                                 ),
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 5),
-                        _LevelMeta(
-                          level: level,
-                          unlocked: unlocked,
-                          opensInDays: opensInDays,
-                          completed: completed,
-                        ),
+                        _LevelMeta(level: level, completed: completed),
                       ],
                     ),
                   ),
@@ -403,11 +382,7 @@ class _LevelCard extends StatelessWidget {
                   // The face is flatter now that the sweep falls off with the
                   // surface's size, and the number was re-measured on the built
                   // site rather than assumed: 3.66:1.
-                  Icon(
-                    unlocked ? Icons.chevron_right : Icons.lock_outline,
-                    size: 28,
-                    color: unlocked ? colors.accent : colors.textSecondary,
-                  ),
+                  Icon(Icons.chevron_right, size: 28, color: colors.accent),
                 ],
               ),
             ),
@@ -419,33 +394,15 @@ class _LevelCard extends StatelessWidget {
 }
 
 class _LevelMeta extends StatelessWidget {
-  const _LevelMeta({
-    required this.level,
-    required this.unlocked,
-    required this.opensInDays,
-    required this.completed,
-  });
+  const _LevelMeta({required this.level, required this.completed});
 
   final LevelDefinition level;
-  final bool unlocked;
-
-  /// How many days until this level opens, or null once it has.
-  final int? opensInDays;
   final bool completed;
 
   @override
   Widget build(BuildContext context) {
     final text = courierText(context);
     final colors = CourierColors.of(context);
-
-    if (!unlocked) {
-      return Text(
-        opensIn(text, opensInDays),
-        style: Theme.of(
-          context,
-        ).textTheme.labelMedium?.copyWith(color: colors.textSecondary),
-      );
-    }
 
     return Wrap(
       // Wider than it was: the tags used to be told apart by their boxes, and
@@ -518,18 +475,4 @@ class _Tag extends StatelessWidget {
       ],
     );
   }
-}
-
-/// When a locked level opens, in words.
-///
-/// Levels accrue one per calendar day (D-023), so a list of locked ones is a
-/// countdown, not one repeated sentence. Null means it is open already, and
-/// nothing below one day is reachable -- the level a day away is the first
-/// locked one -- so both fall back to the phrase that was there before rather
-/// than inventing a tense for a case that cannot happen.
-String opensIn(AppLocalizations text, int? days) {
-  if (days == null || days <= 1) {
-    return text.opensTomorrow;
-  }
-  return text.opensInDays(days);
 }

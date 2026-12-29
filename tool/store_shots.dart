@@ -52,7 +52,6 @@ import 'package:courier_bot/l10n/languages.dart';
 import 'package:courier_bot/levels/level_catalog.dart';
 import 'package:courier_bot/levels/level_loader.dart';
 import 'package:courier_bot/levels/level_select_screen.dart';
-import 'package:courier_bot/persistence/access_clock.dart';
 import 'package:courier_bot/persistence/progress_repository.dart';
 import 'package:courier_bot/persistence/progress_state.dart';
 import 'package:courier_bot/progression/progression_controller.dart';
@@ -461,9 +460,7 @@ void main() {
     size(tester, const Size(1280, 800));
     final levels = [for (final path in LevelCatalog.allPaths) _decode(path)];
     // A first visit, a few levels in: the first [solvedCount] delivered, the
-    // next one waiting. A first visit opens far more levels than the frame
-    // holds, so no card in it can be a padlock -- a locked row in a selling
-    // image reads as "you will be made to wait" before anybody has played.
+    // next one waiting. Every level is open from the first launch (D-080).
     const solvedCount = 3;
     final solved = levels.take(solvedCount);
     final progression = await ProgressionController.create(
@@ -476,7 +473,6 @@ void main() {
           },
         ),
       ),
-      unlockedCount: AccessClock.openAtFirstVisit,
     );
     await tester.pumpWidget(
       shell(
@@ -522,10 +518,6 @@ void main() {
       findsOneWidget,
     );
 
-    // No card the frame touches is locked, including one the frame's foot
-    // cuts, which the finders below check as well for what the list has built
-    // out of sight.
-    //
     // Only the foot may cut a card, and only below its text. At one pixel to
     // the dp the list's cards are 102 dp apart and the seventh starts 24 dp
     // above the foot, so its rim shows: the list going on, as it does in the
@@ -538,7 +530,6 @@ void main() {
       if (!frame.overlaps(rect)) {
         continue;
       }
-      expect((element.widget as CourierPressSurface).enabled, isTrue);
       expect(
         Rect.fromLTRB(4, 4, frame.right - 4, rect.bottom).intersect(rect),
         rect,
@@ -559,9 +550,6 @@ void main() {
         }
       }
     }
-    expect(find.byIcon(Icons.lock_outline), findsNothing);
-    expect(find.text('Opens tomorrow'), findsNothing);
-    expect(find.textContaining('Opens in'), findsNothing);
     await shot(tester, '02-levels');
   });
 

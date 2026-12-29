@@ -42,24 +42,12 @@ UI = {
     "tagProcedure": ("P1 ×{count}",
                      "How many slots the reusable P1 routine has.",
                      {"count": "int"}),
-    "opensTomorrow": ("Opens tomorrow", "A locked level that unlocks in a day.", {}),
-    "opensInDays": ("{days, plural, "
-                    "one{Opens in {days} day} "
-                    "other{Opens in {days} days}}",
-                    "A locked level that unlocks in more than one day; a "
-                    "level one day away says opensTomorrow instead. {days} is "
-                    "never 1 but can be 21 or more, so write every branch as "
-                    "a sentence a player could read.",
-                    {"days": "int"}),
     "levelCardSolved": ("Level {number}, {title}. Solved.",
                         "Screen-reader label for a finished level.",
                         {"number": "int", "title": "String"}),
     "levelCardNotSolved": ("Level {number}, {title}. Not solved.",
                            "Screen-reader label for an unfinished level.",
                            {"number": "int", "title": "String"}),
-    "levelCardLocked": ("Level {number}, {title}. Locked. {opens}.",
-                        "Screen-reader label for a locked level.",
-                        {"number": "int", "title": "String", "opens": "String"}),
 
     # --- consent card on the level list (extension only) -----------------
     "consentTitle": ("Help find the levels that are unclear?",
@@ -71,20 +59,20 @@ UI = {
                      "language.",
                      {}),
     "consentBody": ("The game would like to send a few anonymous counts: "
-                    "which levels are started, finished or failed, and how "
-                    "many are open. They help find the levels that are "
+                    "when it is opened, and which levels are started, "
+                    "finished or failed. They help find the levels that are "
                     "unclear. Nothing in them says who you are, and nothing "
                     "is sent unless you allow it.",
                     "Under consentTitle. This is what the player agrees to, "
                     "so every fact in it has to survive translation: what is "
-                    "sent (which level was started, finished or failed, and "
-                    "how many levels are open to the player), why (to find "
-                    "the levels that are hard to understand), that nothing "
-                    "in it identifies the player, and that nothing at all is "
-                    "sent unless they allow it. Say it so that only Allow "
-                    "starts the sending: not 'until you choose', which reads "
-                    "as if No thanks would start it too. Plain words; the "
-                    "Privacy link under it gives the detail.",
+                    "sent (when the game is opened, and which level was "
+                    "started, finished or failed), why (to find the levels "
+                    "that are hard to understand), that nothing in it "
+                    "identifies the player, and that nothing at all is sent "
+                    "unless they allow it. Say it so that only Allow starts "
+                    "the sending: not 'until you choose', which reads as if "
+                    "No thanks would start it too. Plain words; the Privacy "
+                    "link under it gives the detail.",
                     {}),
     "consentAllow": ("Allow",
                      "Button on the consent card: the game may send the "
@@ -113,8 +101,8 @@ UI = {
                            "unclear levels.",
                            "Second line of the Privacy button on the About "
                            "screen, and the in-game notice that the game "
-                           "reports: which level was started, finished or "
-                           "failed, and how many levels are open. Anonymous: "
+                           "reports: when the game is opened, and which level "
+                           "was started, finished or failed. Anonymous: "
                            "nothing in them says who the player is. The point "
                            "is finding levels that are hard to understand. "
                            "Plain words, not legal language; the privacy page "

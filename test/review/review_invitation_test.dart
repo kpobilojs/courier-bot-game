@@ -151,8 +151,9 @@ void main() {
       final invitation = await load();
       var shown = 0;
 
-      // Out of order, with replays, and over three restarts: the calendar lets
-      // a player skip ahead, and a player who loves the game plays it again.
+      // Out of order, with replays, and over three restarts: every level is
+      // open, so a player can skip ahead, and a player who loves the game
+      // plays it again.
       final orders = [
         [for (var level = 50; level >= 1; level--) level],
         [for (var level = 1; level <= 50; level++) level],

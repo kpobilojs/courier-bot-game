@@ -174,18 +174,6 @@ abstract class AppLocalizations {
   /// **'P1 ×{count}'**
   String tagProcedure(int count);
 
-  /// A locked level that unlocks in a day.
-  ///
-  /// In en, this message translates to:
-  /// **'Opens tomorrow'**
-  String get opensTomorrow;
-
-  /// A locked level that unlocks in more than one day; a level one day away says opensTomorrow instead. {days} is never 1 but can be 21 or more, so write every branch as a sentence a player could read.
-  ///
-  /// In en, this message translates to:
-  /// **'{days, plural, one{Opens in {days} day} other{Opens in {days} days}}'**
-  String opensInDays(int days);
-
   /// Screen-reader label for a finished level.
   ///
   /// In en, this message translates to:
@@ -198,22 +186,16 @@ abstract class AppLocalizations {
   /// **'Level {number}, {title}. Not solved.'**
   String levelCardNotSolved(int number, String title);
 
-  /// Screen-reader label for a locked level.
-  ///
-  /// In en, this message translates to:
-  /// **'Level {number}, {title}. Locked. {opens}.'**
-  String levelCardLocked(int number, String title, String opens);
-
   /// Heading of a card at the top of the level list, shown only by the Chrome extension, once, before it sends anything. It asks whether the game may send anonymous counts; the player answers Allow or No thanks. Warm and plain, a question between people, not legal language.
   ///
   /// In en, this message translates to:
   /// **'Help find the levels that are unclear?'**
   String get consentTitle;
 
-  /// Under consentTitle. This is what the player agrees to, so every fact in it has to survive translation: what is sent (which level was started, finished or failed, and how many levels are open to the player), why (to find the levels that are hard to understand), that nothing in it identifies the player, and that nothing at all is sent unless they allow it. Say it so that only Allow starts the sending: not 'until you choose', which reads as if No thanks would start it too. Plain words; the Privacy link under it gives the detail.
+  /// Under consentTitle. This is what the player agrees to, so every fact in it has to survive translation: what is sent (when the game is opened, and which level was started, finished or failed), why (to find the levels that are hard to understand), that nothing in it identifies the player, and that nothing at all is sent unless they allow it. Say it so that only Allow starts the sending: not 'until you choose', which reads as if No thanks would start it too. Plain words; the Privacy link under it gives the detail.
   ///
   /// In en, this message translates to:
-  /// **'The game would like to send a few anonymous counts: which levels are started, finished or failed, and how many are open. They help find the levels that are unclear. Nothing in them says who you are, and nothing is sent unless you allow it.'**
+  /// **'The game would like to send a few anonymous counts: when it is opened, and which levels are started, finished or failed. They help find the levels that are unclear. Nothing in them says who you are, and nothing is sent unless you allow it.'**
   String get consentBody;
 
   /// Button on the consent card: the game may send the anonymous counts. Drawn exactly like consentDecline, so neither answer is pushed.
@@ -246,7 +228,7 @@ abstract class AppLocalizations {
   /// **'Privacy'**
   String get aboutPrivacy;
 
-  /// Second line of the Privacy button on the About screen, and the in-game notice that the game reports: which level was started, finished or failed, and how many levels are open. Anonymous: nothing in them says who the player is. The point is finding levels that are hard to understand. Plain words, not legal language; the privacy page it sits on gives the detail. In the Chrome extension, which asks first, it is the line under aboutCountsOn instead, shown only while the player has the counts on.
+  /// Second line of the Privacy button on the About screen, and the in-game notice that the game reports: when the game is opened, and which level was started, finished or failed. Anonymous: nothing in them says who the player is. The point is finding levels that are hard to understand. Plain words, not legal language; the privacy page it sits on gives the detail. In the Chrome extension, which asks first, it is the line under aboutCountsOn instead, shown only while the player has the counts on.
   ///
   /// In en, this message translates to:
   /// **'The game sends a few anonymous counts to help find unclear levels.'**

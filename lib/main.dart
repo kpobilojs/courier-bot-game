@@ -7,8 +7,8 @@ import 'app/app.dart';
 import 'app/boot_overlay.dart';
 import 'l10n/languages.dart';
 import 'levels/level_loader.dart';
-import 'persistence/access_clock.dart';
 import 'persistence/local_progress_repository.dart';
+import 'persistence/retired_keys.dart';
 import 'progression/progression_controller.dart';
 import 'review/review_invitation.dart';
 import 'theme/script_fonts.dart';
@@ -17,7 +17,7 @@ import 'theme/script_fonts.dart';
 /// change in the numbers can be attributed to a release.
 /// `test/one_version_number_test.dart` fails when they differ, and
 /// `tool/build_extension.sh` refuses to pack.
-const appVersion = '0.1.3';
+const appVersion = '0.1.4';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,38 +38,23 @@ Future<void> main() async {
         ),
   );
   final catalog = await const LevelLoader().loadCatalog();
-  // Which levels are open is the build surface's rule: the calendar on the
-  // website, in the extension and on Android, the whole catalogue on itch.io
-  // (D-078). A surface the game does not name keeps the calendar, which is
-  // both the conservative answer and consistent with such a build reporting
-  // nothing at all.
-  final surface = Reporting.surfaceNamed(Reporting.surface);
-  final access = await AccessClock(preferences).resolve(
-    total: catalog.length,
-    request: Uri.base.toString(),
-    calendarApplies: surface == null || Reporting.calendarApplies(surface),
-  );
+  // Every level is open from the first launch, on every surface (D-080).
   final progression = await ProgressionController.create(
     catalog: catalog,
     repository: LocalProgressRepository(preferences),
-    unlockedCount: access.unlocked,
   );
+  // What earlier builds kept for the daily accrual, which nothing reads now.
+  await RetiredKeys.remove(preferences);
 
   // Collection is off unless an endpoint is configured at build time, so a
   // build that collects nothing is the default rather than an oversight
-  // (see lib/analytics/analytics.dart). It is off too for a session that
-  // skipped the calendar with a testing switch, `?open=all` on the test site
-  // among them, and every report says which surface sent it. The Chrome
-  // extension sends nothing, `opened` included, until the player allows it on
-  // the level list's card or on the About screen (D-071). `openSession`
-  // decides all of it from `access` and the stored answer and only then sends
-  // `opened`, so a session unlocked by a testing switch, or an extension
-  // nobody has said yes to, sends nothing at all. A surface that opens the
-  // whole catalogue by its own rule is not that case and does report (D-078):
-  // those are players, not somebody reviewing the game.
+  // (see lib/analytics/analytics.dart), and every report says which surface
+  // sent it. The Chrome extension sends nothing, `opened` included, until the
+  // player allows it on the level list's card or on the About screen (D-071).
+  // `openSession` decides it from the stored answer and only then sends
+  // `opened`, so an extension nobody has said yes to sends nothing at all.
   // test/analytics/reporting_test.dart holds this call to that shape.
   final reporting = await Reporting.openSession(
-    access: access,
     consent: ConsentStore(preferences),
     version: appVersion,
   );

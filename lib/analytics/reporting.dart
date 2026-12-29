@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import '../persistence/access_clock.dart';
 import 'analytics.dart';
 import 'consent.dart';
 import 'http_analytics.dart';
@@ -58,45 +57,14 @@ abstract final class Reporting {
     ReportSurface.web || ReportSurface.android || ReportSurface.itch => false,
   };
 
-  /// Whether the calendar decides what [surface] offers, or the whole
-  /// catalogue is open from the first minute.
+  /// Starts this session's reporting: decides whether it reports at all; in a
+  /// build that [asksFirst], reads the player's answer from [consent]; sends
+  /// `opened` if and when the session may; and returns both for the rest of
+  /// the session.
   ///
-  /// The accrual (D-023) is a retention rule, and it belongs to the surfaces a
-  /// player comes back to: a bookmarked site, an installed extension. itch.io
-  /// is opened once from a link, and a page that says "come back tomorrow"
-  /// after twenty-five levels is the one thing that audience does not forgive
-  /// — so there the whole catalogue is open (D-078).
-  ///
-  /// **This is not the testing switch, and the difference is the point.**
-  /// `COURIER_OPEN_ALL` and `?open=all` also open everything, and a session
-  /// that used either reports nothing at all, because it is somebody reviewing
-  /// the game rather than playing it ([Access.calendarSkipped]). A surface
-  /// whose own rule is "everything open" is the opposite case: those are
-  /// players, and their reports are the only reason that surface exists. So
-  /// this leaves [Access.calendarSkipped] false and reporting on, and
-  /// `tool/build_itch.sh` refuses both unlock flags so that one build can
-  /// never mean both things.
-  ///
-  /// What that breaks, for whoever reads this next: `unlocked == total` no
-  /// longer implies a session that sends nothing. Ask [Access.calendarSkipped],
-  /// which is what `openSession` does.
-  static bool calendarApplies(ReportSurface surface) => switch (surface) {
-    ReportSurface.web ||
-    ReportSurface.extension ||
-    ReportSurface.android => true,
-    ReportSurface.itch => false,
-  };
-
-  /// Starts this session's reporting from [access]: decides whether it
-  /// reports at all; in a build that [asksFirst], reads the player's answer
-  /// from [consent]; sends `opened` if and when the session may; and returns
-  /// both for the rest of the session.
-  ///
-  /// This is the only way in, and `main` calls it with the [Access] that
-  /// `AccessClock.resolve` returned. It takes the [Access] itself rather than
-  /// a flag so that a caller cannot hand it a literal, it takes the store
+  /// This is the only way in, and `main` calls it once. It takes the store
   /// rather than an answer so that a caller cannot hand it an Allow, and it
-  /// sends `opened` itself so that nothing can be sent before both are
+  /// sends `opened` itself so that nothing can be sent before the answer is
   /// decided.
   ///
   /// Nothing at all is sent — `opened` included — and the session's reports go
@@ -108,15 +76,7 @@ abstract final class Reporting {
   ///   requests that store nothing, and guessing a surface instead would put
   ///   one build's numbers in another's curve. The build scripts are where a
   ///   bad value is stopped; this is what happens to a build made some other
-  ///   way;
-  /// - **[Access.calendarSkipped]**: a testing switch, not the calendar,
-  ///   decided which levels are open this session — `?open=all` on the test
-  ///   site, or `COURIER_OPEN_ALL` in a local build (`AccessClock`). That
-  ///   session is somebody reviewing the game rather than playing it, and its
-  ///   reports would be counted as a player's: an open with every level open,
-  ///   starts on levels no new player can reach yet. The unlock is remembered,
-  ///   so this lasts until `?open=days` gives the calendar back — and
-  ///   reporting with it, from the page that parameter is opened on.
+  ///   way.
   ///
   /// **In a build that [asksFirst]**, what is left goes out only while the
   /// player's answer is Allow. Until they answer, and after No thanks, the
@@ -127,12 +87,10 @@ abstract final class Reporting {
   /// earlier session kept Allow. Turned off and on again, the session does not
   /// send it twice.
   ///
-  /// A build that asks shows the card whether or not it was given an endpoint,
-  /// and whether or not the calendar was skipped: the question is the same,
-  /// and what follows an Allow is nothing at all. That over-declares, which is
-  /// the safe direction (D-068).
+  /// A build that asks shows the card whether or not it was given an endpoint:
+  /// the question is the same, and what follows an Allow is nothing at all.
+  /// That over-declares, which is the safe direction (D-068).
   static Future<ReportingSession> openSession({
-    required Access access,
     required ConsentStore consent,
     required String version,
     String endpoint = Reporting.endpoint,
@@ -140,7 +98,6 @@ abstract final class Reporting {
     Client? client,
   }) async {
     final reports = _decide(
-      access: access,
       version: version,
       endpoint: endpoint,
       surface: surface,
@@ -152,19 +109,18 @@ abstract final class Reporting {
         ? AnalyticsConsent(choice: await consent.read(), store: consent)
         : null;
     return ReportingSession._(
-      _ConsentGate(reports, answer, GameEvents.opened(open: access.unlocked)),
+      _ConsentGate(reports, answer, GameEvents.opened()),
       answer,
     );
   }
 
   static Analytics _decide({
-    required Access access,
     required String version,
     required String endpoint,
     required String surface,
     required Client? client,
   }) {
-    if (endpoint.isEmpty || access.calendarSkipped) {
+    if (endpoint.isEmpty) {
       return const NoAnalytics();
     }
     final named = surfaceNamed(surface);
@@ -213,8 +169,7 @@ class _ConsentGate implements Analytics {
   final Analytics _reports;
   final AnalyticsConsent? _consent;
 
-  /// Until it has been sent. Built once, so the count of open levels it
-  /// carries is the one this session opened with.
+  /// Until it has been sent, which is once a session.
   AnalyticsEvent? _opened;
 
   bool get _open => _consent?.allowed ?? true;

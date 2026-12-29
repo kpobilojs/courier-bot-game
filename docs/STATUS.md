@@ -22,7 +22,7 @@ and fails the ones that have drifted.
 | Procedure arrives at | level 7 |
 | Level schema versions in use | 2 (base), 3 (ice), 4 (balloons), 5 (turntables) |
 | Languages offered | **13**, chosen by the player or by the device |
-| Open on a first visit | 25, then one more per calendar day (D-023) |
+| Open on a first visit | every level, on every surface (D-080) |
 | Analytics events | 4, no identifiers, each naming its surface; off unless an endpoint is configured |
 
 The cell positions are the rule, not a drift from one. D-024's headline says
@@ -58,10 +58,9 @@ D-024 has the reasoning.
 - fifty levels, a new kind of cell about every ten (D-024);
 - a solver that computes par, proves reachability, and proves a level needs the
   mechanic it teaches — run over every bundled level by the test suite;
-- level catalog and sequential progression;
+- level catalog in a fixed order, every level open from the first launch
+  (D-080);
 - local completion/best-command persistence behind `ProgressRepository`;
-- daily level accrual behind `AccessClock`, with a build-time switch that lets
-  the test site skip the calendar and a published build refuse to (D-056);
 - an analytics client: four events, no identifiers of any kind, and a no-op
   implementation that ships whenever no endpoint is configured — which is the
   default;

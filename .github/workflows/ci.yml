@@ -203,13 +203,3 @@ jobs:
       - name: Test
         if: steps.scope.outputs.needed == 'true'
         run: flutter test --reporter expanded
-
-      # The URL unlock is a compile-time flag, so its "on" behaviour cannot be
-      # reached by the run above -- the tests for it skip themselves there.
-      # This pass compiles them with the flag the web deploy uses.
-      - name: Test the unlockable build
-        if: steps.scope.outputs.needed == 'true'
-        run: |
-          flutter test --reporter expanded \
-            --dart-define=COURIER_URL_UNLOCK=true \
-            test/persistence/url_unlock_enabled_test.dart

@@ -57,12 +57,6 @@ jobs:
       # site instead of gstatic, and an app that will not start at all when a
       # third party is unreachable is worse than a heavy one.
       #
-      # COURIER_URL_UNLOCK is what lets `?open=all` on this site skip the
-      # calendar, so the levels a fortnight away can be played and reviewed
-      # today; `?open=days` puts the calendar back. It is set here and nowhere
-      # else -- tool/build_extension.sh does not pass it, so a packed extension
-      # ignores the parameter entirely.
-      #
       # COURIER_CONTACT_URL is this repository's issue tracker, which is where
       # the About screen's "Questions, problems or ideas" row leads.
       #
@@ -72,8 +66,7 @@ jobs:
       # reports nothing**: the flag is not passed at all and the game's default
       # is NoAnalytics. Setting it also obliges a privacy page that matches.
       # COURIER_SURFACE=web is what every report from this build would say it
-      # came from; a session on this site with `?open=all` in force reports
-      # nothing at all, whatever is set here.
+      # came from.
       #
       # The https check is not tidiness. The address is compiled into the
       # bundle, so a typo has to stop the build here rather than reach the
@@ -87,7 +80,6 @@ jobs:
           set -euo pipefail
           endpoint="${ANALYTICS_ENDPOINT:-}"
           defines=(
-            --dart-define=COURIER_URL_UNLOCK=true
             --dart-define=COURIER_SURFACE=web
             "--dart-define=COURIER_CONTACT_URL=$CONTACT_URL"
           )

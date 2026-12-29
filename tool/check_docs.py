@@ -108,11 +108,6 @@ def language_count():
     return len(re.findall(r'GameLanguage\(', block))
 
 
-def open_at_first_visit():
-    source = (ROOT / 'lib/persistence/access_clock.dart').read_text()
-    return int(re.search(r'openAtFirstVisit = (\d+)', source).group(1))
-
-
 # --------------------------------------------------------------------------
 # The checks.
 # --------------------------------------------------------------------------
@@ -201,7 +196,7 @@ def check_cell_grid(problems, arrivals):
             f'listed under Shipped')
 
 
-def check_status_facts_table(problems, levels, languages, open_first):
+def check_status_facts_table(problems, levels, languages):
     """`docs/STATUS.md` is where the numbers live, so it is checked by name.
 
     Every other document is checked by phrasing, which a new sentence can slip
@@ -215,7 +210,6 @@ def check_status_facts_table(problems, levels, languages, open_first):
     expected = {
         'Levels in the catalogue': str(levels),
         'Languages offered': str(languages),
-        'Open on a first visit': str(open_first),
     }
     for label, want in expected.items():
         if label not in rows:
@@ -342,8 +336,7 @@ def main():
     problems = []
     check_level_count(problems, levels)
     check_language_count(problems, languages)
-    check_status_facts_table(
-        problems, levels, languages, open_at_first_visit())
+    check_status_facts_table(problems, levels, languages)
     check_cell_grid(problems, arrivals)
     check_readme_lists_every_document(problems)
     check_architecture_map(problems)
@@ -359,8 +352,7 @@ def main():
         for key, position in sorted(arrivals.items(), key=lambda kv: kv[1]))
     print(
         f'Documents agree with the code: {levels} levels ({arrival_list}), '
-        f'{languages} languages, {open_at_first_visit()} open on a first '
-        f'visit.')
+        f'{languages} languages.')
     return 0
 
 

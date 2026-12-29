@@ -5,7 +5,6 @@ import 'package:courier_bot/analytics/analytics.dart';
 import 'package:courier_bot/analytics/consent.dart';
 import 'package:courier_bot/analytics/http_analytics.dart';
 import 'package:courier_bot/analytics/reporting.dart';
-import 'package:courier_bot/persistence/access_clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,20 +32,12 @@ class _RecordingClient implements Client {
 
 const _endpoint = 'https://example.invalid/e';
 
-/// A player's first day: the calendar decided, and 25 levels are open.
-const _player = Access(unlocked: 25, calendarSkipped: false);
-
-/// A tester with `?open=all` in force: every level open, by a switch.
-const _tester = Access(unlocked: 50, calendarSkipped: true);
-
 /// A session opened as `main` opens it: one launch of the game.
 Future<ReportingSession> _open(
   _RecordingClient client, {
-  Access access = _player,
   String endpoint = _endpoint,
   String surface = 'web',
 }) => Reporting.openSession(
-  access: access,
   consent: ConsentStore(SharedPreferencesAsync()),
   version: '0.1.0',
   endpoint: endpoint,
@@ -63,14 +54,11 @@ void _playOneLevel(ReportingSession session) => session.analytics
 /// What a session sends when it opens the game, as `main` opens it, and plays
 /// one level. In a build that asks, nobody has answered.
 Future<List<Map<String, Object?>>> _openAndPlayOneLevel({
-  required Access access,
   String endpoint = _endpoint,
   String surface = 'web',
 }) async {
   final client = _RecordingClient();
-  _playOneLevel(
-    await _open(client, access: access, endpoint: endpoint, surface: surface),
-  );
+  _playOneLevel(await _open(client, endpoint: endpoint, surface: surface));
   return client.reports();
 }
 
@@ -109,26 +97,6 @@ void main() {
     );
   });
 
-  test('the calendar decides every surface but itch', () {
-    // D-078. On itch.io the whole catalogue is open from the first minute,
-    // because that surface is a page opened once from a link rather than a
-    // copy somebody comes back to. It is the surface's own rule and not a
-    // testing switch, so such a session still reports; the half that says so
-    // is in access_clock_test.dart.
-    expect(
-      {
-        for (final surface in ReportSurface.values)
-          surface: Reporting.calendarApplies(surface),
-      },
-      {
-        ReportSurface.web: true,
-        ReportSurface.extension: true,
-        ReportSurface.android: true,
-        ReportSurface.itch: false,
-      },
-    );
-  });
-
   test('no endpoint means nothing is sent, whatever the surface', () async {
     for (final surface in ReportSurface.values) {
       final client = _RecordingClient();
@@ -144,19 +112,17 @@ void main() {
     for (final surface in ReportSurface.values.where(
       (surface) => !Reporting.asksFirst(surface),
     )) {
-      final sent = await _openAndPlayOneLevel(
-        access: _player,
-        surface: surface.name,
-      );
+      final sent = await _openAndPlayOneLevel(surface: surface.name);
       expect(sent.map((e) => e['event']), [
         'opened',
         'level_started',
         'run_failed',
         'level_completed',
       ]);
+      // Every level is open from the first launch (D-080), so `opened` says
+      // that the game was opened and nothing else.
       expect(sent.first, {
         'event': 'opened',
-        'levels_open': 25,
         'version': '0.1.0',
         'surface': surface.name,
       });
@@ -181,7 +147,7 @@ void main() {
     final storage = _Watched();
     SharedPreferencesAsyncPlatform.instance = storage;
     for (final surface in ['web', 'android', 'Web', '']) {
-      await _openAndPlayOneLevel(access: _player, surface: surface);
+      await _openAndPlayOneLevel(surface: surface);
     }
     expect(storage.touched, isEmpty);
   });
@@ -205,12 +171,7 @@ void main() {
 
       await session.consent!.allow();
       expect(await client.reports(), [
-        {
-          'event': 'opened',
-          'levels_open': 25,
-          'version': '0.1.0',
-          'surface': 'extension',
-        },
+        {'event': 'opened', 'version': '0.1.0', 'surface': 'extension'},
       ]);
 
       _playOneLevel(session);
@@ -336,31 +297,9 @@ void main() {
       'android\n',
     ]) {
       expect(Reporting.surfaceNamed(name), isNull, reason: name);
-      expect(
-        await _openAndPlayOneLevel(access: _player, surface: name),
-        isEmpty,
-        reason: name,
-      );
+      expect(await _openAndPlayOneLevel(surface: name), isEmpty, reason: name);
     }
   });
-
-  test(
-    'a session that skipped the calendar sends nothing, opened included',
-    () async {
-      for (final surface in ReportSurface.values) {
-        final client = _RecordingClient();
-        final session = await _open(
-          client,
-          access: _tester,
-          surface: surface.name,
-        );
-        // An Allow does not undo it.
-        await session.consent?.allow();
-        _playOneLevel(session);
-        expect(await client.reports(), isEmpty, reason: surface.name);
-      }
-    },
-  );
 
   test('nothing in lib/ reaches the network except through the gate', () {
     // The gate is only worth something if it is the only way out. The client
@@ -396,41 +335,16 @@ void main() {
     expect('.send('.allMatches(reporting), hasLength(2));
   });
 
-  test('main opens the session with the access the clock resolved and the '
-      'stored answer', () {
-    // No test runs `main`, so the lines that link the unlock and the answer
-    // to the silence are read here instead: a `calendarSkipped: false` typed
-    // into it, an Allow built beside it, an `opened` sent next to it or a
-    // client built around it would otherwise pass every test above.
+  test('main opens the session with the stored answer', () {
+    // No test runs `main`, so the lines that link the answer to the gate are
+    // read here instead: an Allow built beside it, an `opened` sent next to it
+    // or a client built around it would otherwise pass every test above.
     final source = File('lib/main.dart').readAsStringSync();
 
     expect(
       RegExp(
-        r'final access = await AccessClock\(\s*preferences,?\s*\)'
-        r'\.resolve\(',
-      ).allMatches(source),
-      hasLength(1),
-    );
-    expect(
-      RegExp(
-        r'final reporting = await Reporting\.openSession\(\s*access: access,'
+        r'final reporting = await Reporting\.openSession\('
         r'\s*consent: ConsentStore\(preferences\),',
-      ).allMatches(source),
-      hasLength(1),
-    );
-    // And that what the clock is told comes from the build's surface rather
-    // than from a literal: a `calendarApplies: false` typed here would open
-    // the whole catalogue on the website and in the extension.
-    expect(
-      RegExp(
-        r'final surface = Reporting\.surfaceNamed\(Reporting\.surface\);',
-      ).allMatches(source),
-      hasLength(1),
-    );
-    expect(
-      RegExp(
-        r'calendarApplies: surface == null \|\| '
-        r'Reporting\.calendarApplies\(surface\),',
       ).allMatches(source),
       hasLength(1),
     );
@@ -441,8 +355,6 @@ void main() {
       'GameEvents.',
       'HttpAnalytics(',
       'NoAnalytics(',
-      'Access(',
-      'calendarSkipped',
       'AnalyticsConsent(',
       'ConsentChoice.',
       '.allow(',
