@@ -134,10 +134,10 @@ BEFORE_SURFACE = 'unknown (before surface)'
 UNKNOWN = 'unknown'
 
 # How many of anything open-ended the report lists before it sums the rest:
-# malformed lines quoted by number, unknown level ids, editions, build
-# versions. Until its value rules the endpoint took any short string in the
-# last three from anyone, and those rows stay in the file, so without a limit
-# enough distinct junk would bury the table it is next to.
+# malformed lines quoted by number, unknown level ids, build versions. Until
+# its value rules the endpoint took any short string in the last two from
+# anyone, and those rows stay in the file, so without a limit enough distinct
+# junk would bury the table it is next to.
 LISTED = 10
 
 
@@ -187,7 +187,7 @@ class Tally:
     by_surface: dict[str, SurfaceCounts] = dataclasses.field(
         default_factory=dict)
     opened: collections.Counter = dataclasses.field(
-        default_factory=collections.Counter)  # (edition, levels_open) -> n
+        default_factory=collections.Counter)  # levels_open -> n
     levels: dict[str, LevelCounts] = dataclasses.field(default_factory=dict)
     unknown_levels: dict[str, LevelCounts] = dataclasses.field(
         default_factory=dict)
@@ -208,7 +208,7 @@ class Tally:
 
     def opens_with_open(self, position: int) -> int:
         """Opens whose `levels_open` reached this position."""
-        return sum(n for (_, open_), n in self.opened.items()
+        return sum(n for open_, n in self.opened.items()
                    if open_ >= position)
 
     def unknown_rows(self) -> int:
@@ -305,9 +305,7 @@ def tally(lines, catalogue: list[str], skip_first: int = TEST_ROWS,
                 result.last_hour = hour
 
         if name == 'opened':
-            edition = row.get('edition')
-            edition = edition if isinstance(edition, str) else '(none)'
-            result.opened[(edition, row['levels_open'])] += 1
+            result.opened[row['levels_open']] += 1
             continue
 
         level_id = row['level']
@@ -410,7 +408,7 @@ def _shown(value: str) -> str:
     """A string from a row, in a form that is safe to print.
 
     The endpoint is unauthenticated, and until its value rules
-    (`server/events.py`) it stored any short string in `level`, `edition` and
+    (`server/events.py`) it stored any short string in `level` and
     `version`. Those rows stay in the append-only file, and JSON can spell
     every code point in one:
     `\\u001b` is an escape that retitles or clears the owner's terminal,
@@ -524,29 +522,9 @@ def report(result: Tally, skip_first: int, source: str) -> str:
     write('OPENED\n======\n')
     write(f'{result.opens()} open(s).\n')
     if result.opened:
-        by_edition = collections.Counter()
-        by_value = collections.Counter()
-        for (edition, open_), n in result.opened.items():
-            by_edition[edition] += n
-            by_value[open_] += n
-        listed, more, _ = _top(by_edition)
-        editions = sorted(edition for edition, _ in listed)
-        columns = ['levels_open', *(_shown(e) for e in editions)]
-        if more:
-            # One column for the rest, so a row still adds up to every open
-            # at that value and "opens with it open" can be checked by hand.
-            columns.append(f'{more} more')
-        dist_rows = []
-        for value in sorted(by_value):
-            cells = [result.opened[(edition, value)] for edition in editions]
-            if more:
-                cells.append(by_value[value] - sum(cells))
-            dist_rows.append((str(value), *map(str, cells)))
-        write('levels_open, by edition:\n')
-        write(_table(columns, dist_rows))
-        if more:
-            write(f'The {more} edition(s) with the fewest opens share the '
-                  f'last column.\n')
+        dist_rows = [(str(value), str(n))
+                     for value, n in sorted(result.opened.items())]
+        write(_table(('levels_open', 'opens'), dist_rows))
     write('\n')
 
     write('UNKNOWN LEVEL IDS\n=================\n')

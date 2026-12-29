@@ -12,16 +12,6 @@ class LevelCatalog {
     }
   }
 
-  /// Which edition this build is. The demo carries the starter pack only,
-  /// and carries it *physically*: web assets are downloadable, so a paid level
-  /// bundled and merely hidden would be a published paid level (D-021).
-  static const edition = String.fromEnvironment(
-    'COURIER_EDITION',
-    defaultValue: 'full',
-  );
-
-  static bool get isDemo => edition == 'demo';
-
   static const _starterPaths = <String>[
     'assets/levels/starter/starter-001.json',
     'assets/levels/starter/starter-002.json',
@@ -89,10 +79,8 @@ class LevelCatalog {
     'assets/levels/depot/starter-050.json',
   ];
 
-  /// Every level the *repository* holds, whatever this build ships.
+  /// Every level, in play order. Every build ships all of them.
   static const allPaths = <String>[..._starterPaths, ..._depotPaths];
-
-  static List<String> get assetPaths => isDemo ? _starterPaths : allPaths;
 
   final List<LevelDefinition> levels;
 

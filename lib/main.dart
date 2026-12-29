@@ -6,7 +6,6 @@ import 'analytics/reporting.dart';
 import 'app/app.dart';
 import 'app/boot_overlay.dart';
 import 'l10n/languages.dart';
-import 'levels/level_catalog.dart';
 import 'levels/level_loader.dart';
 import 'persistence/access_clock.dart';
 import 'persistence/local_progress_repository.dart';
@@ -38,7 +37,7 @@ Future<void> main() async {
           WidgetsBinding.instance.platformDispatcher.locales,
         ),
   );
-  final catalog = await const LevelLoader().loadStarterCatalog();
+  final catalog = await const LevelLoader().loadCatalog();
   // Which levels are open is the build surface's rule: the calendar on the
   // website, in the extension and on Android, the whole catalogue on itch.io
   // (D-078). A surface the game does not name keeps the calendar, which is
@@ -72,7 +71,6 @@ Future<void> main() async {
   final reporting = await Reporting.openSession(
     access: access,
     consent: ConsentStore(preferences),
-    edition: LevelCatalog.edition,
     version: appVersion,
   );
 

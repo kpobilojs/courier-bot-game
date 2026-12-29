@@ -60,7 +60,7 @@ curl -i -X OPTIONS http://127.0.0.1:8099/v1/events \
 
 curl -i -X POST http://127.0.0.1:8099/v1/events \
   -H 'content-type: application/json' \
-  -d '{"event":"opened","edition":"full","levels_open":25,"version":"0.1.0","surface":"web"}'
+  -d '{"event":"opened","levels_open":25,"version":"0.1.0","surface":"web"}'
 ```
 
 `/healthz` answers **200** with `{"ok": true, ...}` — it writes a file and

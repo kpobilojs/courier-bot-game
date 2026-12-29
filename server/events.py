@@ -27,8 +27,13 @@ from collections.abc import AsyncIterable
 #
 # `version` and `surface` are added to every event by the client
 # (`HttpAnalytics.send`) and are therefore not listed per-event.
+#
+# `opened` lost a field on 2026-12-18 (D-079). A build published before then
+# still sends it, and that body is refused like any other with a key it should
+# not have: the one case where a report from an older build is not kept, which
+# the rule stated at `OPTIONAL` below otherwise promises.
 SCHEMA: dict[str, dict[str, type]] = {
-    'opened': {'edition': str, 'levels_open': int},
+    'opened': {'levels_open': int},
     'level_started': {'level': str},
     'level_completed': {'level': str, 'commands': int, 'par': int},
     'run_failed': {'level': str, 'outcome': str},
@@ -64,20 +69,17 @@ MAX_BODY_BYTES = 2048
 # and about 450,000 of those fill the 1 GB disk. Every value below is ASCII and
 # short, so nothing grows on its way to the disk. The largest row these rules
 # allow is 154 bytes, and 132 without a `surface`; a build of the game writes
-# 89 to 114 bytes without one, and 105 to 136 with the three surfaces a build
+# 77 to 114 bytes without one, and 93 to 136 with the three surfaces a build
 # sends today — `itch` is four characters, between `web` and `extension`, so
 # it widened neither end of that range.
 #
 # Each rule is read against the game by `test_events.py` -- the outcome enum,
-# the edition, every bundled level file, `appVersion` -- so a new outcome, a
-# new id scheme or a new version format fails CI rather than being dropped in
-# production. Patterns use `[a-z]` and `[0-9]` rather than `\w` and `\d`,
-# which in Python match far more than ASCII, and are applied with `fullmatch`,
-# so a trailing newline is not a match either.
+# every bundled level file, `appVersion` -- so a new outcome, a new id scheme
+# or a new version format fails CI rather than being dropped in production.
+# Patterns use `[a-z]` and `[0-9]` rather than `\w` and `\d`, which in Python
+# match far more than ASCII, and are applied with `fullmatch`, so a trailing
+# newline is not a match either.
 STRINGS: dict[str, frozenset[str] | re.Pattern[str]] = {
-    # `LevelCatalog.edition`. `tool/build_web.sh` builds nothing else, and
-    # `full` is the default when no edition is passed.
-    'edition': frozenset({'full', 'demo'}),
     # `SimulationOutcome.name`, less `completed`, which is reported as
     # `level_completed` instead.
     'outcome': frozenset(

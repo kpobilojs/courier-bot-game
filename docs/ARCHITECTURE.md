@@ -11,7 +11,7 @@ Primary qualities:
 - small dependency surface;
 - data-driven content;
 - testable core logic;
-- replaceable integrations for billing, analytics, experiments, and persistence;
+- replaceable integrations for analytics, experiments, and persistence;
 - no backend in the default MVP path. [Note, 2026-09-17: with one exception
   since D-065, the analytics receiver in `server/`, a small separately hosted
   service, deployed 2026-09-16. Nothing in the game waits on it, and a build
@@ -21,7 +21,7 @@ Primary qualities:
 
 ### Flutter
 
-Flutter is the application shell and UI framework for the Android-first MVP. It provides the screens, navigation, settings, store UI, accessibility semantics, dialogs, and platform integration.
+Flutter is the application shell and UI framework for the Android-first MVP. It provides the screens, navigation, settings, accessibility semantics, dialogs, and platform integration.
 
 ### Board rendering
 
@@ -39,7 +39,7 @@ Core puzzle rules should be represented as pure Dart objects/functions whenever 
 
 ## Current and target module boundaries
 
-The repository already contains the application/game/level/progression/persistence/analytics/localization core. Purchase, experiment, feedback, audio and richer settings modules below are **target boundaries**, not claims that every file already exists; they are marked `planned`. `tool/check_docs.py` fails a pull request in which this map names a file that is not planned and does not exist, or omits a directory that does.
+The repository already contains the application/game/level/progression/persistence/analytics/localization core. Experiment, feedback, audio and richer settings modules below are **target boundaries**, not claims that every file already exists; they are marked `planned`. `tool/check_docs.py` fails a pull request in which this map names a file that is not planned and does not exist, or omits a directory that does.
 
 ```text
 lib/
@@ -114,10 +114,6 @@ lib/
     open_link.dart              # conditional export: stub / web
     open_link_stub.dart         # no way out of the game yet; Android goes here
     open_link_web.dart          # a new tab through window.open, no package
-  purchases/                    # planned M5 boundary
-    entitlement.dart
-    purchase_service.dart
-    google_play_purchase_service.dart
   experiments/                  # planned lightweight seam
     experiment_config.dart
     experiment_service.dart
@@ -156,8 +152,7 @@ Current/near-term domain concepts include:
 - `LevelDefinition`;
 - simulation state/result/steps;
 - `ProgressState`;
-- content grouping/pack identifier where useful;
-- paid-content `Entitlement` once billing is implemented.
+- content grouping/pack identifier where useful.
 
 The simulator takes a `LevelDefinition` plus program representation and returns deterministic state transitions/results.
 
@@ -220,33 +215,11 @@ The app should persist at least:
 - best result/command count if scoring exists;
 - current/unlocked progression state;
 - settings;
-- cached paid entitlement state with timestamp/source metadata as appropriate;
 - content/schema version information needed for migrations.
 
 Persistence is accessed through interfaces so storage implementation can change without leaking throughout UI/game code.
 
 The MVP does not require cloud save.
-
-## Purchases and entitlements
-
-`PurchaseService` is the application boundary for Google Play Billing.
-
-For the MVP there is one non-consumable Full Game/paid-content entitlement (D-011), while the abstraction should remain capable of supporting more products later without redesigning gameplay code.
-
-Responsibilities include:
-
-- obtaining configured Play product information;
-- starting a purchase;
-- exposing purchase state updates;
-- querying/restoring existing ownership;
-- producing application-level entitlement state;
-- acknowledging/completing purchases according to current platform requirements.
-
-The game/UI consumes `Entitlement` state, not raw billing-library objects.
-
-Google Play is the durable authority for non-consumable ownership. Local state is a cache for responsive/offline UX, not the only proof of purchase.
-
-Server-side purchase verification is not part of the initial design. Add it only if fraud/risk, business scale, or platform requirements justify the operational cost.
 
 ## Localization boundary
 
@@ -365,7 +338,7 @@ Events should be typed or centrally defined rather than scattered string literal
 
 The provider must be replaceable. Product decisions should be based on stable semantic event names defined in `docs/ANALYTICS.md`, not vendor-specific auto-capture names.
 
-Analytics must fail open: network/provider failure cannot block gameplay, progression, or purchases.
+Analytics must fail open: network/provider failure cannot block gameplay or progression.
 
 ## Experimentation boundary
 
@@ -393,16 +366,14 @@ A final provider choice should be recorded in `docs/DECISIONS.md` before integra
 
 ## Offline behavior
 
-The core game must work without network after installation and entitlement synchronization.
+The core game must work without network after installation.
 
 Offline expectations:
 
-- bundled free levels work;
-- locally cached purchased content remains usable when reasonable after ownership has been established;
+- bundled levels work;
 - analytics events may queue/drop safely according to provider behavior;
 - remote config/experiments fall back to safe cached/default values;
-- lack of analytics network never creates a modal blocker;
-- purchase initiation itself may require Google Play/network availability and should fail clearly.
+- lack of analytics network never creates a modal blocker.
 
 ## Error handling
 
@@ -412,7 +383,6 @@ Critical boundaries needing structured error handling:
 
 - level load/validation;
 - persistence read/write;
-- purchase initialization/query/purchase/restore;
 - remote configuration if present;
 - analytics initialization/capture;
 - asset loading;
@@ -428,7 +398,6 @@ The architecture is considered healthy if we can:
 - validate every level in one test command;
 - verify slot/procedure constraints deterministically;
 - substitute fake persistence;
-- substitute fake billing and simulate every purchase state;
 - substitute fake analytics and assert semantic events/properties;
 - substitute deterministic experiment variants;
 - render/test key Flutter flows without live network services;
@@ -440,7 +409,6 @@ See `docs/TESTING.md`.
 
 Reconsider a backend only if at least one becomes material:
 
-- server-side purchase verification is justified by fraud/revenue risk;
 - cross-device progress sync becomes a real user need;
 - content must ship dynamically without app releases and local bundles become insufficient;
 - administrative/live-ops workflows need server state;

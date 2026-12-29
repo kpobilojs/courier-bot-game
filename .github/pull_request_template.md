@@ -26,10 +26,9 @@ Describe the exact validation performed:
 
 Notes:
 
-## Purchases / persistence
+## Persistence
 
-- [ ] No purchase/persistence impact
-- [ ] Purchase state transitions tested where applicable
+- [ ] No persistence impact
 - [ ] Progress migration/restore behavior considered
 
 Notes:

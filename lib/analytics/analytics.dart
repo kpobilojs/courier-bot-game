@@ -70,7 +70,7 @@ enum ReportSurface {
 
   /// itch.io, as `tool/build_itch.sh` packs it. A web build, so it has to be
   /// told, and the one surface the calendar does not decide (D-078): the whole
-  /// catalogue is open from the first minute, because itch.io is a shopfront
+  /// catalogue is open from the first minute, because itch.io is a page
   /// somebody opens once from a link rather than a copy they come back to.
   ///
   /// That costs the one inference the other surfaces allow. `levels_open` is
@@ -99,13 +99,13 @@ class NoAnalytics implements Analytics {
 /// The events the game reports. Kept in one place so the list can be read in
 /// full, which is also what the store's data disclosure has to describe.
 abstract final class GameEvents {
-  /// The game was opened, with the build's edition and how many levels are
-  /// open: the first-day allowance plus a day each, capped at the catalogue,
-  /// so roughly a count of days since this browser first opened the game
-  /// (D-071). In a build that asks first it goes when the player allows the
-  /// counts, not at launch (`Reporting.openSession`).
-  static AnalyticsEvent opened({required String edition, required int open}) =>
-      AnalyticsEvent('opened', {'edition': edition, 'levels_open': open});
+  /// The game was opened, with how many levels are open: the first-day
+  /// allowance plus a day each, capped at the catalogue, so roughly a count of
+  /// days since this browser first opened the game (D-071). In a build that
+  /// asks first it goes when the player allows the counts, not at launch
+  /// (`Reporting.openSession`).
+  static AnalyticsEvent opened({required int open}) =>
+      AnalyticsEvent('opened', {'levels_open': open});
 
   /// A level was started. This is the denominator of the drop-off curve.
   static AnalyticsEvent levelStarted(String levelId) =>

@@ -222,7 +222,7 @@ class WhatIsRefusedIsAnswered204AndNotStored(WithADataDirectory):
             b'',
             b'level_started',
             b'["level_started"]',
-            b'{"event":"purchased","version":"0.1.0"}',
+            b'{"event":"level_skipped","version":"0.1.0"}',
             b'{"event":"level_started","level":"starter-001",'
             b'"version":"0.1.0","ip":"203.0.113.9"}',
             b'{"event":[]}',
@@ -233,15 +233,15 @@ class WhatIsRefusedIsAnswered204AndNotStored(WithADataDirectory):
                        ensure_ascii=False).encode(),
             b'{"event":"run_failed","level":"starter-001",'
             b'"outcome":"completed","version":"0.1.0"}',
-            b'{"event":"opened","edition":"full","levels_open":25,'
+            b'{"event":"opened","levels_open":25,'
             b'"version":"0.1.0","surface":"chrome"}',
-            b'{"event":"opened","edition":"full","levels_open":25,'
+            b'{"event":"opened","levels_open":25,'
             b'"version":"0.1.0","surface":"Web"}',
-            b'{"event":"opened","edition":"full","levels_open":25,'
+            b'{"event":"opened","levels_open":25,'
             b'"version":"0.1.0","surface":null}',
             b'{"event":"level_started","level":"starter-001",'
             b'"version":"0.1.0","surface":"web","ip":"203.0.113.9"}',
-            b'{"event":"purchased","version":"0.1.0","surface":"web"}',
+            b'{"event":"level_skipped","version":"0.1.0","surface":"web"}',
         ):
             with self.subTest(raw=raw[:48]):
                 answer = call('POST', '/v1/events', [raw])
@@ -251,7 +251,7 @@ class WhatIsRefusedIsAnswered204AndNotStored(WithADataDirectory):
 
     def test_a_sender_that_hangs_up_mid_body(self):
         answer = call('POST', '/v1/events',
-                      [b'{"event":"opened",', b'"edition":"full"'] * 10,
+                      [b'{"event":"opened",', b'"levels_open":25,'] * 10,
                       hang_up_after=1)
         self.assertEqual(answer.status, 204)
         self.assertEqual(self.stored(), b'')

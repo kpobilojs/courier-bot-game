@@ -5,7 +5,7 @@ OUT = 'assets/levels'
 def level(n, title, instruction, w, h, robot, direction, parcel, dock,
           walls=(), ice=(), conveyors=(), balloons=(), commands=None,
           limit=8, proc=0, par=1):
-    # The free demo is the starter pack; everything past it is the unlock.
+    # Pack names only group the files; every pack ships in every build.
     pack = 'starter' if n <= 14 else 'depot'
     commands = commands or ['forward', 'left', 'right', 'action']
     if proc > 0 and 'procedure1' not in commands:

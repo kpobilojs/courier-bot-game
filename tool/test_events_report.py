@@ -134,9 +134,7 @@ class TheFixtureIsCountedByPosition(unittest.TestCase):
 
     def test_opened_and_the_levels_open_distribution(self):
         self.assertEqual(self.result.opens(), 3)
-        self.assertEqual(dict(self.result.opened), {
-            ('full', 25): 1, ('full', 26): 1, ('full', 50): 1,
-        })
+        self.assertEqual(dict(self.result.opened), {25: 1, 26: 1, 50: 1})
         self.assertEqual(self.result.opens_with_open(25), 3)
         self.assertEqual(self.result.opens_with_open(26), 2)
         self.assertEqual(self.result.opens_with_open(27), 1)
@@ -207,8 +205,35 @@ class ItDoesNotCrashOnBadInput(unittest.TestCase):
             CATALOGUE, skip_first=0)
         self.assertEqual(result.malformed, [])
         self.assertEqual(counts_at(result, 2).completions, 1)
-        self.assertEqual(dict(result.opened), {('(none)', 25): 1})
+        self.assertEqual(dict(result.opened), {25: 1})
         self.assertEqual(dict(result.versions), {'(none)': 2})
+
+    def test_an_opened_row_with_a_key_the_schema_no_longer_has_counts(self):
+        # Every `opened` row stored before 2026-12-18 carries a field the
+        # schema has since dropped (D-079), and the file is append-only. A key
+        # the endpoint would refuse today must not make such a row malformed,
+        # or every historical open would leave "opens with it open".
+        retired = 'retired_field'
+        bodies = [
+            {'event': 'opened', retired: 'a', 'levels_open': 25,
+             'version': '0.1.3', 'surface': 'web'},
+            {'event': 'opened', retired: 'b', 'levels_open': 13,
+             'version': '0.1.3'},
+        ]
+        lines = []
+        for sent_body in bodies:
+            # The extra key is the only thing today's endpoint objects to.
+            with self.assertRaises(events.Rejected):
+                events.parse(json.dumps(sent_body).encode(), now=NOW)
+            without = {k: v for k, v in sent_body.items() if k != retired}
+            events.parse(json.dumps(without).encode(), now=NOW)
+            lines.append(json.dumps({**sent_body, 'hour': '2026-12-01T10'},
+                                    separators=(',', ':')) + '\n')
+        result = report.tally(lines, CATALOGUE, skip_first=0)
+        self.assertEqual(result.malformed, [])
+        self.assertEqual(result.opens(), 2)
+        self.assertEqual(dict(result.opened), {25: 1, 13: 1})
+        self.assertEqual(result.opens_with_open(14), 1)
 
     def test_a_file_shorter_than_skip_first(self):
         result = report.tally(fixture_lines()[:4], CATALOGUE)
@@ -220,7 +245,7 @@ class ItDoesNotCrashOnBadInput(unittest.TestCase):
         # The endpoint's own schema is the one the report judges by, so a row
         # it could have written is never reported as malformed.
         valid = {
-            'opened': {'edition': 'full', 'levels_open': 25},
+            'opened': {'levels_open': 25},
             'level_started': {'level': 'starter-001'},
             'level_completed': {'level': 'starter-001', 'commands': 5,
                                 'par': 5},
@@ -235,10 +260,10 @@ class ItDoesNotCrashOnBadInput(unittest.TestCase):
 
 
 class WhatARowSaysIsPrintedSafely(unittest.TestCase):
-    """Until its value rules, the endpoint took any short string in `level`,
-    `edition` and `version` from anyone, and the file is append-only: a bad
-    row stored then is in every later report. So the report must print such a
-    row, not be stopped or steered by it."""
+    """Until its value rules, the endpoint took any short string in `level`
+    and `version` from anyone, and the file is append-only: a bad row stored
+    then is in every later report. So the report must print such a row, not
+    be stopped or steered by it."""
 
     # A lone surrogate, which UTF-8 cannot encode; and a clear-screen escape
     # with a newline, which would otherwise start a line of the report's own.
@@ -250,7 +275,7 @@ class WhatARowSaysIsPrintedSafely(unittest.TestCase):
             lines.append(stored_before_the_value_rules(
                 'level_started', level=value, version=value))
             lines.append(stored_before_the_value_rules(
-                'opened', edition=value, levels_open=25, version=value))
+                'opened', levels_open=25, version=value))
         return lines
 
     def assert_printable(self, text: str) -> None:
@@ -268,7 +293,7 @@ class WhatARowSaysIsPrintedSafely(unittest.TestCase):
                 with self.assertRaises(events.Rejected):
                     stored('level_started', level=value)
                 with self.assertRaises(events.Rejected):
-                    stored('opened', edition=value, levels_open=25)
+                    stored('opened', levels_open=25, version=value)
 
     def test_the_report_escapes_them_and_counts_them(self):
         result = report.tally(self.lines(), CATALOGUE, skip_first=0)
@@ -298,19 +323,15 @@ class WhatARowSaysIsPrintedSafely(unittest.TestCase):
             self.assertTrue(target.read_text(encoding='utf-8'))
 
     def test_open_ended_values_are_listed_up_to_a_limit(self):
-        # Today only two editions get in, but the rows from before the value
-        # rules are still in the file.
+        # The rows from before the value rules are still in the file.
         old = stored_before_the_value_rules
         extra = 5
         lines = []
         for index in range(report.LISTED + extra):
             lines.append(old('level_started', level=f'junk-{index:03}',
                              version=f'v{index:03}'))
-            lines.append(old('opened', edition=f'e{index:03}',
-                             levels_open=25))
-        # One id and one edition clearly ahead, so they must be the ones kept.
+        # One id clearly ahead, so it must be one of the ones kept.
         lines.append(old('level_started', level='junk-014'))
-        lines.append(old('opened', edition='e014', levels_open=26))
         text = report.report(report.tally(lines, CATALOGUE, skip_first=0), 0,
                              'many.jsonl')
 
@@ -319,20 +340,9 @@ class WhatARowSaysIsPrintedSafely(unittest.TestCase):
         self.assertIn('junk-014', unknown)
         self.assertIn(f'and {extra} more id(s), with {extra} row(s)', unknown)
 
-        opened = text.split('\nOPENED\n')[1].split('UNKNOWN')[0]
-        header = next(line for line in opened.splitlines()
-                      if line.startswith('levels_open '))
-        self.assertEqual(header.count(' e0'), report.LISTED)
-        self.assertIn('e014', header)
-        self.assertTrue(header.endswith(f'{extra} more'))
-        # Every open is still in some column.
-        at_25 = next(line for line in opened.splitlines()
-                     if line.split()[:1] == ['25'])
-        self.assertEqual(sum(map(int, at_25.split()[1:])),
-                         report.LISTED + extra)
-
         # The versions are the fifteen junk ones plus the default '0.1.0',
-        # which leads with the most rows, so one more junk version is left out.
+        # which wins the tie at one row each by sorting first, so one more junk
+        # version is left out.
         self.assertIn(f'and {extra + 1} more with {extra + 1} row(s)', text)
 
 
@@ -343,16 +353,16 @@ def surface_lines() -> list[str]:
     """
     return [
         # Before surface: the web build as it reported until now.
-        stored('opened', edition='full', levels_open=25),
+        stored('opened', levels_open=25),
         stored('level_started', level='starter-001'),
         # The website.
-        stored('opened', edition='full', levels_open=25, surface='web'),
+        stored('opened', levels_open=25, surface='web'),
         stored('level_started', level='starter-001', surface='web'),
         stored('level_completed', level='starter-001', commands=5, par=5,
                surface='web'),
         stored('level_started', level='daily-001', surface='web'),
         # The extension.
-        stored('opened', edition='full', levels_open=27, surface='extension'),
+        stored('opened', levels_open=27, surface='extension'),
         stored('level_started', level='starter-002', surface='extension'),
         stored('run_failed', level='starter-002', outcome='blocked',
                surface='extension'),
@@ -397,7 +407,7 @@ class RowsAreSplitBySurface(unittest.TestCase):
         self.assertEqual(counts_at(web, 1).starts, 1)
         self.assertEqual(counts_at(web, 1).completions, 1)
         self.assertEqual(counts_at(web, 2).rows(), 0)
-        self.assertEqual(dict(web.opened), {('full', 25): 1})
+        self.assertEqual(dict(web.opened), {25: 1})
         self.assertEqual(set(web.unknown_levels), {'daily-001'})
 
         extension = report.tally(surface_lines(), CATALOGUE, skip_first=0,
@@ -407,7 +417,7 @@ class RowsAreSplitBySurface(unittest.TestCase):
         second = counts_at(extension, 2)
         self.assertEqual((second.starts, second.completions,
                           second.failed_runs), (1, 1, 1))
-        self.assertEqual(dict(extension.opened), {('full', 27): 1})
+        self.assertEqual(dict(extension.opened), {27: 1})
         self.assertEqual(extension.opens_with_open(26), 1)
         self.assertEqual(extension.unknown_levels, {})
 
@@ -428,7 +438,7 @@ class RowsAreSplitBySurface(unittest.TestCase):
                               surface=report.UNKNOWN)
         self.assertEqual((result.counted, result.other_surfaces), (2, 8))
         self.assertEqual(counts_at(result, 1).starts, 1)
-        self.assertEqual(dict(result.opened), {('full', 25): 1})
+        self.assertEqual(dict(result.opened), {25: 1})
 
     def test_every_row_in_the_fixture_is_from_before_surface(self):
         result = report.tally(fixture_lines(), CATALOGUE)

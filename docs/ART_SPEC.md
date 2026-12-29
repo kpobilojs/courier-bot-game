@@ -381,7 +381,7 @@ assets/art/
   robot/robot-mips.png
 ```
 
-Registered in `pubspec.yaml` under `assets:`. A second art set for sale later is
+Registered in `pubspec.yaml` under `assets:`. A second art set later is
 the same tree under `assets/art-<name>/`, which is why the folder is named for
 the set rather than for the game.
 

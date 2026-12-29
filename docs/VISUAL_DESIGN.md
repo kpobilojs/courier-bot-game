@@ -72,7 +72,7 @@ an `…Edge` (for example `wallTop` / `wallFront` / `wallEdge`).
 2. UI chrome that refers to a board object uses that object's token
    (`parcelAccent`, `dockAccent`), so the chrome and the board agree about what
    each thing is.
-3. A second palette, if one is ever sold, is a new `CourierColors` constant and
+3. A second palette, if one is ever added, is a new `CourierColors` constant and
    nothing else. Anything that would need a code change to re-skin belongs in a
    token instead.
 
@@ -852,4 +852,4 @@ when a visual change is worth recording, not on every edit.
 
 Web remains the fast playtest surface for anything about feel and pacing that a
 still image cannot show (D-013). Physical Android validation is still required
-before a milestone, closed testing, billing work, or release.
+before a milestone, closed testing, or release.

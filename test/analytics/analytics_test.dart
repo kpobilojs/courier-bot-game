@@ -64,7 +64,7 @@ void main() {
         client: client,
       );
       for (final event in [
-        GameEvents.opened(edition: 'full', open: 25),
+        GameEvents.opened(open: 25),
         GameEvents.levelStarted('starter-001'),
         GameEvents.levelCompleted('starter-001', commands: 5, par: 5),
         GameEvents.runFailed('starter-001', 'blocked'),
@@ -109,7 +109,7 @@ void main() {
     );
 
     for (final event in [
-      GameEvents.opened(edition: 'demo', open: 25),
+      GameEvents.opened(open: 25),
       GameEvents.levelStarted('starter-001'),
       GameEvents.levelCompleted('starter-001', commands: 5, par: 5),
       GameEvents.runFailed('starter-001', 'blocked'),

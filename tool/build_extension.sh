@@ -13,10 +13,8 @@
 # the skwasm renderer this script deletes, a base href blanks the page -- so it
 # is refused rather than forwarded.
 #
-# The extension carries the whole catalogue and is free (D-023): the Chrome Web
-# Store has no payment rail, so there is nothing to hold back, and what a player
-# may open is decided by accrual rather than by the build. It ships no remote
-# code
+# The extension carries the whole catalogue, and what a player may open is
+# decided by accrual rather than by the build (D-023). It ships no remote code
 # because Manifest V3 forbids it — which is what D-016 already prepared for —
 # and declares no permissions at all, because an update that adds one is
 # disabled until every user approves it (D-022).
@@ -44,13 +42,13 @@ zip_path=build/courier-bot-extension.zip
 # rule here was looser than the original -- it passed https:// with no host --
 # and a copy can only drift.
 #
-# The edition, the surface and both unlock switches are this script's to
-# decide. The extension is the full edition (D-023), a published build must not
-# skip the calendar, by a flag or by `?open=all` in its URL (D-056), and every
-# report it sends says it came from the extension, so the store's players are
-# never counted as the website's. Passing any of them is refused: a surface
-# typed here could only be wrong, and one the game does not name would pack an
-# extension that reports nothing (lib/analytics/reporting.dart).
+# The surface and both unlock switches are this script's to decide. A
+# published build must not skip the calendar, by a flag or by `?open=all` in
+# its URL (D-056), and every report it sends says it came from the extension,
+# so the store's players are never counted as the website's. Passing any of
+# them is refused: a surface typed here could only be wrong, and one the game
+# does not name would pack an extension that reports nothing
+# (lib/analytics/reporting.dart).
 endpoint=''
 review_url=''
 review_given=false
@@ -92,9 +90,8 @@ for arg in "$@"; do
         exit 1
       fi
       ;;
-    --dart-define=COURIER_EDITION=* | --dart-define=COURIER_URL_UNLOCK=* | \
-      --dart-define=COURIER_OPEN_ALL=*)
-      echo "FAIL: $arg is not for a published extension; this script sets the edition and never unlocks the calendar" >&2
+    --dart-define=COURIER_URL_UNLOCK=* | --dart-define=COURIER_OPEN_ALL=*)
+      echo "FAIL: $arg is not for a published extension; this script never unlocks the calendar" >&2
       exit 1
       ;;
     --dart-define=COURIER_SURFACE=*)
@@ -134,7 +131,7 @@ fi
 
 # No service worker: Flutter's own registration is pointless inside an
 # extension, where the files are already local.
-tool/build_web.sh full --pwa-strategy=none \
+tool/build_web.sh --pwa-strategy=none \
   "--dart-define=COURIER_SURFACE=$surface" "$@"
 
 rm -rf "$out" "$zip_path"

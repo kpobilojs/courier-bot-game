@@ -7,13 +7,13 @@
 - Reviewed implementation commit: `1178669` (in the original private repository; this public snapshot has no history)
 - Status: historical external product/implementation audit. This file records the project's disposition of that audit; the audit itself is not project policy.
 
-The review was useful because it challenged product assumptions, UX quality, product packaging, distribution planning, and implementation details. Some findings became obsolete quickly as development continued, so recommendations are recorded here by disposition rather than copied wholesale into the canonical documentation.
+The review was useful because it challenged product assumptions, UX quality, distribution planning, and implementation details. Some findings became obsolete quickly as development continued, so recommendations are recorded here by disposition rather than copied wholesale into the canonical documentation.
 
 ## Accepted and integrated
 
 ### Validate fun before infrastructure
 
-Accepted. The roadmap now puts the main fun gate before broad content, analytics infrastructure, or billing work. The validation build must be a fair representation of the intended programming-puzzle experience, not merely a mechanics demo.
+Accepted. The roadmap now puts the main fun gate before broad content or analytics infrastructure. The validation build must be a fair representation of the intended programming-puzzle experience, not merely a mechanics demo.
 
 Canonical references: `docs/ROADMAP.md` M1 and D-010/D-012 in `docs/DECISIONS.md`.
 
@@ -37,12 +37,6 @@ This deliberately supersedes the earlier assumption that procedures should only 
 ### Small real playtest before content expansion
 
 Accepted. The validation target is roughly 8–12 deliberate levels and at least five people who are not the developer. Observation should focus on comprehension, correction after failure, voluntary retries, the procedure/slot-limit "aha" moment, and desire for more content.
-
-### Single paid-content unlock
-
-Accepted. The MVP will use one non-consumable Full Game/paid-content entitlement rather than several small Play products. The purchase abstraction remains reusable for later products or expansions.
-
-Canonical reference: D-011.
 
 ### Lightweight audience/tester work begins early
 
@@ -79,9 +73,9 @@ Deferred. A web build may be useful to reduce playtest friction, but Android rem
 
 Not adopted. Courier Bot is a learning-oriented MVP, and distribution work remains deliberately lightweight.
 
-### Forecasts and pricing optimisation
+### Forecasts
 
-Not adopted as planning truth. The review's scenario model was useful as a warning against assuming that publishing creates demand, but its probabilities were subjective and not reliable enough to drive engineering decisions. Real production data should replace speculative benchmarks. Several paid packs were superseded by one unlock (D-011).
+Not adopted as planning truth. The review's scenario model was useful as a warning against assuming that publishing creates demand, but its probabilities were subjective and not reliable enough to drive engineering decisions. Real production data should replace speculative benchmarks.
 
 ### Full experiment platform before traffic exists
 

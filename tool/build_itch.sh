@@ -82,11 +82,10 @@ for arg in "$@"; do
       echo "      Web Store listing, which an itch.io player has not used" >&2
       exit 2
       ;;
-    # The edition and the surface are this script's to decide: itch.io gets the
-    # full catalogue, and a surface typed by a caller could only be wrong or
-    # unnamed, either of which packs a build that reports nothing.
-    --dart-define=COURIER_EDITION=* | \
-      --dart-define=COURIER_SURFACE=*)
+    # The surface is this script's to decide: a surface typed by a caller could
+    # only be wrong or unnamed, either of which packs a build that reports
+    # nothing.
+    --dart-define=COURIER_SURFACE=*)
       key="${arg#--dart-define=}"
       echo "FAIL: ${key%%=*} is not passed to this script; it is decided here" >&2
       exit 2
@@ -122,7 +121,7 @@ fi
 # inside itch.io's iframe would cache this build under their domain and keep
 # serving it after the next upload replaces it, which is the stale-build trap
 # with nobody able to see it. No service worker, no stale copy.
-tool/build_web.sh full --wasm --pwa-strategy=none \
+tool/build_web.sh --wasm --pwa-strategy=none \
   "--dart-define=COURIER_SURFACE=$surface" "$@"
 
 rm -rf "$out" "$zip_path"

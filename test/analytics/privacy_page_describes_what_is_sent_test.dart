@@ -40,23 +40,14 @@ void main() {
 
   test('the count of open levels is described as the clock computes it', () {
     // D-071: the page tells the reader that the number is the first-day
-    // allowance plus a day each, up to every level the build has -- which for
-    // the demo, smaller than the allowance, is always the demo's size.
-    final full = LevelCatalog.allPaths.length;
-    // The demo edition bundles the starter folder and nothing else
-    // (`LevelCatalog.assetPaths`).
-    final demo = LevelCatalog.allPaths
-        .where((path) => path.startsWith('assets/levels/starter/'))
-        .length;
+    // allowance plus a day each, up to every level the game has.
+    final total = LevelCatalog.allPaths.length;
     expect(
       page,
       contains('is ${AccessClock.openAtFirstVisit} on the day your browser'),
     );
     expect(page, contains('plus one for each calendar day since'));
-    expect(
-      page,
-      contains('up to every level the build has: $full in the full'),
-    );
+    expect(page, contains('up to every level the game has: $total.'));
     // A copy unlocked for testing has no count to describe: it sends nothing,
     // `opened` included (`Reporting.openSession`). What the page says about
     // that is held in privacy_page_names_every_surface_test.dart.
@@ -65,11 +56,7 @@ void main() {
       contains('a copy unlocked for testing sends no reports at all'),
     );
     expect(page, isNot(contains('unlocked for testing says')));
-    expect(
-      page,
-      contains('the demo, which has $demo levels, always says $demo'),
-    );
-    expect(page, contains('until it reaches $full, it is a count of days'));
+    expect(page, contains('until it reaches $total, it is a count of days'));
   });
 
   test('the page says which build asks first, as the code decides it', () {

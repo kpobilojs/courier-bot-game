@@ -101,13 +101,11 @@ Only after the main fun gate passes, consider mechanics such as switches, doors,
 - Complete start-to-finish gameplay flow.
 - Debugger-oriented execution UX: active instruction visibility, safe Stop/cancel, and practical correction after failure.
 - First-run tutorial taught through play rather than a long instruction screen.
-- Free starter content sufficient to understand and enjoy the mechanic.
-- A small paid-content set behind **one non-consumable Full Game/paid-content entitlement**.
+- Content sufficient to understand and enjoy the mechanic; the whole catalogue ships free to every player.
 - Local progress saving.
-- Restore/synchronize ownership of the non-consumable entitlement from Google Play.
 - Settings sufficient for sound/haptics where implemented.
 - Basic accessibility/legibility checks.
-- Analytics for activation, progression, difficulty, retention proxies, monetization funnel, and reliability, implemented at MVP scale rather than hypothetical scale.
+- Analytics for activation, progression, difficulty, retention proxies, and reliability, implemented at MVP scale rather than hypothetical scale.
 - A real feedback path for testers/users.
 - Crash/error visibility.
 - Privacy policy and accurate Google Play Data Safety declarations.
@@ -120,9 +118,6 @@ Only after the main fun gate passes, consider mechanics such as switches, doors,
 - friends;
 - leaderboards;
 - achievements;
-- ads;
-- subscription;
-- consumable currency;
 - cloud save;
 - daily challenges;
 - push notifications;
@@ -155,28 +150,9 @@ The preferred content model includes:
 - optional par/optimal score metadata;
 - optional tutorial metadata.
 
-Content groupings are data organization, not necessarily separate Google Play products. For the MVP, one paid entitlement unlocks the paid-content set.
+Content groupings are data organization. Every build carries the whole catalogue, and what a player may open is decided by the daily accrual (D-023).
 
 Level content should remain data, not forks of game code. The first release should favor fewer well-tested levels over a large quantity of filler.
-
-## Paid content (planned for Android, not built)
-
-The Android plan was a free application with free starter levels and **one
-one-time, non-consumable Full Game unlock** (D-011), with no subscription, no
-ads, no energy timer and no consumable currency. The purchase should feel like
-buying more game, not removing intentionally created frustration. Nothing of
-this is implemented: the web build and the Chrome extension carry the whole
-catalogue for free, and what a player may open is decided by the daily
-accrual (D-023).
-
-The principles the purchase flow was to follow:
-
-- Show clearly what the paid unlock contains before purchase.
-- Prefer showing the offer after a positive gameplay moment rather than after repeated failure.
-- Never hide already-purchased content because analytics/remote config is unavailable.
-- Restore ownership automatically where possible and provide a clear recheck path where appropriate.
-- Never create a fake discount or misleading urgency.
-- Purchase failure must not lose progress.
 
 ## Asking for a store review
 
@@ -197,9 +173,8 @@ third prompt is not a tuning decision, it is a different product.
   uninstall — or clearing the game's site data, which erases progress too — is
   the only thing that resets it. Replaying a level is not a new occasion:
   finishing it again after its prompt was shown does nothing.
-- After a completed level, never after a failed run — the same principle the
-  paid unlock already follows. The anchors are catalogue positions, not level
-  ids (D-055), and the prompt waits for a delivery rather than firing on
+- After a completed level, never after a failed run. The anchors are catalogue
+  positions, not level ids (D-055), and the prompt waits for a delivery rather than firing on
   entry. Concretely: **on finishing level 29** and **on finishing level 50**
   (the owner, 2026-09-17). Level 29 is "Everything you have", moved there for
   this among other reasons (D-055) — the ask lands on somebody who has just
@@ -255,14 +230,12 @@ The MVP is ready when a new player can install it and, without developer explana
 - correct a program without fighting the editor;
 - progress through multiple levels;
 - leave and resume later;
-- understand what the paid unlock offers;
-- test/buy/restore it correctly through Google Play flows;
 - report a problem or opinion;
-- use the core game even when offline after required ownership synchronization.
+- use the core game even when offline.
 
 ## Main pre-scale fun gate
 
-Before authoring a large content set or completing monetization infrastructure, validate roughly 8–12 deliberately authored levels with at least five people who are not the developer.
+Before authoring a large content set, validate roughly 8–12 deliberately authored levels with at least five people who are not the developer.
 
 The gate should answer:
 
@@ -285,17 +258,14 @@ Analytics and testing should help answer:
 4. Which levels create unusual restart/abandonment rates?
 5. Do players understand and use the procedure rather than brute-force the route?
 6. How many players return for another session/day once traffic is sufficient to measure it?
-7. How many activated players view the paid-content offer?
-8. Where does the purchase funnel fail?
-9. What feedback themes recur across testers?
-10. Which UI/UX changes are worth controlled experiments after adequate traffic exists?
+7. What feedback themes recur across testers?
+8. Which UI/UX changes are worth controlled experiments after adequate traffic exists?
 
 ## MVP success criteria
 
 For the initial closed test, success is primarily qualitative and operational:
 
 - no widespread crash/blocker;
-- purchase/restore behavior is reliable on test accounts;
 - most engaged testers can understand the game without direct coaching;
 - no single early level produces repeated “I don't understand what the game wants” feedback;
 - the editor/debugger makes failed programs understandable and correctable;
@@ -303,4 +273,4 @@ For the initial closed test, success is primarily qualitative and operational:
 - analytics events arrive with correct level/content/version metadata;
 - the team can identify evidence-backed improvements before production.
 
-For production, retention/conversion targets should be set only after observing the first real baseline rather than inventing arbitrary industry benchmarks.
+For production, retention targets should be set only after observing the first real baseline rather than inventing arbitrary industry benchmarks.
