@@ -17,7 +17,7 @@ import 'theme/script_fonts.dart';
 /// change in the numbers can be attributed to a release.
 /// `test/one_version_number_test.dart` fails when they differ, and
 /// `tool/build_extension.sh` refuses to pack.
-const appVersion = '0.1.3';
+const appVersion = '0.1.4';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
