@@ -13,8 +13,8 @@
 # the skwasm renderer this script deletes, a base href blanks the page -- so it
 # is refused rather than forwarded.
 #
-# The extension carries the whole catalogue, and what a player may open is
-# decided by accrual rather than by the build (D-023). It ships no remote code
+# The extension carries the whole catalogue, every level of it open from the
+# first launch (D-080). It ships no remote code
 # because Manifest V3 forbids it — which is what D-016 already prepared for —
 # and declares no permissions at all, because an update that adds one is
 # disabled until every user approves it (D-022).
@@ -42,13 +42,11 @@ zip_path=build/courier-bot-extension.zip
 # rule here was looser than the original -- it passed https:// with no host --
 # and a copy can only drift.
 #
-# The surface and both unlock switches are this script's to decide. A
-# published build must not skip the calendar, by a flag or by `?open=all` in
-# its URL (D-056), and every report it sends says it came from the extension,
-# so the store's players are never counted as the website's. Passing any of
-# them is refused: a surface typed here could only be wrong, and one the game
-# does not name would pack an extension that reports nothing
-# (lib/analytics/reporting.dart).
+# The surface is this script's to decide: every report the extension sends
+# says it came from the extension, so the store's players are never counted as
+# the website's. Passing it is refused: a surface typed here could only be
+# wrong, and one the game does not name would pack an extension that reports
+# nothing (lib/analytics/reporting.dart).
 endpoint=''
 review_url=''
 review_given=false
@@ -89,10 +87,6 @@ for arg in "$@"; do
         echo "FAIL: could not ask the game whether it links to COURIER_REVIEW_URL (tool/check_review_url.dart exited $verdict)" >&2
         exit 1
       fi
-      ;;
-    --dart-define=COURIER_URL_UNLOCK=* | --dart-define=COURIER_OPEN_ALL=*)
-      echo "FAIL: $arg is not for a published extension; this script never unlocks the calendar" >&2
-      exit 1
       ;;
     --dart-define=COURIER_SURFACE=*)
       echo "FAIL: $arg is not for a published extension; this script always reports as $surface" >&2

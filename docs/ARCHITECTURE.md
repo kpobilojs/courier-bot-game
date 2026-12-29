@@ -98,7 +98,7 @@ lib/
     progress_repository.dart
     local_progress_repository.dart
     progress_state.dart
-    access_clock.dart           # daily accrual, and the test site's way past it
+    retired_keys.dart           # what earlier builds kept and nothing reads, removed at launch
   progression/
     progression_controller.dart
   analytics/
@@ -213,7 +213,7 @@ The app should persist at least:
 
 - completed level IDs;
 - best result/command count if scoring exists;
-- current/unlocked progression state;
+- current progression state;
 - settings;
 - content/schema version information needed for migrations.
 

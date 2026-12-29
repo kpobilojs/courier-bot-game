@@ -19,6 +19,6 @@
 {"event":"level_started","level":"daily-001","version":"0.1.0","hour":"2026-09-17T10"}
 {"event":"opened","levels_open":50,"version":"0.1.0","hour":"2026-09-17T10"}
 {"event":"level_skipped","version":"0.1.0","hour":"2026-09-17T10"}
-{"event":"opened","levels_open":true,"version":"0.1.0","hour":"2026-09-17T10"}
+{"event":"opened","version":"0.1.0","surface":"chrome","hour":"2026-09-17T10"}
 
 {"event":"level_started","level":"starter-030","version":"0.1.0","hour":"2026-09-17T11"}

@@ -9,19 +9,14 @@
 /// one endpoint.
 ///
 /// **No identifiers, of any kind.** No user ID, no device ID, no cookie, no
-/// stored key, not even a session ID held in memory. Apart from the day cohort
-/// that `levels_open` implies, every event stands alone. That count, read with
-/// the hour an `opened` event arrives, gives back the day the browser first
-/// opened the game, so for up to 25 days the `opened` events of browsers that
-/// started on the same day can be grouped, and a day with one new player makes
-/// that group one browser's visits (D-071). Nothing else here can be joined
-/// into a person's history, and the privacy page says as much.
+/// stored key, not even a session ID held in memory. Every event stands alone:
+/// nothing here can be joined into a person's history, and the privacy page
+/// says as much.
 ///
 /// What that costs is real and should be stated rather than discovered: there
-/// is no retention figure beyond what those day cohorts suggest, no per-player
-/// funnel, and no unique-player count, only a lower bound from how many
-/// different first days there were. What it buys is the only question the fun gate actually needs
-/// answered — **which level do people stop on**.
+/// is no retention figure, no per-player funnel, and no unique-player count.
+/// What it buys is the only question the fun gate actually needs answered —
+/// **which level do people stop on**.
 library;
 
 /// One thing worth knowing, with no way back to who did it.
@@ -68,18 +63,10 @@ enum ReportSurface {
   /// build should pass it all the same.
   android,
 
-  /// itch.io, as `tool/build_itch.sh` packs it. A web build, so it has to be
-  /// told, and the one surface the calendar does not decide (D-078): the whole
-  /// catalogue is open from the first minute, because itch.io is a page
-  /// somebody opens once from a link rather than a copy they come back to.
-  ///
-  /// That costs the one inference the other surfaces allow. `levels_open` is
-  /// a constant 50 here instead of a count of days, so the day cohorts of
-  /// D-071 do not exist on this surface and nothing in an itch report points
-  /// back to a browser at all. It is less than the other surfaces give, not
-  /// more; how many people arrived is answered by itch.io's own page
-  /// statistics, which count their page on their server and need nothing from
-  /// us.
+  /// itch.io, as `tool/build_itch.sh` packs it (D-078). A web build, so it
+  /// has to be told. How many people arrived there is answered by itch.io's
+  /// own page statistics, which count their page on their server and need
+  /// nothing from us.
   itch,
 }
 
@@ -99,13 +86,11 @@ class NoAnalytics implements Analytics {
 /// The events the game reports. Kept in one place so the list can be read in
 /// full, which is also what the store's data disclosure has to describe.
 abstract final class GameEvents {
-  /// The game was opened, with how many levels are open: the first-day
-  /// allowance plus a day each, capped at the catalogue, so roughly a count of
-  /// days since this browser first opened the game (D-071). In a build that
-  /// asks first it goes when the player allows the counts, not at launch
-  /// (`Reporting.openSession`).
-  static AnalyticsEvent opened({required int open}) =>
-      AnalyticsEvent('opened', {'levels_open': open});
+  /// The game was opened, and nothing else: every level is open from the
+  /// first launch (D-080), so there is no count of them worth sending. In a
+  /// build that asks first it goes when the player allows the counts, not at
+  /// launch (`Reporting.openSession`).
+  static AnalyticsEvent opened() => const AnalyticsEvent('opened');
 
   /// A level was started. This is the denominator of the drop-off curve.
   static AnalyticsEvent levelStarted(String levelId) =>

@@ -16,15 +16,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
-/// The level list's two counts, "{count} slots" and "Opens in {days} days",
-/// were a number spliced into one fixed sentence. English never showed the
-/// seam, because no level has one slot and a level one day away says "Opens
-/// tomorrow". Russian did: "3 ячеек" and "4 ячеек" on two of the levels open
-/// on the first day. Arabic said "خانة", the singular, for three to ten slots,
-/// and "أيام", the plural for three to ten, for two days and for eleven or
-/// more.
+/// The level list's count, "{count} slots", was a number spliced into one
+/// fixed sentence. English never showed the seam, because no level has one
+/// slot. Russian did: "3 ячеек" and "4 ячеек" on two of the first levels.
+/// Arabic said "خانة", the singular, for three to ten slots.
 ///
-/// Both are plurals now, and the forms are written out here rather than
+/// It is a plural now, and the forms are written out here rather than
 /// derived: the only way to know a form is right is to have read it. No layout
 /// is measured: a count beside Arabic words was never out of order, and a test
 /// that cannot fail is not cover.
@@ -62,24 +59,7 @@ void main() {
     });
   });
 
-  group('days until a level opens', () {
-    test('ru', () async {
-      final text = await load('ru');
-      expect(opensIn(text, 2), 'Откроется через 2 дня');
-      expect(opensIn(text, 5), 'Откроется через 5 дней');
-      expect(opensIn(text, 21), 'Откроется через 21 день');
-      expect(opensIn(text, 24), 'Откроется через 24 дня');
-    });
-
-    test('ar: two is one word, eleven takes the accusative', () async {
-      final text = await load('ar');
-      expect(opensIn(text, 2), 'يفتح بعد يومين');
-      expect(opensIn(text, 3), 'يفتح بعد 3 أيام');
-      expect(opensIn(text, 11), 'يفتح بعد 11 يومًا');
-    });
-  });
-
-  testWidgets('the Russian level list shows both counts in agreement', (
+  testWidgets('the Russian level list shows the count in agreement', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1080, 2400);
@@ -87,14 +67,8 @@ void main() {
     addTearDown(tester.view.reset);
 
     final progression = await ProgressionController.create(
-      catalog: LevelCatalog([
-        _level('one', slots: 3),
-        _level('two', slots: 5),
-        _level('three', slots: 3),
-        _level('four', slots: 3),
-      ]),
+      catalog: LevelCatalog([_level('one', slots: 3), _level('two', slots: 5)]),
       repository: _MemoryProgressRepository(),
-      unlockedCount: 2,
     );
 
     await tester.pumpWidget(
@@ -113,8 +87,6 @@ void main() {
 
     expect(find.text('3 ячейки'), findsOneWidget);
     expect(find.text('5 ячеек'), findsOneWidget);
-    expect(find.text('Откроется завтра'), findsOneWidget);
-    expect(find.text('Откроется через 2 дня'), findsOneWidget);
   });
 }
 

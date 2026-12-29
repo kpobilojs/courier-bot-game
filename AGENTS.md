@@ -156,9 +156,8 @@ See `docs/TESTING.md`.
 
 ### Documentation checks
 
-`python3 tool/check_docs.py` reads the catalogue, the language list and the
-accrual constant out of the code and fails when a present-tense document
-disagrees. It runs first in CI because it needs no toolchain. Run it before
+`python3 tool/check_docs.py` reads the catalogue and the language list out of
+the code and fails when a present-tense document disagrees. It runs first in CI because it needs no toolchain. Run it before
 opening a pull request that changes level content, adds a language, adds a
 document, moves a file under `lib/`, or adds a decision.
 

@@ -113,9 +113,11 @@ UNATTRIBUTED: dict[str, int] = {}
 # The types come from `server/events.py`, so a row is judged by the same
 # schema that let it in. Only the field the report uses is required: a
 # property added to an event later must not turn every older row into a
-# malformed one.
+# malformed one, and nor must one removed since. `opened` is read by nothing
+# but its name: it carries no field of its own (D-080), and the `levels_open`
+# that older rows carry is not read.
 READ_BY = {
-    'opened': 'levels_open',
+    'opened': None,
     'level_started': 'level',
     'level_completed': 'level',
     'run_failed': 'level',
@@ -186,8 +188,7 @@ class Tally:
     # is. Rows without one are under BEFORE_SURFACE.
     by_surface: dict[str, SurfaceCounts] = dataclasses.field(
         default_factory=dict)
-    opened: collections.Counter = dataclasses.field(
-        default_factory=collections.Counter)  # levels_open -> n
+    opened: int = 0
     levels: dict[str, LevelCounts] = dataclasses.field(default_factory=dict)
     unknown_levels: dict[str, LevelCounts] = dataclasses.field(
         default_factory=dict)
@@ -204,12 +205,7 @@ class Tally:
             self.by_surface.setdefault(label, SurfaceCounts())
 
     def opens(self) -> int:
-        return sum(self.opened.values())
-
-    def opens_with_open(self, position: int) -> int:
-        """Opens whose `levels_open` reached this position."""
-        return sum(n for open_, n in self.opened.items()
-                   if open_ >= position)
+        return self.opened
 
     def unknown_rows(self) -> int:
         return sum(c.rows() for c in self.unknown_levels.values())
@@ -305,7 +301,7 @@ def tally(lines, catalogue: list[str], skip_first: int = TEST_ROWS,
                 result.last_hour = hour
 
         if name == 'opened':
-            result.opened[row['levels_open']] += 1
+            result.opened += 1
             continue
 
         level_id = row['level']
@@ -342,15 +338,16 @@ def _read(line: str):
         # Not echoed: the endpoint never stored one, so this is a damaged or
         # foreign file, and its contents are nobody's business in a report.
         return 'no event, or not one of the four'
-    field = READ_BY.get(name)
-    if field is None:
+    if name not in READ_BY:
         return f'{name}: this report does not know how to read it'
-    kind = events.SCHEMA[name][field]
-    value = row.get(field)
-    if isinstance(value, bool) or not isinstance(value, kind):
-        return f'{name}: {field} is missing or not {kind.__name__}'
-    if kind is str and not value:
-        return f'{name}: {field} is empty'
+    field = READ_BY[name]
+    if field is not None:
+        kind = events.SCHEMA[name][field]
+        value = row.get(field)
+        if isinstance(value, bool) or not isinstance(value, kind):
+            return f'{name}: {field} is missing or not {kind.__name__}'
+        if kind is str and not value:
+            return f'{name}: {field} is empty'
     # Optional, and read by every section once it is there. The endpoint has
     # only ever stored one of the three names, so anything else is a damaged
     # or foreign line -- and counting it under a surface of its own would add
@@ -364,8 +361,7 @@ def _read(line: str):
 # Output.
 # --------------------------------------------------------------------------
 
-def header(skip_first: int, catalogue_size: int) -> str:
-    open_first = check_docs.open_at_first_visit()
+def header(skip_first: int) -> str:
     return f"""\
 WHAT THESE NUMBERS ARE
 ======================
@@ -379,15 +375,14 @@ and a time rounded to the arrival hour (UTC). So:
   completion (re-solving under par included), and every failed run counts.
   Completion rate can therefore exceed 100%, and runs per start is attempts
   per screen opening, not per player.
-- The calendar caps what can be started. A browser sees {open_first} levels on its
-  first day and one more per calendar day after, up to {catalogue_size}. The
-  URL unlock on the test site opens all {catalogue_size} at once, but a build
-  whose rows name a surface sends nothing while it is on; rows without a
-  surface can include such sessions. Open levels can be played in any order,
-  so a start does not mean the level before it was solved. Fewer starts past
-  position {open_first} is partly the calendar, not difficulty: read a
-  position's starts against "opens with it open", the opens whose levels_open
-  reached that position.
+- Every level is open from the first launch (D-080) and can be played in any
+  order, so a start does not mean the level before it was solved. Rows sent
+  before that were capped by a daily calendar (D-023): 25 levels on a
+  browser's first day and one more each day after, except on itch.io, so fewer
+  starts past position 25 in those rows is partly the calendar, not
+  difficulty. Those without a surface can include test-site sessions that had
+  every level unlocked. Their opened rows also carry levels_open, which is not
+  read.
 - Positions are today's catalogue (lib/levels/level_catalog.dart). A row sent
   by a build that ordered the levels differently is counted where its id sits
   now.
@@ -440,7 +435,7 @@ def _ratio(value: float | None) -> str:
 def report(result: Tally, skip_first: int, source: str) -> str:
     out = io.StringIO()
     write = out.write
-    write(header(skip_first, len(result.catalogue)))
+    write(header(skip_first))
     write('\n')
 
     write('THE FILE\n========\n')
@@ -506,7 +501,7 @@ def report(result: Tally, skip_first: int, source: str) -> str:
 
     write('BY CATALOGUE POSITION\n=====================\n')
     columns = ('pos', 'level', 'starts', 'completed', 'failed runs',
-               'completion', 'runs/start', 'opens with it open')
+               'completion', 'runs/start')
     rows = []
     for position, level_id in enumerate(result.catalogue, start=1):
         counts = result.levels[level_id]
@@ -514,17 +509,12 @@ def report(result: Tally, skip_first: int, source: str) -> str:
             str(position), level_id, str(counts.starts),
             str(counts.completions), str(counts.failed_runs),
             _rate(counts.completion_rate()), _ratio(counts.runs_per_start()),
-            str(result.opens_with_open(position)),
         ))
     write(_table(columns, rows, left=(1,)))
     write('\n')
 
     write('OPENED\n======\n')
     write(f'{result.opens()} open(s).\n')
-    if result.opened:
-        dist_rows = [(str(value), str(n))
-                     for value, n in sorted(result.opened.items())]
-        write(_table(('levels_open', 'opens'), dist_rows))
     write('\n')
 
     write('UNKNOWN LEVEL IDS\n=================\n')
@@ -581,7 +571,7 @@ def _table(columns, rows, left=()) -> str:
 
 CSV_COLUMNS = (
     'position', 'level', 'starts', 'completions', 'failed_runs',
-    'completion_rate', 'runs_per_start', 'opens_with_level_open', 'surface',
+    'completion_rate', 'runs_per_start', 'surface',
 )
 
 # What the CSV's `surface` column says when --surface picked none.
@@ -594,7 +584,9 @@ def write_csv(result: Tally, handle) -> None:
     The last column is the surface the rows were counted for -- the name
     --surface was given, or `all` -- on every row, so a spreadsheet made from
     one surface says so wherever it is pasted. It is last so that the columns
-    before it keep the places they had before it existed.
+    before it keep the places they had before it existed. One of those,
+    `opens_with_level_open`, went with the daily calendar (D-080), so
+    `surface` is now the eighth column rather than the ninth.
     """
     writer = csv.writer(handle, lineterminator='\n')
     writer.writerow(CSV_COLUMNS)
@@ -608,7 +600,6 @@ def write_csv(result: Tally, handle) -> None:
             counts.failed_runs,
             '' if rate is None else f'{rate:.4f}',
             '' if runs is None else f'{runs:.4f}',
-            result.opens_with_open(position),
             counted,
         ))
 

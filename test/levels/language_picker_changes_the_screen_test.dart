@@ -108,7 +108,6 @@ Future<Widget> _app() async {
   final progression = await ProgressionController.create(
     catalog: LevelCatalog([_level]),
     repository: _NoProgress(),
-    unlockedCount: 1,
   );
 
   return CourierBotApp(

@@ -46,7 +46,7 @@ def sent(payload: dict) -> bytes:
 
 
 VALID = {
-    'opened': {'levels_open': 25, 'version': '0.1.0'},
+    'opened': {'version': '0.1.0'},
     'level_started': {'level': 'starter-001', 'version': '0.1.0'},
     'level_completed': {
         'level': 'starter-001', 'commands': 5, 'par': 5, 'version': '0.1.0',
@@ -58,22 +58,16 @@ VALID = {
 
 # What the endpoint wrote for these bodies before its rules were tightened,
 # produced by the `server/` that was deployed on 2026-09-16 and pasted here.
-# The two `opened` rows are the exception: they are built in the current
-# format and were not captured from that server, so for `opened` these pin what
-# this receiver writes rather than a row already on the disk (D-079).
+# The `opened` row is the exception: it is built in the current format and was
+# not captured from that server, so for `opened` this pins what this receiver
+# writes rather than a row already on the disk (D-079, D-080).
 # Tightening what is refused must not change a single byte of what is kept:
 # the rows already on the disk were written this way, and anything that reads
 # the file reads old and new rows alike.
 STORED_BEFORE = [
     (
-        {'event': 'opened', 'levels_open': 25, 'version': '0.1.0'},
-        '{"event":"opened","levels_open":25,'
-        '"version":"0.1.0","hour":"2026-09-08T19"}\n',
-    ),
-    (
-        {'event': 'opened', 'levels_open': 50, 'version': '0.1.0'},
-        '{"event":"opened","levels_open":50,'
-        '"version":"0.1.0","hour":"2026-09-08T19"}\n',
+        {'event': 'opened', 'version': '0.1.0'},
+        '{"event":"opened","version":"0.1.0","hour":"2026-09-08T19"}\n',
     ),
     (
         {'event': 'level_started', 'level': 'starter-001', 'version': '0.1.0'},
@@ -167,7 +161,7 @@ class WhatTheGameSendsIsStoredAsBefore(unittest.TestCase):
     def test_a_surface_is_stored_after_version_and_before_hour(self):
         self.assertEqual(
             with_surface(STORED_BEFORE[0][1], 'web'),
-            '{"event":"opened","levels_open":25,'
+            '{"event":"opened",'
             '"version":"0.1.0","surface":"web","hour":"2026-09-08T19"}\n',
         )
         for surface in SURFACES:
@@ -182,7 +176,7 @@ class WhatTheGameSendsIsStoredAsBefore(unittest.TestCase):
                     )
 
     def test_where_the_body_puts_surface_does_not_move_it_in_the_row(self):
-        payload, before = STORED_BEFORE[3]
+        payload, before = STORED_BEFORE[2]
         reordered = {'surface': 'extension', **payload}
         self.assertEqual(next(iter(reordered)), 'surface')
         row = events.parse(sent(reordered), now=NOW)
@@ -192,7 +186,7 @@ class WhatTheGameSendsIsStoredAsBefore(unittest.TestCase):
         # The end-to-end check after the first deploy: finishing the first
         # level took `/healthz` from 381 to 582 bytes.
         started, completed = (
-            len(before.encode()) for _, before in STORED_BEFORE[2:4]
+            len(before.encode()) for _, before in STORED_BEFORE[1:3]
         )
         self.assertEqual(started + completed, 582 - 381)
 
@@ -235,7 +229,20 @@ class EverythingElseIsRejected(unittest.TestCase):
 
     def test_a_bool_is_not_an_int(self):
         self.reject(body({
-            'event': 'opened', 'levels_open': True, 'version': '0.1.0',
+            'event': 'level_completed', 'level': 'starter-001',
+            'commands': True, 'par': 5, 'version': '0.1.0',
+        }))
+
+    def test_opened_from_a_build_that_sent_levels_open(self):
+        # Every level is open from the first launch (D-080), so `opened`
+        # carries nothing of its own. A build from before then still sends the
+        # count, and its body is refused like any other with an extra key.
+        self.reject(body({
+            'event': 'opened', 'levels_open': 25, 'version': '0.1.0',
+        }))
+        self.reject(body({
+            'event': 'opened', 'levels_open': 25, 'version': '0.1.3',
+            'surface': 'itch',
         }))
 
     def test_overlong_string(self):
@@ -336,10 +343,6 @@ class OnlyValuesTheGameSendsAreStored(unittest.TestCase):
                         now=NOW,
                     )
 
-    def test_levels_open_is_between_one_and_the_catalogue(self):
-        self.assert_kept('opened', 'levels_open', [1, 13, 25, 50, 999])
-        self.assert_refused('opened', 'levels_open', [0, -1, 1000, 10_000])
-
     def test_commands_and_par_fit_in_a_level(self):
         for field in ('commands', 'par'):
             self.assert_kept('level_completed', field, [1, 5, 17, 99])
@@ -348,16 +351,16 @@ class OnlyValuesTheGameSendsAreStored(unittest.TestCase):
     def test_a_number_that_is_not_an_integer(self):
         for value in (5.0, 5.5, '5', None, [5]):
             self.assert_refused('level_completed', 'commands', [value])
-        self.assert_refused('opened', 'levels_open', [True, False])
-        self.assertFalse(events.allowed('levels_open', True))
+        self.assert_refused('level_completed', 'commands', [True, False])
+        self.assertFalse(events.allowed('commands', True))
         self.assertFalse(events.allowed('level', b'starter-001'))
         # json.loads turns these into floats, so they are not ints either.
         for raw in (b'1e2', b'NaN', b'Infinity', b'1e400'):
             with self.subTest(raw=raw):
                 with self.assertRaises(events.Rejected):
                     events.parse(
-                        b'{"event":"opened","levels_open":'
-                        + raw + b',"version":"0.1.0"}',
+                        b'{"event":"level_completed","level":"starter-001",'
+                        b'"commands":' + raw + b',"par":5,"version":"0.1.0"}',
                         now=NOW,
                     )
 
@@ -384,7 +387,6 @@ class ARowCannotBeInflated(unittest.TestCase):
         'outcome': 'objectiveNotMet',
         'level': 'abcdefghijklmnop-999',
         'version': '9999.9999.9999',
-        'levels_open': 999,
         'commands': 99,
         'par': 99,
         'surface': 'extension',
@@ -440,9 +442,9 @@ class ARowCannotBeInflated(unittest.TestCase):
                 found.append(len(events.line(row).encode()))
             return min(found), max(found)
 
-        self.assertEqual(sizes(), (77, 114))
-        self.assertEqual(sizes('web'), (93, 130))
-        self.assertEqual(sizes('extension'), (99, 136))
+        self.assertEqual(sizes(), (60, 114))
+        self.assertEqual(sizes('web'), (76, 130))
+        self.assertEqual(sizes('extension'), (82, 136))
         largest_body = max(
             len(sent({**payload, 'surface': 'extension'}))
             for payload, _ in STORED_BEFORE
@@ -571,8 +573,9 @@ class TheSchemaMatchesTheGame(unittest.TestCase):
     def dart_events(self) -> dict[str, set[str]]:
         source = (ROOT / 'lib/analytics/analytics.dart').read_text()
         found = {}
+        # The properties are optional: `opened` carries none (D-080).
         for name, properties in re.findall(
-            r"AnalyticsEvent\(\s*'(\w+)'\s*,\s*\{(.*?)\}\s*\)",
+            r"AnalyticsEvent\(\s*'(\w+)'\s*(?:,\s*\{(.*?)\}\s*)?\)",
             source,
             re.DOTALL,
         ):
@@ -745,16 +748,6 @@ class TheRulesMatchTheGame(unittest.TestCase):
         source = (ROOT / 'lib/main.dart').read_text()
         version = re.search(r"const appVersion = '([^']*)';", source).group(1)
         self.assertTrue(events.allowed('version', version), version)
-
-    def test_levels_open_covers_the_catalogue(self):
-        count = len(self.levels())
-        self.assertTrue(events.allowed('levels_open', count))
-        # The fewest `unlockedCount` returns is one: the catalogue is never
-        # empty, and the first-visit allowance is positive.
-        clock = (ROOT / 'lib/persistence/access_clock.dart').read_text()
-        first = int(re.search(r'openAtFirstVisit = (\d+)', clock).group(1))
-        self.assertTrue(events.allowed('levels_open', min(first, count)))
-        self.assertTrue(events.allowed('levels_open', 1))
 
     def test_commands_and_par_cover_every_level(self):
         for level in self.levels():

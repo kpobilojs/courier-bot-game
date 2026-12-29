@@ -53,24 +53,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get opensTomorrow => 'يفتح غدًا';
-
-  @override
-  String opensInDays(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'يفتح بعد $days يوم',
-      many: 'يفتح بعد $days يومًا',
-      few: 'يفتح بعد $days أيام',
-      two: 'يفتح بعد يومين',
-      one: 'يفتح بعد يوم واحد',
-      zero: 'يفتح بعد $days يوم',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String levelCardSolved(int number, String title) {
     return 'المستوى $number، $title. تم الحل.';
   }
@@ -81,16 +63,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String levelCardLocked(int number, String title, String opens) {
-    return 'المستوى $number، $title. مقفل. $opens.';
-  }
-
-  @override
   String get consentTitle => 'هل تساعدنا في العثور على المستويات غير الواضحة؟';
 
   @override
   String get consentBody =>
-      'ترغب اللعبة في إرسال بعض الإحصاءات مجهولة الهوية: أي المستويات بُدئت أو أُكملت أو فشلت، وعدد المستويات المفتوحة. تساعد هذه الإحصاءات في العثور على المستويات غير الواضحة. لا شيء فيها يدل على هويتك، ولا يُرسل أي شيء إلا إذا سمحت بذلك.';
+      'ترغب اللعبة في إرسال بعض الإحصاءات مجهولة الهوية: متى تُفتح اللعبة، وأي المستويات بُدئت أو أُكملت أو فشلت. تساعد هذه الإحصاءات في العثور على المستويات غير الواضحة. لا شيء فيها يدل على هويتك، ولا يُرسل أي شيء إلا إذا سمحت بذلك.';
 
   @override
   String get consentAllow => 'السماح';

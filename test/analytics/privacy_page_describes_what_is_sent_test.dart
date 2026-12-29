@@ -3,8 +3,7 @@ import 'dart:io';
 import 'package:courier_bot/analytics/analytics.dart';
 import 'package:courier_bot/analytics/reporting.dart';
 import 'package:courier_bot/game/domain/simulation.dart';
-import 'package:courier_bot/levels/level_catalog.dart';
-import 'package:courier_bot/persistence/access_clock.dart';
+import 'package:courier_bot/persistence/retired_keys.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// `web/legal/privacy.html` states numbers and names that live in the code.
@@ -12,8 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// The privacy page is the one document where a stale number is not untidy but
 /// untrue in public (D-068, D-071), and it is plain HTML that no other check
 /// reads. So what it says about the reports is held to the code that produces
-/// them: every reason a run can fail, and what the count of open levels is made
-/// of.
+/// them: every reason a run can fail, and that `opened` carries nothing.
 void main() {
   // The page as a reader sees it: tags dropped, every run of white space one
   // space, so a sentence can be matched however the source wraps it.
@@ -38,25 +36,37 @@ void main() {
     }
   });
 
-  test('the count of open levels is described as the clock computes it', () {
-    // D-071: the page tells the reader that the number is the first-day
-    // allowance plus a day each, up to every level the game has.
-    final total = LevelCatalog.allPaths.length;
+  test('opened is described as carrying nothing of its own', () {
+    // D-080: every level is open from the first launch, so `opened` no longer
+    // carries a count of open levels, and with it went the one thing that
+    // grouped reports by the day a browser first opened the game.
+    expect(GameEvents.opened().properties, isEmpty);
+    expect(page, contains('the game was opened — with nothing of its own;'));
+    for (final gone in [
+      'how many levels are open',
+      'calendar',
+      'count of days',
+      'first days',
+    ]) {
+      expect(page, isNot(contains(gone)), reason: gone);
+    }
+  });
+
+  test('the page names what earlier versions kept, and says it is erased', () {
+    // The keys the daily accrual wrote stay on a device until something
+    // removes them, and `RetiredKeys` is that something.
+    expect(RetiredKeys.names, {
+      'courier_bot_first_seen_v1',
+      'courier_bot_url_unlock_v1',
+    });
     expect(
       page,
-      contains('is ${AccessClock.openAtFirstVisit} on the day your browser'),
+      contains(
+        'Earlier versions also kept the date you first opened the game and, '
+        'on the website, whether you had unlocked every level for testing; '
+        'the game erases both the next time it starts.',
+      ),
     );
-    expect(page, contains('plus one for each calendar day since'));
-    expect(page, contains('up to every level the game has: $total.'));
-    // A copy unlocked for testing has no count to describe: it sends nothing,
-    // `opened` included (`Reporting.openSession`). What the page says about
-    // that is held in privacy_page_names_every_surface_test.dart.
-    expect(
-      page,
-      contains('a copy unlocked for testing sends no reports at all'),
-    );
-    expect(page, isNot(contains('unlocked for testing says')));
-    expect(page, contains('until it reaches $total, it is a count of days'));
   });
 
   test('the page says which build asks first, as the code decides it', () {

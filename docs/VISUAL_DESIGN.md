@@ -210,7 +210,6 @@ Colour never carries a rule on its own. Every meaning is also carried by shape:
 | Instruction running now | accent fill | inverted slot colours, highest contrast in the strip |
 | Instruction that failed | red border | a `!` badge on the slot |
 | Delivered | green | a tick badge above the robot, plus text |
-| Level locked | muted | a padlock icon and explicit text |
 
 ## Board drawing
 

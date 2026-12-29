@@ -47,19 +47,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get opensTomorrow => '明天开放';
-
-  @override
-  String opensInDays(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days 天后开放',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String levelCardSolved(int number, String title) {
     return '第 $number 关，$title。已通关。';
   }
@@ -70,16 +57,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String levelCardLocked(int number, String title, String opens) {
-    return '第 $number 关，$title。已锁定。$opens。';
-  }
-
-  @override
   String get consentTitle => '帮忙找出不够清楚的关卡？';
 
   @override
   String get consentBody =>
-      '游戏希望发送少量匿名统计：哪些关卡被开始、完成或失败，以及开放了多少关。这些统计用来找出不够清楚的关卡。其中没有任何能看出你是谁的信息；除非你允许，否则不会发送任何内容。';
+      '游戏希望发送少量匿名统计：游戏何时被打开，以及哪些关卡被开始、完成或失败。这些统计用来找出不够清楚的关卡。其中没有任何能看出你是谁的信息；除非你允许，否则不会发送任何内容。';
 
   @override
   String get consentAllow => '允许';

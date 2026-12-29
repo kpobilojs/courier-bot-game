@@ -59,9 +59,9 @@ void main() {
                 text.levelCardNotSolved(number, 'Level $number'),
       );
 
-      // About, the globe, then the open levels, top to bottom. The locked
-      // third level is not a stop, and Tab comes round to the top again.
-      final order = <Finder>[about, globe, card(1), card(2)];
+      // About, the globe, then every level, top to bottom, and Tab comes
+      // round to the top again.
+      final order = <Finder>[about, globe, card(1), card(2), card(3)];
       for (final (index, expected) in [...order, order.first].indexed) {
         await _press(tester, LogicalKeyboardKey.tab);
         _expectFocusOn(tester, expected, reason: 'stop ${index + 1}');
@@ -211,7 +211,7 @@ void main() {
         theme: CourierTheme.build(),
         builder: CourierTheme.surface(),
         home: LevelSelectScreen(
-          progression: await _progression(count: 3, unlocked: 2),
+          progression: await _progression(count: 3),
           language: LocaleController(SharedPreferencesAsync()),
         ),
       ),
@@ -233,9 +233,7 @@ void main() {
       tester.view.physicalSize = window;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        await _app(const Locale('en'), count: 14, unlocked: 14),
-      );
+      await tester.pumpWidget(await _app(const Locale('en'), count: 14));
       await tester.pumpAndSettle();
       final list = tester.getRect(find.byType(CustomScrollView));
       final position = tester
@@ -414,22 +412,19 @@ void _expectOneRingOnFocus(WidgetTester tester) {
   );
 }
 
-Future<Widget> _app(Locale locale, {int count = 3, int unlocked = 2}) async {
+Future<Widget> _app(Locale locale, {int count = 3}) async {
   final language = LocaleController(SharedPreferencesAsync(), initial: locale);
   return CourierBotApp(
-    progression: await _progression(count: count, unlocked: unlocked),
+    progression: await _progression(count: count),
     language: language,
   );
 }
 
-Future<ProgressionController> _progression({
-  required int count,
-  required int unlocked,
-}) => ProgressionController.create(
-  catalog: LevelCatalog([for (var i = 1; i <= count; i++) _level(i)]),
-  repository: _NoProgress(),
-  unlockedCount: unlocked,
-);
+Future<ProgressionController> _progression({required int count}) =>
+    ProgressionController.create(
+      catalog: LevelCatalog([for (var i = 1; i <= count; i++) _level(i)]),
+      repository: _NoProgress(),
+    );
 
 LevelDefinition _level(int number) => LevelDefinition(
   schemaVersion: 2,

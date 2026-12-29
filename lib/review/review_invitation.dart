@@ -14,11 +14,10 @@ typedef LinkOpener = Future<bool> Function(Uri uri);
 /// (D-055). Each is shown at most once. A replay is not a new occasion: once
 /// an invitation has been shown, finishing its level again does nothing.
 ///
-/// Deliberately not part of `ProgressState`, for the reason `AccessClock` is
-/// not: that schema rejects any version but its own and the repository turns a
-/// failed load into empty progress, so widening it is the one change that could
-/// quietly erase somebody's game (D-022). What has been shown lives under a key
-/// of its own.
+/// Deliberately not part of `ProgressState`: that schema rejects any version
+/// but its own and the repository turns a failed load into empty progress, so
+/// widening it is the one change that could quietly erase somebody's game
+/// (D-022). What has been shown lives under a key of its own.
 ///
 /// Reports nothing. Whether an invitation was shown, taken or dismissed is not
 /// an analytics event (owner, 2026-09-17): what the game collects is the list

@@ -49,20 +49,6 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get opensTomorrow => 'کل کھلے گا';
-
-  @override
-  String opensInDays(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days دن میں کھلے گا',
-      one: '$days دن میں کھلے گا',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String levelCardSolved(int number, String title) {
     return 'لیول $number، $title۔ حل ہو گیا۔';
   }
@@ -73,16 +59,11 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String levelCardLocked(int number, String title, String opens) {
-    return 'لیول $number، $title۔ بند ہے۔ $opens۔';
-  }
-
-  @override
   String get consentTitle => 'غیر واضح لیول تلاش کرنے میں مدد کریں گے؟';
 
   @override
   String get consentBody =>
-      'کھیل چند گمنام اعداد و شمار بھیجنا چاہتا ہے: کون سے لیول شروع، مکمل یا ناکام ہوئے، اور کتنے لیول کھلے ہیں۔ ان سے غیر واضح لیول تلاش کرنے میں مدد ملتی ہے۔ ان میں ایسا کچھ نہیں جس سے پتا چلے کہ آپ کون ہیں، اور آپ کی اجازت کے بغیر کچھ نہیں بھیجا جاتا۔';
+      'کھیل چند گمنام اعداد و شمار بھیجنا چاہتا ہے: کھیل کب کھولا جاتا ہے، اور کون سے لیول شروع، مکمل یا ناکام ہوئے۔ ان سے غیر واضح لیول تلاش کرنے میں مدد ملتی ہے۔ ان میں ایسا کچھ نہیں جس سے پتا چلے کہ آپ کون ہیں، اور آپ کی اجازت کے بغیر کچھ نہیں بھیجا جاتا۔';
 
   @override
   String get consentAllow => 'اجازت دیں';

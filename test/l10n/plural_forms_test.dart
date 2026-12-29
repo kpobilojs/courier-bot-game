@@ -33,7 +33,6 @@ typedef _Count = String Function(AppLocalizations text, int n);
 /// state a player really sees.
 final _plurals = <String, _Count>{
   'tagSlots': (text, n) => text.tagSlots(n),
-  'opensInDays': (text, n) => text.opensInDays(n),
   'completionShortest': (text, n) => text.completionShortest(n),
   'deliveryCompleteSemantics': (text, n) => text.deliveryCompleteSemantics(n),
   'programSlotsUsed': (text, n) =>
@@ -43,7 +42,6 @@ final _plurals = <String, _Count>{
 const _expected = <String, Map<String, Map<int, String>>>{
   'en': {
     'tagSlots': {1: '1 slot', 2: '2 slots'},
-    'opensInDays': {1: 'Opens in 1 day', 2: 'Opens in 2 days'},
     'completionShortest': {
       1: '1 command — the shortest there is.',
       2: '2 commands — the shortest there is.',
@@ -60,11 +58,6 @@ const _expected = <String, Map<String, Map<int, String>>>{
   // `one` is 0 as well as 1, so "0 case" is singular.
   'fr': {
     'tagSlots': {0: '0 case', 1: '1 case', 2: '2 cases'},
-    'opensInDays': {
-      0: 'Ouvre dans 0 jour',
-      1: 'Ouvre dans 1 jour',
-      2: 'Ouvre dans 2 jours',
-    },
     'completionShortest': {
       0: '0 commande, impossible de faire plus court.',
       1: '1 commande, impossible de faire plus court.',
@@ -90,12 +83,6 @@ const _expected = <String, Map<String, Map<int, String>>>{
   // One, few, many -- and 21, which is singular again.
   'ru': {
     'tagSlots': {1: '1 ячейка', 3: '3 ячейки', 5: '5 ячеек', 21: '21 ячейка'},
-    'opensInDays': {
-      1: 'Откроется через 1 день',
-      3: 'Откроется через 3 дня',
-      5: 'Откроется через 5 дней',
-      21: 'Откроется через 21 день',
-    },
     'completionShortest': {
       1: '1 команда — короче не бывает.',
       3: '3 команды — короче не бывает.',
@@ -127,14 +114,6 @@ const _expected = <String, Map<String, Map<int, String>>>{
       11: '11 خانة',
       100: '100 خانة',
     },
-    'opensInDays': {
-      0: 'يفتح بعد 0 يوم',
-      1: 'يفتح بعد يوم واحد',
-      2: 'يفتح بعد يومين',
-      3: 'يفتح بعد 3 أيام',
-      11: 'يفتح بعد 11 يومًا',
-      100: 'يفتح بعد 100 يوم',
-    },
     'completionShortest': {
       0: '0 أمر — أقصر ما يمكن.',
       1: 'أمر واحد — أقصر ما يمكن.',
@@ -164,7 +143,6 @@ const _expected = <String, Map<String, Map<int, String>>>{
   // One form for every number, and still a plural in the ARB.
   'ja': {
     'tagSlots': {1: 'スロット1個', 2: 'スロット2個'},
-    'opensInDays': {1: '1日後に解放', 2: '2日後に解放'},
     'completionShortest': {1: '命令1個。これより短くはできません。', 2: '命令2個。これより短くはできません。'},
     'deliveryCompleteSemantics': {
       1: '配達完了。命令1個で、これが最短のプログラムです。',

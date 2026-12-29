@@ -15,10 +15,10 @@ enum ConsentChoice {
 
 /// The player's answer, kept on the device under a key of its own.
 ///
-/// Deliberately not part of `ProgressState`, for the reason `AccessClock` is
-/// not: that schema rejects any version but its own and the repository turns a
-/// failed load into empty progress, so widening it is the one change that
-/// could quietly erase somebody's game (D-022). A separate key cannot do that.
+/// Deliberately not part of `ProgressState`: that schema rejects any version
+/// but its own and the repository turns a failed load into empty progress, so
+/// widening it is the one change that could quietly erase somebody's game
+/// (D-022). A separate key cannot do that.
 ///
 /// Every failure falls towards asking again. A value that cannot be read, or
 /// is not one this build wrote, is [ConsentChoice.unasked], so the card is

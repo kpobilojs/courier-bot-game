@@ -233,7 +233,8 @@ refer to the original private repository.
 ## D-023 — Levels accrue by the day
 
 - **Date:** 2026-09-02
-- **Status:** accepted; rewritten 2026-12-18 (D-079)
+- **Status:** accepted; rewritten 2026-12-18 (D-079); the accrual is superseded
+  by D-080
 - **Context:** A catalogue that never grows gives a player no reason to come back, and one level a day is not a reason either — nobody reopens a game for one puzzle, but seven waiting after a week is worth a visit. The opening has no reason to be stingy: its job is reach and feedback.
 - **Decision:**
   - **Extension and web:** 25 levels open on the day of the first visit, then **one more per calendar day**, whether or not the player came back. The ceiling is however many levels the build contains, so it rises with each release rather than being a number in the code. A level unlocks by date, not by finishing the one before it, so a player stuck on one is never walled in.
@@ -241,6 +242,12 @@ refer to the original private repository.
   - The separate daily-puzzle track is dropped: accrual does the same job with one mechanism instead of two.
 - **Consequences:** Content pace is now bound to mechanic pace, not to board count — a new kind of cell roughly every seven or eight levels (D-018), widening to about ten after fifty. That is the honest constraint: eight levels is an evening, a new cell type is a day or two of rules, drawing, validation and tests. It also means no generated filler: every level is authored around something new, and the generator stays a validation tool rather than a content source. The accrual epoch is the first visit, stored locally, so clearing site data restarts it — the same fragility the whole save already has.
 - **Revisit if:** the fun gate says twenty-five is the wrong opening size, or the drop-off curve shows players leaving before the accrual has any chance to matter.
+
+> **Note, 2026-12-19 — superseded in part by D-080.** Every level is open from
+> the first launch, on every surface, so the first bullet of the decision and
+> the accrual epoch in its consequences no longer apply. The solver stays
+> internal, and the daily-puzzle track stays dropped: nothing replaces the
+> accrual.
 
 ## D-024 — New cells arrive on a fixed ten-level grid
 
@@ -293,6 +300,9 @@ refer to the original private repository.
 - **Decision:** Ship the **extension first anyway**, because it is wanted for the experience of taking something through a store — listing, review, install count — which is a stated goal of this project rather than an audience calculation. The **web follows it**, and is the surface the fun gate and the announcements use. One build serves both: the extension is that build plus a manifest.
 - **Consequences:** The extension is the first published artefact, so the store listing, the privacy page and the data disclosure are on its critical path rather than the web's. It carries the whole catalogue, and accrual decides what is open. The layout had to grow a maximum width: a phone column stretched across a 1280-pixel tab reads as broken, and the extension is only ever seen in a desktop tab. Deferring the web also defers the fun gate, which is the real cost and should be paid back promptly: the gate is what tells us whether any of the rest is worth doing.
 - **Revisit if:** the extension's review or listing turns out to take long enough that the gate is waiting on it — in which case publish the web build immediately, since it is already deployed and needs no store at all.
+
+> **Note, 2026-12-19 (D-080).** No accrual decides what is open any more:
+> every level is open from the first launch.
 
 ## Template for new decisions
 
@@ -1385,7 +1395,8 @@ Two things this does not need, and did not get:
 ## D-056 — The test site can skip the calendar; the shipped build cannot
 
 - **Date:** 2026-09-04
-- **Status:** accepted
+- **Status:** superseded by D-080: there is no calendar to skip, and
+  `COURIER_URL_UNLOCK` and `?open=all` are gone
 - **Context:** Levels accrue one per calendar day (D-023), which is right for a
   player and useless for the person reviewing the game: level 40 is a fortnight
   away, and a level nobody can open is a level nobody can approve. The
@@ -2605,6 +2616,12 @@ and is left to the owner.**
     curve cannot be read; or a store reviewer asks for different words or a
     different place.
 
+> **Note, 2026-12-19 — `levels_open` is gone (D-080).** Every level is open
+> from the first launch, so decision 1 no longer applies: `opened` carries no
+> field of its own, no report can be grouped by the day a browser first opened
+> the game, and the privacy page and the consent card no longer describe such
+> a count. The test mode in decision 5 went with the calendar it skipped.
+
 ## D-072
 
 **The icon is the robot the board draws, not a simplification of him. The last
@@ -3121,6 +3138,11 @@ anybody want this. The calendar does not run there.**
   measures — a third surface drifting out of step with the other two, or
   needing an upload for every release.
 
+> **Note, 2026-12-19 — every surface opens everything (D-080).** What was this
+> surface's own rule is now every surface's, so `Reporting.calendarApplies`,
+> the unlock switches `tool/build_itch.sh` refused and `levels_open` are gone.
+> The measuring instrument itself is unchanged.
+
 ---
 
 ## D-079
@@ -3149,3 +3171,38 @@ anybody want this. The calendar does not run there.**
     grouping;
   - `docs/ROADMAP.md` now has milestones M0 to M7, and `docs/TESTING.md`
     sections 5 to 7 were renumbered from 6 to 8.
+
+> **Note, 2026-12-19 (D-080).** No rule decides when a level opens any more:
+> every level is open from the first launch, and `opened` carries nothing of
+> its own.
+
+---
+
+## D-080
+
+**Every level is open from the first launch.**
+
+- **Date:** 2026-12-19
+- **Status:** accepted — the owner's decision.
+- **Context:** the owner's instruction of 2026-12-19: all levels can be opened
+  at once. Until then 25 levels opened on the day of the first visit and one
+  more each calendar day (D-023), the whole catalogue opened at once only on
+  itch.io (D-078), and testing switches skipped the wait (D-056).
+- **Decision:** every build, on every surface, opens the whole catalogue from
+  the first launch. The level order and the record of solved levels are
+  unchanged. The accrual and what existed only for it are removed:
+  `AccessClock` and what it stored, `COURIER_OPEN_ALL`, `COURIER_URL_UNLOCK`
+  and `?open=all`, the padlocks and day counts on the level list and their
+  strings in all 13 languages, and `levels_open` in the `opened` event. D-023's
+  accrual and D-056 are superseded; the rest of D-023 stands.
+- **Consequences:**
+  - `opened` carries no field of its own, and the receiver refuses an
+    `opened` body that still sends `levels_open`;
+  - no report can be grouped by the day a browser first opened the game
+    (D-071), and the consent card and the privacy page no longer mention a
+    count;
+  - the two keys the accrual wrote are removed at launch, so a device keeps
+    what the privacy page lists;
+  - nothing marks a tester's session any more, so on a build that reports, a
+    tester's play counts as a player's. The public builds report nothing
+    (D-028).
