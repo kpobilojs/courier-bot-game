@@ -3240,8 +3240,9 @@ anybody want this. The calendar does not run there.**
   Pages, itch.io and the Chrome Web Store. The first two are enough for a
   portfolio example, and the third needed a packer, a manifest and a consent
   flow of its own.
-- **Decision:** the extension is unpublished from the store, by hand, and what
-  existed only for it is removed: the package and its packer, the store review
+- **Decision:** the extension is not published again -- the store had already
+  taken it down when this was decided, with 5 users -- and what existed only
+  for it is removed: the package and its packer, the store review
   invitation (D-052), and the consent card, the About screen's counts row and
   the gate behind them (D-071).
 - **Consequences:**
