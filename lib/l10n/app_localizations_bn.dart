@@ -59,19 +59,6 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get consentTitle => 'অস্পষ্ট স্তরগুলো খুঁজে পেতে সাহায্য করবেন?';
-
-  @override
-  String get consentBody =>
-      'খেলাটি কিছু বেনামি পরিসংখ্যান পাঠাতে চায়: খেলাটি কখন খোলা হয়, আর কোন স্তরগুলো শুরু, শেষ বা ব্যর্থ হয়েছে। এগুলো অস্পষ্ট স্তরগুলো খুঁজে পেতে সাহায্য করে। এতে এমন কিছু থাকে না যা থেকে বোঝা যায় আপনি কে, আর আপনার অনুমতি ছাড়া কিছুই পাঠানো হয় না।';
-
-  @override
-  String get consentAllow => 'অনুমতি দিন';
-
-  @override
-  String get consentDecline => 'না, ধন্যবাদ';
-
-  @override
   String get about => 'গেম সম্পর্কে';
 
   @override
@@ -85,16 +72,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get aboutPrivacyCounts =>
       'খেলাটি কিছু বেনামি পরিসংখ্যান পাঠায়, যাতে অস্পষ্ট স্তরগুলো খুঁজে পাওয়া যায়।';
-
-  @override
-  String get aboutCountsOn => 'বেনামি পরিসংখ্যান: চালু';
-
-  @override
-  String get aboutCountsOff => 'বেনামি পরিসংখ্যান: বন্ধ';
-
-  @override
-  String get aboutCountsOffDetail =>
-      'খেলাটি কিছুই পাঠায় না। চালু করলে খেলাটি কিছু বেনামি পরিসংখ্যান পাঠায়, যা অস্পষ্ট স্তরগুলো খুঁজে পেতে সাহায্য করে।';
 
   @override
   String get aboutContact => 'প্রশ্ন, সমস্যা বা পরামর্শ';
@@ -254,19 +231,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get saveFailed => 'এই ডিভাইসে অগ্রগতি সংরক্ষণ করা যায়নি।';
-
-  @override
-  String get reviewInvite =>
-      'Courier Bot ভালো লাগছে? আপনার রেটিং অন্য খেলোয়াড়দের খেলাটি খুঁজে পেতে সাহায্য করে।';
-
-  @override
-  String get reviewInviteRate => 'রেটিং দিন';
-
-  @override
-  String get reviewInviteRateHint => 'স্টোরের পেজ নতুন ট্যাবে খোলে।';
-
-  @override
-  String get reviewInviteDismiss => 'না, ধন্যবাদ';
 
   @override
   String get run => 'চালান';

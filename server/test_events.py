@@ -98,7 +98,7 @@ STORED_BEFORE = [
 ]
 
 
-SURFACES = ('web', 'extension', 'android', 'itch')
+SURFACES = ('web', 'android', 'itch')
 
 
 def with_surface(line: str, surface: str) -> str:
@@ -148,9 +148,8 @@ class WhatTheGameSendsIsStoredAsBefore(unittest.TestCase):
                 )
 
     def test_a_body_without_a_surface_is_stored_as_it_always_was(self):
-        # Every build live before `surface` existed sends none, and an
-        # installed extension keeps sending none until it updates. Its rows
-        # must be the rows the disk already holds, byte for byte.
+        # Every build live before `surface` existed sends none. Its rows must
+        # be the rows the disk already holds, byte for byte.
         for payload, before in STORED_BEFORE:
             with self.subTest(payload):
                 self.assertNotIn('surface', payload)
@@ -177,10 +176,10 @@ class WhatTheGameSendsIsStoredAsBefore(unittest.TestCase):
 
     def test_where_the_body_puts_surface_does_not_move_it_in_the_row(self):
         payload, before = STORED_BEFORE[2]
-        reordered = {'surface': 'extension', **payload}
+        reordered = {'surface': 'itch', **payload}
         self.assertEqual(next(iter(reordered)), 'surface')
         row = events.parse(sent(reordered), now=NOW)
-        self.assertEqual(events.line(row), with_surface(before, 'extension'))
+        self.assertEqual(events.line(row), with_surface(before, 'itch'))
 
     def test_the_sizes_the_live_check_saw(self):
         # The end-to-end check after the first deploy: finishing the first
@@ -326,7 +325,7 @@ class OnlyValuesTheGameSendsAreStored(unittest.TestCase):
         for name in VALID:
             self.assert_kept(name, 'surface', list(SURFACES))
             self.assert_refused(name, 'surface', [
-                'Web', 'WEB', ' web', 'web ', 'web\n', 'extensions', 'ext',
+                'Web', 'WEB', ' web', 'web ', 'web\n', 'webs', 'extension',
                 'chrome', 'chrome-extension', 'ios', 'androi', 'android\x00',
                 '', '\uff57\uff45\uff42', 'w\u00e9b', 'w\u200beb',
                 '\U0001F600', 'web' * 32,
@@ -389,7 +388,7 @@ class ARowCannotBeInflated(unittest.TestCase):
         'version': '9999.9999.9999',
         'commands': 99,
         'par': 99,
-        'surface': 'extension',
+        'surface': 'android',
     }
 
     def test_the_longest_values_are_really_the_longest(self):
@@ -422,9 +421,9 @@ class ARowCannotBeInflated(unittest.TestCase):
             largest = max(largest, len(events.line(row).encode()))
         return largest
 
-    def test_the_largest_row_is_154_bytes(self):
-        # 132 and `,"surface":"extension"`, the longest name the rule allows.
-        self.assertEqual(self.largest_row(optional=True), 154)
+    def test_the_largest_row_is_152_bytes(self):
+        # 132 and `,"surface":"android"`, the longest name the rule allows.
+        self.assertEqual(self.largest_row(optional=True), 152)
 
     def test_the_largest_row_without_a_surface_is_still_132_bytes(self):
         # What a build from before `surface` can cost the disk has not moved.
@@ -444,12 +443,12 @@ class ARowCannotBeInflated(unittest.TestCase):
 
         self.assertEqual(sizes(), (60, 114))
         self.assertEqual(sizes('web'), (76, 130))
-        self.assertEqual(sizes('extension'), (82, 136))
+        self.assertEqual(sizes('itch'), (77, 131))
         largest_body = max(
-            len(sent({**payload, 'surface': 'extension'}))
+            len(sent({**payload, 'surface': 'itch'}))
             for payload, _ in STORED_BEFORE
         )
-        self.assertEqual(largest_body, 112)
+        self.assertEqual(largest_body, 107)
 
     def test_the_emoji_body_that_filled_the_disk_is_refused(self):
         # Found on 2026-09-16: three string fields of 64 emoji each, sent as
@@ -722,18 +721,18 @@ class TheRulesMatchTheGame(unittest.TestCase):
         # And the two builds that report say what they are, not merely
         # something accepted.
         self.assertEqual(passed['.github/workflows/deploy-web.yml'], ['web'])
-        self.assertEqual(passed['tool/build_extension.sh'], ['extension'])
         self.assertEqual(passed['tool/build_itch.sh'], ['itch'])
 
     def test_every_build_given_an_endpoint_names_its_surface(self):
-        # The extension is a web build, so without the flag it would report as
-        # `web`; so would any new web workflow. A file that passes the endpoint
-        # -- or, like the packer, takes it from its caller -- passes a surface.
+        # The itch.io build is a web build, so without the flag it would report
+        # as `web`; so would any new web workflow. A file that passes the
+        # endpoint -- or, like the packer, takes it from its caller -- passes a
+        # surface.
         files = self.build_files()
         reporting = [name for name, text in files.items()
                      if 'COURIER_ANALYTICS_ENDPOINT' in text]
         self.assertIn('.github/workflows/deploy-web.yml', reporting)
-        self.assertIn('tool/build_extension.sh', reporting)
+        self.assertIn('tool/build_itch.sh', reporting)
         for name in reporting:
             with self.subTest(name):
                 self.assertTrue(self.surfaces_passed(name, files[name]),

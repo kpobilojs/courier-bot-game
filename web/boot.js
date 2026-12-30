@@ -2,14 +2,10 @@
 // while the engine loads, and the code that takes it away once the game
 // has drawn.
 //
-// A file rather than an inline <script> in index.html, because a Chrome
-// extension page runs under script-src 'self' 'wasm-unsafe-eval' and
-// Manifest V3 has no 'unsafe-inline' to grant. Inline, Chrome blocks it,
-// nothing calls the Flutter loader, and the player is left looking at
-// "Loading…" for ever. That is what 0.1.2 shipped as, and
-// tool/build_extension.sh now fails the build rather than let it happen
-// again. The website has no such policy, which is why the site was fine
-// and only the extension was dead.
+// A file rather than an inline <script> in index.html, so the page still
+// starts on a host whose content security policy refuses inline scripts.
+// There, nothing would call the Flutter loader and the player would be left
+// looking at "Loading…" for ever, as one published build once was (D-076).
   (function () {
     var boot = document.getElementById('boot');
     var note = document.getElementById('boot-note');

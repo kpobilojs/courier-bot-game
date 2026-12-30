@@ -54,15 +54,13 @@ they break:
 - standing the board beside the column on a desktop tab and in it on a phone,
   capping its cells and its length and centring it with the column on a large
   window, holding that choice through play, mirroring it in right-to-left
-  languages, fitting a phone on its side, and showing the review invitation
-  beside the board without moving a key (D-070);
+  languages, and fitting a phone on its side (D-070);
 - playing the level list, the About screen and a level from the keyboard
   alone: the Tab order in both arrangements and in Arabic, the ring on the
   focused control and wholly in view below the fold, every game key held to
   its control's state, Enter as a browser sends it, a held `R`, the keyboard
-  kept on the blue key through the review invitation and a slow save, and the
-  guided first level one live key at a time by its keys and by Tab and Enter
-  (D-066, D-069);
+  kept on the blue key through a slow save, and the guided first level one live
+  key at a time by its keys and by Tab and Enter (D-066, D-069);
 - the coach arrow standing still when the platform removes motion.
 
 Layout regressions are cheap to catch here and expensive to catch on a device:
@@ -214,8 +212,7 @@ Before a build is promoted to closed testing or production:
 - crash/error reporting initialized and verified if included;
 - privacy/Data Safety impact reviewed;
 - version/build/content identifiers correct (`test/one_version_number_test.dart`
-  holds `appVersion`, `pubspec.yaml` and `extension/manifest.json` to one
-  number);
+  holds `appVersion` and `pubspec.yaml` to one number);
 - no secrets or debug-only endpoints/configuration included.
 
 ## Regression policy

@@ -57,19 +57,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get consentTitle => '帮忙找出不够清楚的关卡？';
-
-  @override
-  String get consentBody =>
-      '游戏希望发送少量匿名统计：游戏何时被打开，以及哪些关卡被开始、完成或失败。这些统计用来找出不够清楚的关卡。其中没有任何能看出你是谁的信息；除非你允许，否则不会发送任何内容。';
-
-  @override
-  String get consentAllow => '允许';
-
-  @override
-  String get consentDecline => '不用了';
-
-  @override
   String get about => '关于';
 
   @override
@@ -82,15 +69,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aboutPrivacyCounts => '游戏会发送少量匿名统计，用来找出不够清楚的关卡。';
-
-  @override
-  String get aboutCountsOn => '匿名统计：开';
-
-  @override
-  String get aboutCountsOff => '匿名统计：关';
-
-  @override
-  String get aboutCountsOffDetail => '游戏不发送任何内容。打开后，会发送少量匿名统计，用来找出不够清楚的关卡。';
 
   @override
   String get aboutContact => '疑问、问题或想法';
@@ -246,18 +224,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get saveFailed => '无法在此设备上保存进度。';
-
-  @override
-  String get reviewInvite => '喜欢 Courier Bot 吗？你的评分能帮更多玩家发现它。';
-
-  @override
-  String get reviewInviteRate => '去评分';
-
-  @override
-  String get reviewInviteRateHint => '在新标签页中打开商店页面。';
-
-  @override
-  String get reviewInviteDismiss => '不用了';
 
   @override
   String get run => '运行';

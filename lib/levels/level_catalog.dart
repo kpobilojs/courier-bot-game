@@ -46,9 +46,8 @@ class LevelCatalog {
     'assets/levels/depot/starter-029.json',
     // Level 29. It was level 14, and it is a compression puzzle -- nine slots
     // for a thirteen-command route -- sitting between two levels that are not.
-    // Moved here by the owner both because it is out of step where it was and
-    // because a hard level solved is the right moment to ask for a review,
-    // which is the invitation that follows it (D-052).
+    // Moved here by the owner because it was out of step where it stood
+    // (D-055).
     //
     // The id is untouched: progress is keyed by it, so renaming the file to
     // match its new position would erase everybody's record of solving it.

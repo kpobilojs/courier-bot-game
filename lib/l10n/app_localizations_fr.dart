@@ -59,19 +59,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get consentTitle => 'Nous aider à repérer les niveaux peu clairs ?';
-
-  @override
-  String get consentBody =>
-      'Le jeu aimerait envoyer quelques statistiques anonymes : quand il est ouvert, et quels niveaux sont commencés, terminés ou ratés. Elles aident à repérer les niveaux peu clairs. Rien dans ces statistiques ne dit qui vous êtes, et rien n\'est envoyé sans votre autorisation.';
-
-  @override
-  String get consentAllow => 'Autoriser';
-
-  @override
-  String get consentDecline => 'Non merci';
-
-  @override
   String get about => 'À propos';
 
   @override
@@ -85,16 +72,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get aboutPrivacyCounts =>
       'Le jeu envoie quelques statistiques anonymes pour aider à repérer les niveaux peu clairs.';
-
-  @override
-  String get aboutCountsOn => 'Statistiques anonymes : activées';
-
-  @override
-  String get aboutCountsOff => 'Statistiques anonymes : désactivées';
-
-  @override
-  String get aboutCountsOffDetail =>
-      'Le jeu n\'envoie rien. Activez cette option pour envoyer quelques statistiques anonymes qui aident à repérer les niveaux peu clairs.';
 
   @override
   String get aboutContact => 'Questions, problèmes ou idées';
@@ -257,20 +234,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get saveFailed =>
       'Impossible d\'enregistrer la progression sur cet appareil.';
-
-  @override
-  String get reviewInvite =>
-      'Courier Bot vous plaît ? Une note aide d\'autres joueurs à le découvrir.';
-
-  @override
-  String get reviewInviteRate => 'Noter';
-
-  @override
-  String get reviewInviteRateHint =>
-      'Ouvre la page de la boutique dans un nouvel onglet.';
-
-  @override
-  String get reviewInviteDismiss => 'Non merci';
 
   @override
   String get run => 'Exécuter';

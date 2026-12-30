@@ -1,9 +1,8 @@
 # Roadmap
 
-> **Paused, December 2026.** Development stopped after the web build and the
-> Chrome extension shipped (M0–M4 in substance; M5–M7 not started). This file
-> is kept as the plan the work followed. What exists today is in
-> `docs/STATUS.md`.
+> **Paused, December 2026.** Development stopped after the web build shipped
+> (M0–M4 in substance; M5–M7 not started). This file is kept as the plan the
+> work followed. What exists today is in `docs/STATUS.md`.
 
 ## Project purpose
 
@@ -156,9 +155,9 @@ stop is not.
 
 **The priority this moves.** The analytics endpoint used to be optional — a
 thing that would strengthen the gate. It is now **the only instrument**, so it
-moves onto the critical path for the first release. An extension shipped with
-`COURIER_ANALYTICS_ENDPOINT` unset has no drop-off curve and cannot be told to
-start reporting later. `server/README.md` describes the endpoint.
+moves onto the critical path for the first release. A build shipped with
+`COURIER_ANALYTICS_ENDPOINT` unset has no drop-off curve. `server/README.md`
+describes the endpoint.
 
 **What the gate would have answered, kept as the reading list for the curve.**
 When the numbers arrive, these are the questions to put to them, and the ones

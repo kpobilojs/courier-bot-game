@@ -159,8 +159,7 @@ class WhatTheGameSendsIsStored(WithADataDirectory):
 
     def test_a_surface_is_stored_and_its_absence_changes_nothing(self):
         # The web build from before `surface` and the one after it post to the
-        # same service at the same time while a deploy rolls out, and an
-        # installed extension can send none for as long as it is not updated.
+        # same service at the same time while a deploy rolls out.
         expected = []
         for surface in (None, *SURFACES):
             for payload, before in STORED_BEFORE:
@@ -234,7 +233,7 @@ class WhatIsRefusedIsAnswered204AndNotStored(WithADataDirectory):
             b'{"event":"run_failed","level":"starter-001",'
             b'"outcome":"completed","version":"0.1.0"}',
             b'{"event":"opened",'
-            b'"version":"0.1.0","surface":"chrome"}',
+            b'"version":"0.1.0","surface":"extension"}',
             b'{"event":"opened",'
             b'"version":"0.1.0","surface":"Web"}',
             b'{"event":"opened",'

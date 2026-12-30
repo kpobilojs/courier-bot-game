@@ -87,8 +87,8 @@ that enters each field from the right side.
 ### Conveyor — levels 24-34
 
 Level 29 sits inside this block and has no belt on it: it is `starter-014`, the
-compression puzzle the owner moved here so that a hard level solved is what the
-review invitation follows (D-052, D-055). Its id is deliberately unchanged.
+compression puzzle the owner moved here because it was out of step where it
+stood (D-055). Its id is deliberately unchanged.
 
 
 A belt is a chain of cells, each with a direction. A robot that enters any belt
@@ -503,7 +503,7 @@ rot.
 ### Where it sits
 
 Not a level block. It is a new language feature, loops, a step budget, a solver
-boundary and a UI change, and it lands after the extension ships — a version-two
+boundary and a UI change, and it lands after the first release — a version-two
 headline rather than something squeezed between two cell types.
 
 It is also the best thing this project will ever have to show: **a six-command

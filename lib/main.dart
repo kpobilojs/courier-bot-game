@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'analytics/consent.dart';
 import 'analytics/reporting.dart';
 import 'app/app.dart';
 import 'app/boot_overlay.dart';
@@ -10,13 +9,11 @@ import 'levels/level_loader.dart';
 import 'persistence/local_progress_repository.dart';
 import 'persistence/retired_keys.dart';
 import 'progression/progression_controller.dart';
-import 'review/review_invitation.dart';
 import 'theme/script_fonts.dart';
 
-/// Kept in step with `pubspec.yaml` and the extension manifest (D-022), so a
-/// change in the numbers can be attributed to a release.
-/// `test/one_version_number_test.dart` fails when they differ, and
-/// `tool/build_extension.sh` refuses to pack.
+/// Kept in step with `pubspec.yaml` (D-022), so a change in the numbers can be
+/// attributed to a release. `test/one_version_number_test.dart` fails when they
+/// differ, and `tool/build_itch.sh` refuses to pack.
 const appVersion = '0.1.4';
 
 Future<void> main() async {
@@ -43,33 +40,21 @@ Future<void> main() async {
     catalog: catalog,
     repository: LocalProgressRepository(preferences),
   );
-  // What earlier builds kept for the daily accrual, which nothing reads now.
+  // What earlier builds kept and nothing reads now.
   await RetiredKeys.remove(preferences);
 
   // Collection is off unless an endpoint is configured at build time, so a
   // build that collects nothing is the default rather than an oversight
   // (see lib/analytics/analytics.dart), and every report says which surface
-  // sent it. The Chrome extension sends nothing, `opened` included, until the
-  // player allows it on the level list's card or on the About screen (D-071).
-  // `openSession` decides it from the stored answer and only then sends
-  // `opened`, so an extension nobody has said yes to sends nothing at all.
+  // sent it. `openSession` decides it and only then sends `opened`.
   // test/analytics/reporting_test.dart holds this call to that shape.
-  final reporting = await Reporting.openSession(
-    consent: ConsentStore(preferences),
-    version: appVersion,
-  );
-
-  // Null unless the build was given the store listing's URL, which no build is
-  // yet: the store assigns the address at first upload (D-052).
-  final reviewInvitation = await ReviewInvitation.load(preferences);
+  final analytics = Reporting.openSession(version: appVersion);
 
   runApp(
     CourierBotApp(
       progression: progression,
       language: language,
-      analytics: reporting.analytics,
-      consent: reporting.consent,
-      reviewInvitation: reviewInvitation,
+      analytics: analytics,
     ),
   );
 

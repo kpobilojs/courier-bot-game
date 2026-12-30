@@ -46,14 +46,13 @@ COMMON: dict[str, type] = {'version': str}
 
 # And every event may carry these, whatever its name, but need not.
 #
-# `surface` is which kind of build sent the report: the website, the Chrome
-# extension, the itch.io build, or -- reserved now so that build needs no
-# change here -- the Android app. It is optional for one reason: every build
-# live before it existed sends none, an installed extension cannot be updated
-# on our schedule, and a report from one of those is still a report. So a body
+# `surface` is which kind of build sent the report: the website, the itch.io
+# build, or -- reserved now so that build needs no change here -- the Android
+# app. It is optional for one reason: every build live before it existed sends
+# none, and a report from one of those is still a report. So a body
 # without it is stored exactly as it was before this field existed, byte for
 # byte, and a body with it gains one key, after `version` and before `hour`.
-# What it may hold is as strict as any other field: one of the four names,
+# What it may hold is as strict as any other field: one of the three names,
 # exactly, or the whole report is refused.
 OPTIONAL: dict[str, type] = {'surface': str}
 
@@ -70,10 +69,9 @@ MAX_BODY_BYTES = 2048
 # emoji as twelve bytes -- so an 827-byte `run_failed` stored a 2,387-byte row,
 # and about 450,000 of those fill the 1 GB disk. Every value below is ASCII and
 # short, so nothing grows on its way to the disk. The largest row these rules
-# allow is 154 bytes, and 132 without a `surface`; a build of the game writes
-# 60 to 114 bytes without one, and 76 to 136 with the three surfaces a build
-# sends today — `itch` is four characters, between `web` and `extension`, so
-# it widened neither end of that range.
+# allow is 152 bytes, and 132 without a `surface`; a build of the game writes
+# 60 to 114 bytes without one, and 76 to 131 with either of the two surfaces a
+# build sends today, `web` and `itch`.
 #
 # Each rule is read against the game by `test_events.py` -- the outcome enum,
 # every bundled level file, `appVersion` -- so a new outcome, a new id scheme
@@ -102,7 +100,10 @@ STRINGS: dict[str, frozenset[str] | re.Pattern[str]] = {
     # this file is live before the build that sends the name is public, never
     # after: redeploy the receiver before publishing the build, for that
     # reason.
-    'surface': frozenset({'web', 'extension', 'android', 'itch'}),
+    #
+    # `extension` was accepted until D-081 retired that build. Rows already
+    # stored under it stay in the file, and `tool/events_report.py` reads them.
+    'surface': frozenset({'web', 'android', 'itch'}),
 }
 
 INTEGERS: dict[str, range] = {

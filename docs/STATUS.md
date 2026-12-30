@@ -1,11 +1,11 @@
 # Development Status
 
-Updated: 2026-12-18
+Updated: 2026-12-30
 
-**The project is paused.** The MVP is playable end to end in a browser and as a
-Chrome extension; the Android scaffold builds a debug APK but has never been
-released. Nothing below is in progress. This public copy is a snapshot of the
-code and documents at the point development stopped, without history: pull
+**The project is paused.** The MVP is playable end to end in a browser, on the
+website and on itch.io; the Android scaffold builds a debug APK but has never
+been released. Nothing below is in progress. This public copy is a snapshot of
+the code and documents at the point development stopped, without history: pull
 request and issue numbers cited in the documents (`#52`, `#69`, ...) refer to
 the original private repository.
 
@@ -38,11 +38,12 @@ D-024 has the reasoning.
 - **Early September 2026:** the solver, terrain cells on a ten-level grid, the
   illustrated board, the iron-and-maple UI, thirteen languages, the guided
   first level, the analytics client and its receiver.
-- **Late September 2026:** published as a Chrome extension (with a consent card
-  before anything is sent, D-071) and as a web build.
+- **Late September 2026:** published as a web build and as a Chrome extension
+  (retired on 2026-12-30, D-081).
 - **October 2026:** an itch.io package with the whole catalogue open (D-078).
 - **December 2026:** paused. The project's own web address and analytics
   endpoint were retired; the public source builds a game that reports nothing.
+  The game stays on GitHub Pages and itch.io (D-081).
 
 ## What is built
 
@@ -81,18 +82,12 @@ D-024 has the reasoning.
   board stands there instead of under it (D-070);
 - an About screen beside the globe: version, the privacy page, a contact link
   when the build is given one, and the licence list;
-- a store review invitation after catalogue positions 29 and 50, capped at two
-  and off in every build that is not given the listing's address (D-052);
-- a consent card in the Chrome extension, and an "Anonymous counts: On / Off"
-  row on its About screen: nothing is sent, `opened` included, until the player
-  allows it (D-071);
 - widget tests for the editor, debugger, failure and completion flows;
 - a developer screenshot tool for reviewing visual changes;
 - CI for the documents, translations, fonts, the endpoint, formatting, analyzer
   and tests; art and agent-protocol checks; a manual GitHub Pages deploy; a
   manual Android debug APK workflow;
-- build scripts for the Chrome extension (`tool/build_extension.sh`) and the
-  itch.io package (`tool/build_itch.sh`).
+- a build script for the itch.io package (`tool/build_itch.sh`).
 
 ## The playtest gate was not run
 

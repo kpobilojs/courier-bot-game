@@ -143,9 +143,8 @@ def check():
     """
     from fontTools.ttLib import TTFont  # noqa: F401 - fail early if missing
 
-    # Not manifest.json: the Chrome Web Store refuses a package that holds
-    # more than one file by that name, and the extension's own manifest is the
-    # one that has to keep it (tool/build_extension.sh checks for this now).
+    # Not manifest.json: that is the web app's own file (web/manifest.json),
+    # and a build that holds two by one name is easy to misread.
     manifest_path = OUT / 'faces.json'
     if not manifest_path.exists():
         print('no faces.json: run this script without --check first')

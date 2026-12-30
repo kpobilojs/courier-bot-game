@@ -7,11 +7,9 @@
 # uploaded to itch.io and marked "This file will be played in the browser".
 #
 # Why this surface exists at all (D-078): the project can measure how deep
-# people get but not how many arrived, because a click into the Chrome Web
-# Store is Google's to count and our own extension asks before it sends
-# anything. itch.io counts its own page on its own server, so the two halves
-# finally meet -- their statistics say how many came, our rows say where they
-# stopped.
+# people get but not how many arrived. itch.io counts its own page on its own
+# server, so the two halves meet -- their statistics say how many came, our
+# rows say where they stopped.
 #
 # Two things are different here from every other build, and both are the point:
 #
@@ -31,11 +29,9 @@ zip_path=build/courier-bot-itch.zip
 
 # Read before building, so a mistake costs a second rather than a build.
 #
-# The endpoint gets the same https check the other two builds give it, for a
-# weaker reason than the extension's -- an itch.io upload can be replaced in a
-# minute, where an installed extension posts to a bad address forever -- but a
-# build that silently reports nothing is exactly the failure this surface is
-# meant to fix, so it still stops here.
+# The endpoint gets the same https check the web deploy gives it: a build that
+# silently reports nothing is exactly the failure this surface is meant to
+# fix, so it stops here.
 endpoint=''
 # One of `ReportSurface` in lib/analytics/analytics.dart, which
 # server/test_events.py holds to the values the receiver accepts. The receiver
@@ -57,14 +53,6 @@ for arg in "$@"; do
           exit 2
           ;;
       esac
-      ;;
-    # The invitation links to the Chrome Web Store listing (D-052), and an
-    # itch.io player has installed nothing there. Asking them to review it
-    # would send them to a page about a different thing.
-    --dart-define=COURIER_REVIEW_URL=*)
-      echo "FAIL: COURIER_REVIEW_URL is refused here; it links to the Chrome" >&2
-      echo "      Web Store listing, which an itch.io player has not used" >&2
-      exit 2
       ;;
     # The surface is this script's to decide: a surface typed by a caller could
     # only be wrong or unnamed, either of which packs a build that reports
@@ -98,8 +86,8 @@ fi
 
 # --wasm for the same reason the website uses it: measurably lighter over a
 # whole first load, and `main.dart.js` is still emitted, so a browser without
-# WasmGC falls back to it. Every renderer variant is kept, unlike the
-# extension's -- an itch.io visitor can be on any engine.
+# WasmGC falls back to it. Every renderer variant is kept, because an itch.io
+# visitor can be on any engine.
 #
 # --pwa-strategy=none is not an optimisation. A service worker registered from
 # inside itch.io's iframe would cache this build under their domain and keep
@@ -166,8 +154,8 @@ if [ ! -f "$out/index.html" ]; then
 fi
 
 # The About screen's Privacy link opens `legal/privacy.html` relative to the
-# game, so the copy served here is the one an itch.io player reads. This
-# surface reports without asking, so that page is the disclosure (D-068).
+# game, so the copy served here is the one an itch.io player reads. A build
+# that reports does so without asking, so that page is the disclosure (D-068).
 if [ ! -f "$out/legal/privacy.html" ]; then
   echo "FAIL: legal/privacy.html is not in the bundle; the About screen links to it" >&2
   exit 1

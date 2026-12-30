@@ -45,6 +45,5 @@ flutter:
     # downloading 1.7 MB of faces for twelve scripts they cannot read. These
     # are loaded at runtime instead, by lib/theme/script_fonts.dart, which
     # reads faces.json and takes only what the screen needs. That file is not
-    # called manifest.json because a Chrome extension package may hold only
-    # one file by that name, and the extension's own manifest has it.
+    # called manifest.json, which is the web app's own (web/manifest.json).
     - assets/fonts/

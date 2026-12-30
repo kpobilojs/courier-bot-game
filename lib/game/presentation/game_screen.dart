@@ -5,8 +5,6 @@ import 'package:flutter/material.dart';
 
 import '../../analytics/analytics.dart';
 import '../../l10n/labels.dart';
-import '../../review/review_invitation.dart';
-import '../../review/review_invitation_prompt.dart';
 import '../../theme/command_glyph.dart';
 import '../../theme/courier_colors.dart';
 import '../../theme/courier_theme.dart';
@@ -33,7 +31,6 @@ class GameScreen extends StatefulWidget {
     this.onNext,
     this.showDemo = false,
     this.analytics = const NoAnalytics(),
-    this.reviewInvitation,
     this.boardOnLeading = BOARD_ON_LEADING,
     super.key,
   }) : assert(levelNumber > 0),
@@ -55,13 +52,6 @@ class GameScreen extends StatefulWidget {
   /// Defaults to collecting nothing, so a screen built anywhere — a test, the
   /// screenshot tool — reports nothing by accident.
   final Analytics analytics;
-
-  /// The store review invitation, or null where there is none to make --
-  /// which is every build not given a listing URL, and every screen built
-  /// anywhere else, a test or the screenshot tool (D-052).
-  ///
-  /// Asked with [levelNumber], the catalogue position, never the level's id.
-  final ReviewInvitation? reviewInvitation;
 
   /// Which side of the column the board stands on when there is room for it
   /// there (D-070).
@@ -185,17 +175,6 @@ class _GameScreenState extends State<GameScreen> {
   bool _saveFailed = false;
   SimulationOutcome? _lastOutcome;
 
-  /// Whether the review invitation is showing in the console. Only ever true
-  /// on a delivered level, and only until the player answers it or goes back
-  /// to editing.
-  bool _inviting = false;
-
-  /// The console's height when the invitation arrived, which it keeps until
-  /// the invitation goes. The console takes the least it needs and the board
-  /// the rest, so without this the invitation's own height came out of the
-  /// board: on the 640 dp column a solved level 50 lost a third of its plate
-  /// at the moment it was solved.
-  double? _consoleHeldAt;
   final _consoleKey = GlobalKey();
 
   /// Whether the band is set to show the instruction, before the board's floor
@@ -318,12 +297,6 @@ class _GameScreenState extends State<GameScreen> {
       }
     }
     _lastOutcome = outcome;
-    if (_inviting && outcome != SimulationOutcome.completed) {
-      // Back to editing is back to playing. The invitation was shown and
-      // counted when it appeared, so putting it away here loses nothing, and
-      // delivering again does not bring it back.
-      setState(() => _inviting = false);
-    }
     if (justCompleted && !_recordingCompletion) {
       _recordCompletion();
     }
@@ -345,49 +318,11 @@ class _GameScreenState extends State<GameScreen> {
     if (!mounted) {
       return;
     }
-    // After the progress, so the invitation never races the record of the
-    // level it follows, and only while the delivery is still on screen -- a
-    // claim spends the invitation, so it is not made for a screen that is gone
-    // or a program already being edited.
-    final invitation = widget.reviewInvitation;
-    final invite =
-        invitation != null &&
-        _session.outcome == SimulationOutcome.completed &&
-        await invitation.claimAfterFinishing(widget.levelNumber);
-    if (!mounted) {
-      return;
-    }
     setState(() {
       _recordingCompletion = false;
       _completionRecorded = _completionRecorded || saved;
       _saveFailed = !saved;
     });
-    if (invite) {
-      // After the frame that shows the finished level, not before it: the run
-      // bar and the status line change with the delivery, so a console height
-      // taken any earlier is the wrong one to hold.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || _session.outcome != SimulationOutcome.completed) {
-          return;
-        }
-        setState(() {
-          _consoleHeldAt = _consoleKey.currentContext?.size?.height;
-          _inviting = true;
-        });
-      });
-    }
-  }
-
-  void _rateGame() {
-    final invitation = widget.reviewInvitation;
-    if (invitation != null) {
-      unawaited(invitation.openListing());
-    }
-    setState(() => _inviting = false);
-  }
-
-  void _dismissInvitation() {
-    setState(() => _inviting = false);
   }
 
   Future<void> _editCommand(ProgramSection section, int index) async {
@@ -844,10 +779,6 @@ class _GameScreenState extends State<GameScreen> {
               hintKeeps: hintKeeps,
               columnMetrics: columnMetrics,
               boardOnLeading: widget.boardOnLeading,
-              // Held while the review invitation shows, so in the column it
-              // scrolls inside the console rather than growing it and
-              // shrinking the board the moment the level is solved.
-              consoleHold: _inviting ? _consoleHeldAt : null,
               header: header!,
               hint: Padding(
                 padding: courierHintPadding,
@@ -938,20 +869,6 @@ class _GameScreenState extends State<GameScreen> {
                             padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
                             child: Column(
                               children: [
-                                // In the part of the console that scrolls,
-                                // under the line that says the parcel
-                                // arrived. Not beside the solved-level panel
-                                // over the board: there it took the board's
-                                // room, and on a 360 dp phone level 29's plate
-                                // had none left. Here it scrolls with the
-                                // program instead.
-                                if (completed && _inviting) ...[
-                                  ReviewInvitationPrompt(
-                                    onRate: _rateGame,
-                                    onDismiss: _dismissInvitation,
-                                  ),
-                                  const SizedBox(height: 10),
-                                ],
                                 ProgramStrip(
                                   selectable: widget.level.procedureEnabled,
                                   section: ProgramSection.main,
@@ -2174,8 +2091,8 @@ class _CommandChoices extends StatelessWidget {
   }
 }
 
-/// The console's scrolling middle: the invitation, the program rows and the
-/// pad, between the status line and the run bar.
+/// The console's scrolling middle: the program rows and the pad, between the
+/// status line and the run bar.
 ///
 /// One group for Tab, placed by what can be seen of it (D-069). Tab reads the
 /// screen by where things are, and a key scrolled out of sight below the

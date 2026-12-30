@@ -456,7 +456,7 @@ does (D-069).
 All distances, line weights, relief depths and animation offsets are expressed
 as cell or widget fractions. The same composition code therefore serves board
 thumbnails, 3×3 through 7×6 levels, the 360dp phone floor, ordinary tall phones,
-and the 640dp-wide extension/tablet column. Flutter decodes source art at native
+and the 640dp-wide desktop/tablet column. Flutter decodes source art at native
 resolution and samples it directly into the final physical cell. The generated
 board props have one independently drawn compact tier selected at 128 physical
 pixels and below. Parcel, paper and steel additionally select the nearest
@@ -478,13 +478,13 @@ shipping. [Note, 2026-09-17: there is no fun gate any more (D-064); the evidence
 is now the drop-off curve.] Weight and size carry the hierarchy instead.
 
 Line height is Material's -- 1.33 to 1.5 of the size, and 1.35 for the
-paragraphs the game spaces itself, the hint and the review invitation -- for
-every script but nastaliq. Nastaliq hangs and climbs, and its face asks for
-2.5 em a line. Held to Material's, a wrapped hint ran line through line, a
-level's name stood over the top of its plaque and "مرکزی" touched the top of its
-row. So an Urdu reader's theme hands the line height of every text style to the
-face (`CourierTheme.forLocale`, `ScriptFonts.setsOwnLineHeight`), and a screen
-that spaces its own lines asks `CourierTheme.lineHeight`, which gives way to the
+paragraph the game spaces itself, the hint -- for every script but nastaliq.
+Nastaliq hangs and climbs, and its face asks for 2.5 em a line. Held to
+Material's, a wrapped hint ran line through line, a level's name stood over the
+top of its plaque and "مرکزی" touched the top of its row. So an Urdu reader's
+theme hands the line height of every text style to the face
+(`CourierTheme.forLocale`, `ScriptFonts.setsOwnLineHeight`), and a screen that
+spaces its own lines asks `CourierTheme.lineHeight`, which gives way to the
 face. Nothing less is enough where one line stands over another: every Urdu
 string, wrapped at phone widths in both weights, keeps each line clear of the
 next at the face's height, while at 2.2 em eight pairs of lines still ran into
@@ -703,10 +703,7 @@ mirrors in Urdu and Arabic.
   beside the column never hand a window back to the column. A board that meets
   the 960dp either way round is a tie and keeps the way it was authored.
 - The console sits at the foot of the window in both arrangements — the owner's
-  choice of 2026-09-17 — so nothing that changes above it moves a key. When the
-  review invitation arrives in it (D-052), the console keeps its height in the
-  column, so the board does not shrink at the moment of a delivery, and beside
-  the board it grows up from the foot to show the whole invitation.
+  choice of 2026-09-17 — so nothing that changes above it moves a key.
 - The console is capped so the board always keeps room. When the content does
   not fit — a short screen at a large text scale, or a 360×640 phone in Urdu on
   a level with a long program (Typography) — the editable middle of the
@@ -827,11 +824,11 @@ presentation-only correction.
 ## Reviewing a visual change
 
 `tool/preview_shots.dart` renders the representative screens, play states and
-design-only future studies to `tool/shots/*.png` with the real engine, no device
-required. `tool/store_shots.dart` separately records the four Chrome Web Store
-screenshots and the small promo tile to `tool/store/`. It
-writes its own 24-bit PNGs and decodes them back off the disk, so it needs no
-`--update-goldens`, though the flag does it no harm:
+design-only future studies to `tool/shots/*.png` with the real engine, no
+device required. `tool/store_shots.dart` separately records the README's four
+screenshots to `tool/store/`. It writes its own 24-bit PNGs and decodes them
+back off the disk, so it needs no `--update-goldens`, though the flag does it
+no harm:
 
 ```sh
 flutter test --update-goldens tool/preview_shots.dart tool/store_shots.dart

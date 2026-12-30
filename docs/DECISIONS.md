@@ -221,7 +221,7 @@ refer to the original private repository.
 ## D-022 — Versioning, silent updates, and what that makes immutable
 
 - **Date:** 2026-09-01
-- **Status:** accepted
+- **Status:** accepted; the rules about the extension are superseded by D-081
 - **Context:** The first release is a Chrome extension, with Play later. The three surfaces update differently and the differences change what is safe to alter after a release.
 - **Decision:** One version number, `major.minor.patch`, kept in step between `pubspec.yaml` and the extension manifest, strictly increasing on every upload because no store accepts a number it has already seen and none allows going back. Two rules follow from how updates actually reach people, and both constrain what may be changed later:
   1. **A published level's board is immutable.** A material change to walls, terrain, limits or par gets a **new level ID** rather than an edit. Progress is stored per level ID with the player's best command count, so silently reshaping a board leaves a recorded best that is no longer achievable, or a level a player "completed" that their old solution no longer solves. Cosmetic changes — title, instruction text — are fine.
@@ -229,6 +229,10 @@ refer to the original private repository.
 - **Consequences:** Nobody is invited to update anything. Chrome checks for extension updates on its own and installs them in the background, so the shipped version is whatever we last uploaded plus store review latency — which means a bad release reaches everyone, and there is no rollback beyond publishing a higher number with the old contents. On the plain web build the update arrives on reload, and Flutter's service worker can serve a stale build until then, so a visible version stamp is worth having for support. Play, when it comes, wants its own increasing `versionCode` alongside the same `versionName`.
   Progress survives an extension update because it lives in the extension origin's storage; it does not survive the user removing and reinstalling. `ProgressState` currently rejects any schema but 1 and `LocalProgressRepository` turns every load failure into empty progress, which is right for corruption and **wrong for a version bump**: shipping schema 2 as things stand would silently erase everyone. A migration path has to exist before that schema number ever moves.
 - **Revisit if:** a level genuinely has to be fixed after publication rather than replaced — in which case decide explicitly what happens to recorded bests, rather than letting the answer be "nothing, and nobody noticed".
+
+> **Note, 2026-12-30 (D-081).** The extension is retired: rule 2 no longer
+> applies, and the version number is kept in step between `pubspec.yaml` and
+> `appVersion`.
 
 ## D-023 — Levels accrue by the day
 
@@ -295,7 +299,7 @@ refer to the original private repository.
 ## D-025 — The extension ships first; the web follows it
 
 - **Date:** 2026-09-02
-- **Status:** accepted
+- **Status:** superseded by D-081
 - **Context:** With one build serving both, the question was which surface to finish first, and whether the web is needed at all once an extension can hand players onward. The arguments ran the other way on reach: Chrome for Android does not support extensions, so an extension reaches desktop only, while the game is drawn portrait for a phone; installing an extension is more friction than opening a link, which matters most for the fun gate, where the ask is already twenty minutes of somebody's attention; a funnel from a desktop extension into a phone app crosses devices, which is the leakiest handoff there is, whereas a web page opened on a phone hands the player to the app on the device already in their hand; and both surfaces need promoting equally, since Chrome Web Store search is a poor channel for games.
 - **Decision:** Ship the **extension first anyway**, because it is wanted for the experience of taking something through a store — listing, review, install count — which is a stated goal of this project rather than an audience calculation. The **web follows it**, and is the surface the fun gate and the announcements use. One build serves both: the extension is that build plus a manifest.
 - **Consequences:** The extension is the first published artefact, so the store listing, the privacy page and the data disclosure are on its critical path rather than the web's. It carries the whole catalogue, and accrual decides what is open. The layout had to grow a maximum width: a phone column stretched across a 1280-pixel tab reads as broken, and the extension is only ever seen in a desktop tab. Deferring the web also defers the fun gate, which is the real cost and should be paid back promptly: the gate is what tells us whether any of the rest is worth doing.
@@ -303,6 +307,9 @@ refer to the original private repository.
 
 > **Note, 2026-12-19 (D-080).** No accrual decides what is open any more:
 > every level is open from the first launch.
+
+> **Note, 2026-12-30 — superseded by D-081.** The extension is retired; the
+> web build and itch.io are what ships.
 
 ## Template for new decisions
 
@@ -1238,8 +1245,7 @@ checked by putting the old behaviour back.
 ## D-052 — The store review prompt is capped at two, and the cap is the feature
 
 - **Date:** 2026-09-04
-- **Status:** accepted; built 2026-09-17, and off in every build not given
-  the listing's URL (see the note of that date)
+- **Status:** superseded by D-081
 
 Recorded before the feature exists, because this is the part that erodes.
 
@@ -1309,6 +1315,9 @@ content. That is a thing to know, not a reason to move the number.
 >   The platform half sits behind `lib/review/open_link.dart`, whose non-web
 >   side answers that it cannot open anything, so an Android build has no
 >   invitation until Play's in-app review flow is put behind the same seam.
+
+> **Note, 2026-12-30 — superseded by D-081.** There is no store listing to
+> invite to, so the invitation is removed.
 
 ## D-053 — The floor owns cracks; decoration owns objects lying on it
 
@@ -2373,7 +2382,8 @@ so. The store's in-product disclosure with consent before collection is not met
 and is left to the owner.**
 
 - **Date:** 2026-09-17
-- **Status:** accepted — the owner's six decisions of 2026-09-17, and, later
+- **Status:** superseded by D-081. Before that, accepted: the owner's six
+  decisions of 2026-09-17, and, later
   that day, option A of "What this does not settle" (see the note at the end
   of this entry). The
   disclosure (1 to 4) lands first; the change to what is collected (5) lands
@@ -2621,6 +2631,10 @@ and is left to the owner.**
 > field of its own, no report can be grouped by the day a browser first opened
 > the game, and the privacy page and the consent card no longer describe such
 > a count. The test mode in decision 5 went with the calendar it skipped.
+
+> **Note, 2026-12-30 — superseded by D-081.** The one build that asked first
+> is retired, and the consent flow with it; the privacy page still lists all
+> that a build sends, and every report still names its surface.
 
 ## D-072
 
@@ -2996,7 +3010,8 @@ that has one. Whatever the store receives is run under the store's rules before
 it is sent, not after a player reports it.**
 
 - **Date:** 2026-09-29
-- **Status:** accepted — a defect, not a choice.
+- **Status:** superseded by D-081; accepted 2026-09-29 — a defect, not a
+  choice.
 - **Context:** Courier Bot 0.1.2 was published on 2026-09-28 and **did not
   start for anybody**. The owner opened it and got the boot screen's
   "Loading..." for ever. Chrome says why in one line:
@@ -3040,6 +3055,9 @@ it is sent, not after a player reports it.**
   served under its own CSP either draws the level list or does not. That is
   reproducible without Chrome, and it is how the fix was verified.
 
+> **Note, 2026-12-30 — superseded by D-081.** The packer and its inline-script
+> check are gone with the extension; `web/boot.js` stays a file of its own.
+
 ## D-077
 
 **The store listing's own traffic is measured by the store, not by the game.
@@ -3047,7 +3065,7 @@ Nothing is added to the extension, nothing is added to the website, and the
 privacy page does not change.**
 
 - **Date:** 2026-09-30
-- **Status:** accepted — the owner's.
+- **Status:** superseded by D-081; accepted 2026-09-30 — the owner's.
 - **Context:** the four events say what happens *inside* the game. They cannot
   say how anybody arrived, because the game only starts reporting once it is
   running.
@@ -3064,6 +3082,9 @@ privacy page does not change.**
 - **Reversal trigger:** if the opt-in ever starts requiring a tag on our own
   pages, it comes out. The test is unchanged from D-065: our own service for
   what the game sends, and no third party on anything we serve.
+
+> **Note, 2026-12-30 — superseded by D-081.** There is no store listing left
+> to measure.
 
 ---
 
@@ -3206,3 +3227,27 @@ anybody want this. The calendar does not run there.**
   - nothing marks a tester's session any more, so on a build that reports, a
     tester's play counts as a player's. The public builds report nothing
     (D-028).
+
+---
+
+## D-081
+
+**The Chrome extension is retired; the game ships on the web and itch.io.**
+
+- **Date:** 2026-12-30
+- **Status:** accepted — the owner's decision.
+- **Context:** the game was published in three places: the website on GitHub
+  Pages, itch.io and the Chrome Web Store. The first two are enough for a
+  portfolio example, and the third needed a packer, a manifest and a consent
+  flow of its own.
+- **Decision:** the extension is unpublished from the store, by hand, and what
+  existed only for it is removed: the package and its packer, the store review
+  invitation (D-052), and the consent card, the About screen's counts row and
+  the gate behind them (D-071).
+- **Consequences:**
+  - the website, itch.io and Android builds behave as they did: none asks, and
+    none reports unless it is given an endpoint;
+  - the receiver refuses the surface `extension`; `tool/events_report.py` still
+    reads the rows already stored under it;
+  - the two keys those features wrote are removed at launch;
+  - D-025, D-052, D-071, D-076 and D-077 are superseded, and D-022 in part.

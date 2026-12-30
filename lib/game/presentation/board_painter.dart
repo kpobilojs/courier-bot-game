@@ -2978,7 +2978,7 @@ class BoardPainter extends CustomPainter {
     );
 
     // Corrugation and flap seams are deliberately sparse. They make the top
-    // read as cardboard at tablet/extension scale but disappear before they
+    // read as cardboard at tablet and desktop scale but disappear before they
     // can muddy the tape cross on a small phone board.
     if (side >= 20) {
       final fibre = Paint()

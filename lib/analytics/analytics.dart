@@ -3,10 +3,10 @@
 /// The whole design is a consequence of two constraints, and both are worth
 /// keeping in view when this file is edited.
 ///
-/// **Manifest V3 forbids remote code**, so there is no analytics SDK here and
-/// there cannot be one: the usual vendor snippet loads a script from their
-/// host, which a Chrome extension may not do. Events are plain JSON posted to
-/// one endpoint.
+/// **Nothing is loaded from anyone else's host**, which the privacy page says
+/// in so many words, so there is no analytics SDK here: the usual vendor
+/// snippet loads a script from theirs. Events are plain JSON posted to one
+/// endpoint.
 ///
 /// **No identifiers, of any kind.** No user ID, no device ID, no cookie, no
 /// stored key, not even a session ID held in memory. Every event stands alone:
@@ -35,15 +35,16 @@ abstract interface class Analytics {
 
 /// Which kind of build sent a report.
 ///
-/// The website and the Chrome extension are different audiences reached in
-/// different ways — a post sends people to one, the store to the other — and a
-/// drop-off curve that adds them together cannot say which of them stopped.
-/// So every report names its surface, and the receiver keeps them apart.
+/// The website and the itch.io page are different audiences reached in
+/// different ways — a post sends people to one, itch.io's own listings to the
+/// other — and a drop-off curve that adds them together cannot say which of
+/// them stopped. So every report names its surface, and the receiver keeps
+/// them apart.
 ///
 /// It is decided when the build is made, not detected while it runs:
 /// `.github/workflows/deploy-web.yml` passes `COURIER_SURFACE=web`,
-/// `tool/build_extension.sh` passes `COURIER_SURFACE=extension` and refuses the
-/// flag from its caller, and a build given none is `web` if it was compiled
+/// `tool/build_itch.sh` passes `COURIER_SURFACE=itch` and refuses the flag
+/// from its caller, and a build given none is `web` if it was compiled
 /// for the web and `android` if not (see `lib/analytics/reporting.dart`).
 /// `server/test_events.py` holds these names, and every value a build passes,
 /// to the values the receiver accepts.
@@ -51,11 +52,6 @@ enum ReportSurface {
   /// The website: the deploy workflow's build, and a web build not told
   /// otherwise.
   web,
-
-  /// The Chrome extension, as `tool/build_extension.sh` packs it. It is a web
-  /// build, so it has to be told. It is the one surface that asks the player
-  /// before it sends anything (`Reporting.asksFirst`, D-071).
-  extension,
 
   /// The Android app. No Android build reports yet, and the receiver already
   /// accepts the name, so that build needs no server change. A build that is
@@ -84,12 +80,11 @@ class NoAnalytics implements Analytics {
 }
 
 /// The events the game reports. Kept in one place so the list can be read in
-/// full, which is also what the store's data disclosure has to describe.
+/// full, which is also what the privacy page has to describe.
 abstract final class GameEvents {
   /// The game was opened, and nothing else: every level is open from the
-  /// first launch (D-080), so there is no count of them worth sending. In a
-  /// build that asks first it goes when the player allows the counts, not at
-  /// launch (`Reporting.openSession`).
+  /// first launch (D-080), so there is no count of them worth sending. It goes
+  /// at launch (`Reporting.openSession`).
   static AnalyticsEvent opened() => const AnalyticsEvent('opened');
 
   /// A level was started. This is the denominator of the drop-off curve.

@@ -263,11 +263,10 @@ class _GameKeyboardState extends State<GameKeyboard> {
   /// A key the player has just pressed often stops being pressable because of
   /// that press: in the guided first level every key goes grey the moment it
   /// has been used (D-066), a full row greys the whole pad, Clear greys itself,
-  /// and a program set running greys the slots. Some go altogether: either of
-  /// the review invitation's keys puts the invitation away. Flutter then gives
-  /// focus back to whatever had it before -- in the lesson, the back arrow the
-  /// player tabbed past, five times in a row; after the invitation, the same
-  /// back arrow, where a second Enter would leave the level.
+  /// and a program set running greys the slots. A key that leaves the screen
+  /// altogether counts the same. Flutter then gives focus back to whatever had
+  /// it before -- in the lesson, the back arrow the player tabbed past, five
+  /// times in a row, where a second Enter would leave the level.
   ///
   /// So focus goes where the player's next press is: during the lesson to the
   /// key the arrow points at, otherwise to the blue key if it is live, and

@@ -197,7 +197,7 @@ void main() {
   }
 
   testWidgets('Enter as a browser sends it opens a level', (tester) async {
-    // The Chrome extension runs in a browser, where Flutter sends Enter as
+    // The web build runs in a browser, where Flutter sends Enter as
     // ButtonActivateIntent, not the ActivateIntent these tests get on the VM.
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
@@ -355,7 +355,7 @@ Rect _ringLine(WidgetTester tester) {
   return lines.single;
 }
 
-/// Flutter's keys in a browser, which is where the Chrome extension runs:
+/// Flutter's keys in a browser, which is where the web build runs:
 /// Enter is ButtonActivateIntent there, and Space tries ActivateIntent first.
 Map<ShortcutActivator, Intent> _browserShortcuts() => {
   ...WidgetsApp.defaultShortcuts,

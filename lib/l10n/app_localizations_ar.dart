@@ -63,19 +63,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get consentTitle => 'هل تساعدنا في العثور على المستويات غير الواضحة؟';
-
-  @override
-  String get consentBody =>
-      'ترغب اللعبة في إرسال بعض الإحصاءات مجهولة الهوية: متى تُفتح اللعبة، وأي المستويات بُدئت أو أُكملت أو فشلت. تساعد هذه الإحصاءات في العثور على المستويات غير الواضحة. لا شيء فيها يدل على هويتك، ولا يُرسل أي شيء إلا إذا سمحت بذلك.';
-
-  @override
-  String get consentAllow => 'السماح';
-
-  @override
-  String get consentDecline => 'لا، شكرًا';
-
-  @override
   String get about => 'حول اللعبة';
 
   @override
@@ -89,16 +76,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get aboutPrivacyCounts =>
       'ترسل اللعبة بعض الإحصاءات مجهولة الهوية للمساعدة في العثور على المستويات غير الواضحة.';
-
-  @override
-  String get aboutCountsOn => 'الإحصاءات مجهولة الهوية: مفعّلة';
-
-  @override
-  String get aboutCountsOff => 'الإحصاءات مجهولة الهوية: متوقفة';
-
-  @override
-  String get aboutCountsOffDetail =>
-      'لا ترسل اللعبة أي شيء. عند التفعيل، ترسل بعض الإحصاءات مجهولة الهوية للمساعدة في العثور على المستويات غير الواضحة.';
 
   @override
   String get aboutContact => 'أسئلة أو مشكلات أو أفكار';
@@ -269,19 +246,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get saveFailed => 'تعذّر حفظ التقدم على هذا الجهاز.';
-
-  @override
-  String get reviewInvite =>
-      'هل تستمتع بلعبة Courier Bot؟ تقييمك يساعد لاعبين آخرين على العثور عليها.';
-
-  @override
-  String get reviewInviteRate => 'قيِّم اللعبة';
-
-  @override
-  String get reviewInviteRateHint => 'يفتح صفحة المتجر في علامة تبويب جديدة.';
-
-  @override
-  String get reviewInviteDismiss => 'لا، شكرًا';
 
   @override
   String get run => 'تشغيل';

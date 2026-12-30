@@ -1,6 +1,6 @@
 /// The width the game is drawn at, however wide the window is.
 ///
-/// The extension opens in a full desktop tab, and a phone layout stretched
+/// The game often opens in a full desktop tab, and a phone layout stretched
 /// across 1280 points reads as broken rather than as roomy: the run button
 /// becomes a metre wide and the board floats in a field of nothing (D-025). So
 /// the game keeps a phone-shaped column and centres it.

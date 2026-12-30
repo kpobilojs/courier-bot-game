@@ -1,17 +1,13 @@
-// Renders the Chrome Web Store images.
+// Renders the screenshots the README shows.
 //
 //   flutter test tool/store_shots.dart
 //
 // It writes the files itself rather than through `matchesGoldenFile`, so the
 // run always writes and `--update-goldens` is not needed (it is harmless).
 //
-// Five files in tool/store/: four 1280x800 screenshots and the 440x280 small
-// promo tile, which the store requires as well.
-//
-// The store wants 1280x800, which is the shape of a desktop browser tab — the
-// only shape a Chrome extension is ever seen in. Rendering them from the real
-// app rather than mocking them up means a screenshot cannot promise something
-// the game does not do.
+// Four 1280x800 files in tool/store/, which is the shape of a desktop browser
+// tab. Rendering them from the real app rather than mocking them up means a
+// screenshot cannot promise something the game does not do.
 //
 // They are drawn one pixel to the dp, as that tab draws the game, so the keys
 // keep the proportions they have on a phone (the owner's choice of
@@ -22,26 +18,20 @@
 // mattered most when the screen said "Main is full" over everything else it
 // had to report: every level's slots are exactly as long as its shortest
 // program (D-026), so a finished program always carried that notice, and a
-// shot could quietly become a warning rather than a selling image. D-075 put
-// the news before the advice, so the notice now appears only when the console
-// has nothing of its own to say -- but the assertions stay, because what a
-// selling image shows is still not something to discover after publication.
+// shot could quietly become a warning rather than a picture of the game. D-075
+// put the news before the advice, so the notice now appears only when the
+// console has nothing of its own to say -- but the assertions stay, because
+// what a published image shows is still not something to discover afterwards.
 //
 // The screenshots name a level number and the catalogue size ("Level 50 of
-// 50"), so they go stale whenever the catalogue grows. Re-render them then. The
-// promo tile carries no number for that reason.
+// 50"), so they go stale whenever the catalogue grows. Re-render them then.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:courier_bot/game/application/game_session.dart';
-import 'package:courier_bot/game/domain/command.dart';
-import 'package:courier_bot/game/domain/direction.dart';
-import 'package:courier_bot/game/domain/grid_position.dart';
 import 'package:courier_bot/game/domain/level_definition.dart';
-import 'package:courier_bot/game/domain/program.dart';
 import 'package:courier_bot/game/presentation/board_sprites.dart';
 import 'package:courier_bot/game/presentation/board_view.dart';
 import 'package:courier_bot/game/presentation/game_arrangement.dart';
@@ -55,7 +45,6 @@ import 'package:courier_bot/levels/level_select_screen.dart';
 import 'package:courier_bot/persistence/progress_repository.dart';
 import 'package:courier_bot/persistence/progress_state.dart';
 import 'package:courier_bot/progression/progression_controller.dart';
-import 'package:courier_bot/theme/courier_colors.dart';
 import 'package:courier_bot/theme/courier_layout.dart';
 import 'package:courier_bot/theme/courier_theme.dart';
 import 'package:courier_bot/theme/material_surface.dart';
@@ -109,17 +98,16 @@ class _Progress implements ProgressRepository {
 /// once used, levels 50 and 42 come to 81 and 67.
 const _minimumCell = ScreenLayout.maxCell;
 
-/// The size each file has to be for the store field it goes in.
+/// The size each file has to be.
 ///
 /// Written out here rather than read back from the test view: each test sets
 /// its view as well, and a check against the view would pass a frame of any
-/// size the view was changed to, including one the store rejects.
-const _storeSizes = {
+/// size the view was changed to.
+const _sizes = {
   '01-program': Size(1280, 800),
   '02-levels': Size(1280, 800),
   '03-blocked': Size(1280, 800),
   '04-terrain': Size(1280, 800),
-  '05-promo-small': Size(440, 280),
 };
 
 LevelDefinition _decode(String path) =>
@@ -142,11 +130,10 @@ LevelDefinition _decode(String path) =>
 
 /// [rgba] as a 24-bit PNG: 8-bit RGB, no alpha channel.
 ///
-/// The store's image fields take "JPEG or 24-bit PNG (no alpha)", and Flutter's
-/// own encoder -- what `matchesGoldenFile` writes -- always writes RGBA. Every
-/// frame here is painted on the opaque paper, so dropping the channel loses
-/// nothing; a pixel that is not opaque means something is not on the paper,
-/// and that stops the run rather than being flattened onto a guess.
+/// Flutter's own encoder -- what `matchesGoldenFile` writes -- always writes
+/// RGBA. Every frame here is painted on the opaque paper, so dropping the
+/// channel loses nothing; a pixel that is not opaque means something is not on
+/// the paper, and that stops the run rather than being flattened onto a guess.
 ///
 /// Each row is written with the Paeth filter, which is what keeps a painted
 /// board to a few hundred kilobytes rather than a few megabytes.
@@ -224,8 +211,8 @@ int _crc32(List<int> bytes) {
 ///
 /// AGENTS.md: an image in memory is not proof that the file written from it is
 /// complete. So the bytes on disk are decoded by the engine, not by the code
-/// that wrote them, and must come back at exactly the size the store asks for,
-/// as 24-bit RGB, and pixel for pixel the frame that was captured.
+/// that wrote them, and must come back at exactly the size in [_sizes], as
+/// 24-bit RGB, and pixel for pixel the frame that was captured.
 Future<void> _checkWritten(
   File file,
   ByteData captured,
@@ -296,9 +283,9 @@ void main() {
   );
 
   Future<void> shot(WidgetTester tester, String name) async {
-    final required = _storeSizes[name];
+    final required = _sizes[name];
     if (required == null) {
-      throw StateError('$name has no store size in _storeSizes');
+      throw StateError('$name has no size in _sizes');
     }
     final captured = captureImage(find.byType(MaterialApp).evaluate().single);
     await tester.runAsync(() async {
@@ -332,13 +319,13 @@ void main() {
   /// The board stands beside the column when that gives it the longer side,
   /// and at this size it does for every level these shots use. A console tall
   /// enough to tip that, or a shot taken in a smaller view, would put the
-  /// phone's arrangement in a desktop listing, so both fail here rather than
+  /// phone's arrangement in a desktop picture, so both fail here rather than
   /// in a review of the picture.
   ///
   /// Beside the board the console may have everything under the hint, so
   /// nothing in it may scroll: a shot whose console scrolls has its last row
   /// tucked under the run bar, which is a frame from a window too small for
-  /// the game, not a selling image. And the board must be bigger a cell than
+  /// the game, not a picture of it. And the board must be bigger a cell than
   /// the column could ever have drawn it ([_minimumCell]), with its whole box
   /// in the frame.
   void expectRoom(WidgetTester tester, LevelDefinition level) {
@@ -585,131 +572,4 @@ void main() {
     expectRoom(tester, level);
     await shot(tester, '04-terrain');
   });
-
-  testWidgets('05 small promo tile', (tester) async {
-    size(tester, const Size(440, 280));
-    // Level 49, five steps into its shortest program: slid across the ice,
-    // turned by the plate, carrying the parcel towards the dock. The session
-    // is the game's own and the board is the game's own widget, so the tile
-    // is the real art at a smaller cell rather than a drawing of it.
-    final (level, _) = _level('starter-049');
-    final session = GameSession(level: level);
-    addTearDown(session.dispose);
-    for (final command in [
-      RobotCommand.forward,
-      RobotCommand.forward,
-      RobotCommand.forward,
-      RobotCommand.action,
-      RobotCommand.forward,
-      RobotCommand.forward,
-    ]) {
-      session.addCommand(ProgramSection.main, command);
-    }
-    for (var i = 0; i < 5; i++) {
-      session.stepForward();
-    }
-    // The session is driven directly, so nothing on screen says where it got
-    // to. Held here instead: every command accepted, paused one short of the
-    // end rather than stopped by a verdict, and the robot below the plate
-    // with the parcel. A catalogue change that refuses a command or ends the
-    // run early fails here rather than drawing an empty or damaged board.
-    expect(session.authoredCommandCount, 6);
-    expect(session.executedStepCount, 5);
-    expect(session.totalStepCount, 6);
-    expect(session.status, SessionStatus.pausedOnStep);
-    expect(session.visitedPath.last, const GridPosition(4, 3));
-    expect(session.visibleState.direction, Direction.south);
-    expect(session.visibleState.carryingParcel, isTrue);
-
-    await tester.pumpWidget(shell(_PromoTile(session: session)));
-    await tester.pumpAndSettle();
-
-    // The whole board on the paper: its box, which holds the frame and the
-    // frame's shadow, a gutter in from every edge of the tile.
-    const tile = Rect.fromLTWH(0, 0, 440, 280);
-    final board = tester.getRect(find.byType(BoardView));
-    expect(board.size, const Size.square(_PromoTile.board));
-    expect(tile.deflate(_PromoTile.gutter).intersect(board), board);
-    // And a title that reads: the plaque scales it down to fit, so this is
-    // what is left of the 48 px a line it asked for. 30 is still 15 when the
-    // store shows the tile at half size.
-    final title = tester.getRect(find.text('Courier\nBot'));
-    expect(title.height / 2, greaterThanOrEqualTo(30));
-    expect(tile.deflate(_PromoTile.gutter).intersect(title), title);
-    await shot(tester, '05-promo-small');
-  });
-}
-
-/// The 440x280 tile: the title on the header's plaque, and a board.
-///
-/// No level number, no count and no tagline: a number is one more thing to go
-/// stale when the catalogue grows, and a line of small type is the first thing
-/// lost when a tile is drawn smaller than this. At half size the title still
-/// reads.
-///
-/// Laid out in the tile's own pixels, one to the dp.
-class _PromoTile extends StatelessWidget {
-  const _PromoTile({required this.session});
-
-  /// Paper between the tile's edge and anything on it, and between the plaque
-  /// and the board.
-  ///
-  /// On every side of the board, which used to sit against the top of the
-  /// tile with a finger's width of paper above it and to its right: at the
-  /// size the store shows a tile that reads as a board running off the edge.
-  static const gutter = 22.0;
-
-  /// The side of the board's box: the tile's height less a gutter above and
-  /// below. The frame is drawn a tenth of a cell inside the box, with its
-  /// contact shadow in that margin, so there is more paper round the frame
-  /// than [gutter].
-  static const board = 280 - 2 * gutter;
-
-  final GameSession session;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = CourierColors.of(context);
-    final theme = Theme.of(context);
-    return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(gutter),
-        child: Row(
-          children: [
-            Expanded(
-              child: CourierMaterialSurface(
-                radius: 14,
-                rimWidth: 5,
-                quiet: true,
-                fasteners: true,
-                shadowDepth: 4,
-                padding: const EdgeInsets.fromLTRB(13, 18, 10, 22),
-                // Scaled down to the plaque rather than wrapped: at a fixed
-                // size "Courier" broke across two lines.
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'Courier\nBot',
-                    style: theme.textTheme.displaySmall?.copyWith(
-                      fontSize: 48,
-                      height: 1.0,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.8,
-                      color: colors.textPrimary,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: gutter),
-            SizedBox.square(
-              dimension: board,
-              child: BoardView(session: session),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

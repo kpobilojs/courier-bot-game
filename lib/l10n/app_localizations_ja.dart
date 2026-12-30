@@ -57,19 +57,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get consentTitle => 'わかりにくいレベル探しに協力しませんか？';
-
-  @override
-  String get consentBody =>
-      'ゲームは匿名の集計を少しだけ送信したいと考えています。送るのは、ゲームを開いたときと、どのレベルが開始・クリア・失敗されたかです。わかりにくいレベルを見つけるのに役立ちます。あなたが誰かわかる情報は含まれず、許可しない限り何も送信されません。';
-
-  @override
-  String get consentAllow => '許可する';
-
-  @override
-  String get consentDecline => 'いいえ、結構です';
-
-  @override
   String get about => 'このゲームについて';
 
   @override
@@ -82,16 +69,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aboutPrivacyCounts => 'わかりにくいレベルを見つけるため、ゲームは匿名の集計を少しだけ送信します。';
-
-  @override
-  String get aboutCountsOn => '匿名の集計：オン';
-
-  @override
-  String get aboutCountsOff => '匿名の集計：オフ';
-
-  @override
-  String get aboutCountsOffDetail =>
-      'ゲームは何も送信しません。オンにすると、わかりにくいレベルを見つけるための匿名の集計を少しだけ送信します。';
 
   @override
   String get aboutContact => '質問・不具合・アイデア';
@@ -247,19 +224,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get saveFailed => 'この端末に進行状況を保存できませんでした。';
-
-  @override
-  String get reviewInvite =>
-      'Courier Botを楽しんでいますか？評価をいただけると、ほかのプレイヤーがこのゲームを見つけやすくなります。';
-
-  @override
-  String get reviewInviteRate => '評価する';
-
-  @override
-  String get reviewInviteRateHint => 'ストアのページを新しいタブで開きます。';
-
-  @override
-  String get reviewInviteDismiss => 'いいえ、結構です';
 
   @override
   String get run => '実行';
