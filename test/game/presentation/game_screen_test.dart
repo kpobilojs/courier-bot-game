@@ -349,7 +349,7 @@ void main() {
     expect(find.text('Run'), findsOneWidget);
   });
 
-  testWidgets('lays out in the 640dp extension and tablet column', (
+  testWidgets('lays out in the 640dp desktop and tablet column', (
     tester,
   ) async {
     await pumpScreen(tester, size: const Size(1920, 2880));

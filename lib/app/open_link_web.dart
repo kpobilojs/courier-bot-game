@@ -3,18 +3,16 @@ import 'dart:js_interop';
 /// The browser's own `window.open`, which is all a new tab needs.
 ///
 /// No package: `url_launcher` does this through a plugin and a platform
-/// channel, which is a dependency for one call the SDK can already make. An
-/// extension page may open an `https://` tab without declaring a permission,
-/// and the extension must keep declaring none (`extension/open_tab.js`).
+/// channel, which is a dependency for one call the SDK can already make.
 @JS('window.open')
 external JSObject? _windowOpen(String url, String target, String features);
 
-/// The web build, and so the extension, can open a tab.
+/// The web build can open a tab.
 const linksOpenOutside = true;
 
 /// Opens [uri] in a new tab.
 ///
-/// `noopener` so the store page gets no handle on the game's window, and
+/// `noopener` so the page gets no handle on the game's window, and
 /// `noreferrer` so it is not told which page sent the player. With `noopener`
 /// the browser returns null whether or not a tab opened, so the only failure
 /// this can see is a throw.

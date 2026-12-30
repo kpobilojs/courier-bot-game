@@ -61,19 +61,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get consentTitle => 'Поможете найти непонятные уровни?';
-
-  @override
-  String get consentBody =>
-      'Игра хотела бы отправлять немного анонимной статистики: когда её открывают и какие уровни начаты, пройдены или провалены. Она помогает находить непонятные уровни. По ней нельзя узнать, кто вы, и без вашего разрешения ничего не отправляется.';
-
-  @override
-  String get consentAllow => 'Разрешить';
-
-  @override
-  String get consentDecline => 'Нет, спасибо';
-
-  @override
   String get about => 'Об игре';
 
   @override
@@ -87,16 +74,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get aboutPrivacyCounts =>
       'Игра отправляет немного анонимной статистики, чтобы находить непонятные уровни.';
-
-  @override
-  String get aboutCountsOn => 'Анонимная статистика: вкл.';
-
-  @override
-  String get aboutCountsOff => 'Анонимная статистика: выкл.';
-
-  @override
-  String get aboutCountsOffDetail =>
-      'Игра ничего не отправляет. Включите, чтобы отправлять немного анонимной статистики, которая помогает находить непонятные уровни.';
 
   @override
   String get aboutContact => 'Вопросы, проблемы или идеи';
@@ -262,20 +239,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get saveFailed => 'Не удалось сохранить прогресс на этом устройстве.';
-
-  @override
-  String get reviewInvite =>
-      'Нравится Courier Bot? Ваша оценка поможет другим игрокам найти игру.';
-
-  @override
-  String get reviewInviteRate => 'Оценить';
-
-  @override
-  String get reviewInviteRateHint =>
-      'Откроет страницу игры в магазине в новой вкладке.';
-
-  @override
-  String get reviewInviteDismiss => 'Нет, спасибо';
 
   @override
   String get run => 'Запуск';

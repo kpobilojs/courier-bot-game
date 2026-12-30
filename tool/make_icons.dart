@@ -117,8 +117,8 @@ void main() {
     );
   }
 
-  testWidgets('extension and browser icons', (tester) async {
-    for (final side in [16, 32, 48, 128, 192, 512]) {
+  testWidgets('browser icons', (tester) async {
+    for (final side in [32, 192, 512]) {
       await icon(tester, 'icon-$side', side);
     }
     // A maskable icon is cropped to a circle by the platform, so the robot has

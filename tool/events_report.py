@@ -7,7 +7,7 @@ Run from anywhere:
     python3 tool/events_report.py path/to/events.jsonl
     python3 tool/events_report.py --csv levels.csv     # the table, for a spreadsheet
     python3 tool/events_report.py --skip-first 0       # count the test rows too
-    python3 tool/events_report.py --surface extension  # one kind of build only
+    python3 tool/events_report.py --surface itch       # one kind of build only
 
 Copy the file off the endpoint's disk into `analytics-data/` (ignored by git).
 The copy is private and stays out of the repository.
@@ -27,12 +27,13 @@ parsing the Dart a second time.
 being set up and checked, so `--skip-first` defaults to six. Nothing in a row says it was a test, so later test traffic cannot be
 told apart and is counted.
 
-**The website and the extension are different audiences.** Each report names
-the build that sent it -- `web`, `extension`, and `android` for a build that
+**The website and the itch.io page are different audiences.** Each report
+names the build that sent it -- `web`, `itch`, and `android` for a build that
 does not report yet -- so the report prints how many rows came from each, and
 `--surface` counts one alone. Rows stored before reports carried a surface have
 none, and are shown as `unknown (before surface)`; `--surface unknown` counts
-those alone.
+those alone. The Chrome extension is retired and the endpoint refuses its name
+(D-081), but the rows it sent stay in the file and are read as `extension`.
 
 What a row is, and therefore what the numbers can and cannot mean, is printed
 at the top of every report rather than kept here, because the report is what
@@ -104,9 +105,8 @@ OWNER_TESTS: dict[str, int] = {}
 # quietly loses them. Same format as OWNER_TESTS, and empty here for the same
 # reason.
 #
-# What stops this recurring is not a better rule here. It is the About screen:
-# the operator turns the counts off in their own copy, and their play stops
-# arriving at all.
+# What stops this recurring is not a better rule here. It is the operator
+# playing a build that was given no endpoint, which sends nothing at all.
 UNATTRIBUTED: dict[str, int] = {}
 
 # What each event contributes to the report, and the one field it is read by.
@@ -123,10 +123,18 @@ READ_BY = {
     'run_failed': 'level',
 }
 
-# The surfaces a row can name, in the order the report lists them. They are
-# the endpoint's rule (`events.STRINGS['surface']`), which the tests hold this
-# to; a row naming anything else is not one the endpoint wrote.
-SURFACES = ('web', 'extension', 'android', 'itch')
+# The surfaces the endpoint accepts, in the order the report lists them: its
+# own rule (`events.STRINGS['surface']`), which the tests hold this to.
+SURFACES = ('web', 'android', 'itch')
+
+# Surfaces no build sends any more and the endpoint now refuses. The file is
+# append-only, so the rows it stored while it did accept them are still there
+# and still count. Listed in the split only when there are any.
+RETIRED_SURFACES = ('extension',)
+
+# Every surface a stored row can name; a row naming anything else is not one
+# the endpoint wrote.
+STORED_SURFACES = (*SURFACES, *RETIRED_SURFACES)
 
 # A row with no `surface`: every row the endpoint stored before the game sent
 # one, and every row from a build that still does not.
@@ -174,7 +182,8 @@ class SurfaceCounts(LevelCounts):
 @dataclasses.dataclass
 class Tally:
     catalogue: list[str]
-    # The `--surface` asked for: one of SURFACES, UNKNOWN, or None for all.
+    # The `--surface` asked for: one of STORED_SURFACES, UNKNOWN, or None for
+    # all.
     surface: str | None = None
     lines_total: int = 0
     skipped: int = 0
@@ -201,7 +210,7 @@ class Tally:
     def __post_init__(self) -> None:
         for level_id in self.catalogue:
             self.levels.setdefault(level_id, LevelCounts())
-        for label in (*SURFACES, BEFORE_SURFACE):
+        for label in (*STORED_SURFACES, BEFORE_SURFACE):
             self.by_surface.setdefault(label, SurfaceCounts())
 
     def opens(self) -> int:
@@ -236,14 +245,14 @@ def tally(lines, catalogue: list[str], skip_first: int = TEST_ROWS,
     Never raises on content. A line that is not a row the endpoint could have
     written is recorded as malformed, with its number, and left out.
 
-    `surface` counts the rows of one surface alone -- one of SURFACES, or
-    UNKNOWN for the rows that name none. Every readable row is still counted
+    `surface` counts the rows of one surface alone -- one of STORED_SURFACES,
+    or UNKNOWN for the rows that name none. Every readable row is still counted
     in `by_surface`, so the split can be read whatever was chosen.
 
     Rows matching OWNER_TESTS are left out unless `include_tests`, and counted
     in `owner_tests` so the report can say how many went.
     """
-    if surface is not None and surface not in (*SURFACES, UNKNOWN):
+    if surface is not None and surface not in (*STORED_SURFACES, UNKNOWN):
         raise ValueError(f'no surface is called {surface!r}')
     wanted = BEFORE_SURFACE if surface == UNKNOWN else surface
     result = Tally(catalogue=list(catalogue), surface=surface)
@@ -349,11 +358,11 @@ def _read(line: str):
         if kind is str and not value:
             return f'{name}: {field} is empty'
     # Optional, and read by every section once it is there. The endpoint has
-    # only ever stored one of the three names, so anything else is a damaged
+    # only ever stored one of these names, so anything else is a damaged
     # or foreign line -- and counting it under a surface of its own would add
     # a row to the split that no build sent. Not echoed, like the event name.
-    if 'surface' in row and row['surface'] not in SURFACES:
-        return f'{name}: surface is none of {", ".join(SURFACES)}'
+    if 'surface' in row and row['surface'] not in STORED_SURFACES:
+        return f'{name}: surface is none of {", ".join(STORED_SURFACES)}'
     return row
 
 
@@ -389,8 +398,9 @@ and a time rounded to the arrival hour (UTC). So:
 - Counts are a floor. The client never retries or queues, so a blocked or
   offline player sends nothing.
 - Surfaces are added together unless --surface picks one. Each row names the
-  build that sent it (web, extension, android); rows stored before reports
-  carried one name none and are shown as "{BEFORE_SURFACE}".
+  build that sent it (web, android, itch, or extension for rows from before
+  that build was retired, D-081); rows stored before reports carried one name
+  none and are shown as "{BEFORE_SURFACE}".
 - The first {skip_first} line(s) were skipped as test rows (--skip-first).
   Testing done later has no marker in the row, so each such row is written out
   in full, with a count, in OWNER_TESTS; --include-tests counts them. A row
@@ -485,10 +495,12 @@ def report(result: Tally, skip_first: int, source: str) -> str:
     write('BY SURFACE\n==========\n')
     write('Every readable row after the test rows, whatever --surface says.\n')
     surface_rows = []
-    for label in (*SURFACES, BEFORE_SURFACE):
+    for label in (*STORED_SURFACES, BEFORE_SURFACE):
         c = result.by_surface[label]
         chosen = result.surface is not None and label == (
             BEFORE_SURFACE if result.surface == UNKNOWN else result.surface)
+        if label in RETIRED_SURFACES and not c.rows() and not chosen:
+            continue
         surface_rows.append((
             label + (' *' if chosen else ''), str(c.opens), str(c.starts),
             str(c.completions), str(c.failed_runs), str(c.rows()),
@@ -618,7 +630,7 @@ def main(argv=None, stdout=None, stderr=None) -> int:
         help=f'lines at the top of the file that are test rows, not players '
              f'(default: {TEST_ROWS})')
     parser.add_argument(
-        '--surface', choices=(*SURFACES, UNKNOWN),
+        '--surface', choices=(*STORED_SURFACES, UNKNOWN),
         help='count only the rows this kind of build sent; '
              f"'{UNKNOWN}' is the rows that name no surface, which is every "
              'row stored before reports carried one. The by-surface summary '

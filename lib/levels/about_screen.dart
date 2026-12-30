@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../analytics/consent.dart';
+import '../app/open_link.dart';
 import '../l10n/labels.dart';
 import '../main.dart' show appVersion;
-import '../review/open_link.dart';
-import '../review/review_listing.dart';
 import '../theme/courier_colors.dart';
 import '../theme/courier_layout.dart';
 import '../theme/focus_ring.dart';
@@ -17,22 +15,14 @@ import '../theme/material_surface.dart';
 /// are the level list's only controls that are not a level, and a player
 /// looking for either looks in the same place.
 class AboutButton extends StatelessWidget {
-  const AboutButton({this.consent, this.open, super.key});
-
-  /// Handed to [AboutScreen.consent].
-  final AnalyticsConsent? consent;
-
-  /// Handed to [AboutScreen.open].
-  final Future<bool> Function(Uri uri)? open;
+  const AboutButton({super.key});
 
   @override
   Widget build(BuildContext context) {
     final colors = CourierColors.of(context);
-    void show() => Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => AboutScreen(open: open, consent: consent),
-      ),
-    );
+    void show() => Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const AboutScreen()));
 
     return Semantics(
       container: true,
@@ -72,16 +62,10 @@ class AboutButton extends StatelessWidget {
 /// one, opens a page in the player's browser, and whatever they write goes
 /// from there. What the game does send is said in one line under Privacy, in
 /// the player's language, and listed in full on the privacy page that row
-/// opens (D-071).
-///
-/// In a build that asks before it reports, that line moves into a row of its
-/// own under Privacy, which turns the counts on and off and says which they
-/// are (D-071): "The game sends a few anonymous counts" is only true there
-/// while the answer is Allow.
+/// opens.
 class AboutScreen extends StatelessWidget {
   const AboutScreen({
     this.open,
-    this.consent,
     this.contactUrl = configuredContactUrl,
     super.key,
   });
@@ -89,15 +73,11 @@ class AboutScreen extends StatelessWidget {
   /// Takes the player to a link outside the game, and answers whether the
   /// platform took it.
   ///
-  /// Null takes the platform's own way out (`lib/review/open_link.dart`). Where
+  /// Null takes the platform's own way out (`lib/app/open_link.dart`). Where
   /// there is none -- anywhere but the web today -- the privacy and address
   /// rows stand still, with their second lines as text to read and copy,
   /// rather than as buttons that do nothing.
   final Future<bool> Function(Uri uri)? open;
-
-  /// The player's answer about the anonymous counts, in a build that asks
-  /// before it reports; null in one that does not, which has no row for it.
-  final AnalyticsConsent? consent;
 
   /// Where "Questions, problems or ideas" leads, as an https address: in the
   /// public repository, its issue tracker.
@@ -105,7 +85,7 @@ class AboutScreen extends StatelessWidget {
   /// Given at build time rather than written here, because the address belongs
   /// to wherever the game is published from, not to the code. Empty -- every
   /// build that is not told -- leaves the row out rather than showing an
-  /// address that goes nowhere, and so does anything [reviewListingFrom]
+  /// address that goes nowhere, and so does anything [httpsAddress]
   /// refuses. The GitHub Pages deploy passes its own repository's issues page:
   ///
   ///     --dart-define=COURIER_CONTACT_URL=https://github.com/<owner>/<repo>/issues
@@ -127,13 +107,12 @@ class AboutScreen extends StatelessWidget {
   /// The copy of `web/legal/privacy.html` that ships inside the build.
   ///
   /// Relative on purpose. The browser resolves it against the page the game
-  /// was loaded from, so the site opens its own copy and the extension opens
-  /// the one packed inside it -- which works offline, and is not a remote page
-  /// the extension would have to reach.
+  /// was loaded from, so the site opens its own copy and the itch.io build
+  /// opens the one packed inside it.
   static final privacyPage = Uri(path: 'legal/privacy.html');
 
   /// The page [contactUrl] names, or null when there is none to offer.
-  Uri? get contact => reviewListingFrom(contactUrl);
+  Uri? get contact => httpsAddress(contactUrl);
 
   /// How the contact row shows its address: without the scheme, which says
   /// nothing a reader needs.
@@ -231,13 +210,11 @@ class AboutScreen extends StatelessWidget {
                       // Shown where the page cannot be opened too, standing
                       // still: the line under the label is the game saying
                       // that it reports, and that is owed on every platform,
-                      // not only on those with a link (D-071).
+                      // not only on those with a link.
                       _AboutRow(
                         icon: Icons.privacy_tip_outlined,
                         label: text.aboutPrivacy,
-                        detail: consent == null
-                            ? text.aboutPrivacyCounts
-                            : null,
+                        detail: text.aboutPrivacyCounts,
                         hint: text.aboutOpensNewTab,
                         trailing: Icons.open_in_new,
                         seed: 1,
@@ -245,10 +222,6 @@ class AboutScreen extends StatelessWidget {
                             ? null
                             : () => opener(privacyPage),
                       ),
-                      if (consent case final consent?) ...[
-                        const SizedBox(height: 10),
-                        _CountsRow(consent: consent),
-                      ],
                       if (contact != null) ...[
                         const SizedBox(height: 10),
                         _AboutRow(
@@ -374,45 +347,8 @@ class _BackButton extends StatelessWidget {
   }
 }
 
-/// Anonymous counts: On or Off, and pressing it says the other (D-071).
-///
-/// Built like the rows around it and pressed like them, by pointer or by Tab
-/// and Enter, with the same ring. To a screen reader it is a switch, on or
-/// off, named with the line under it. Off is also how a player who has not
-/// answered the card finds it: nothing is sent then either.
-///
-/// Pressing Off is an Allow, and a player can come here before reading the
-/// card, so the line under Off says what turning it on sends as well as that
-/// nothing is sent now: the agreement is never given before the disclosure.
-class _CountsRow extends StatelessWidget {
-  const _CountsRow({required this.consent});
-
-  final AnalyticsConsent consent;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = courierText(context);
-    return ValueListenableBuilder<ConsentChoice>(
-      valueListenable: consent,
-      builder: (context, choice, _) {
-        final on = choice == ConsentChoice.allowed;
-        return _AboutRow(
-          icon: Icons.insights_outlined,
-          label: on ? text.aboutCountsOn : text.aboutCountsOff,
-          detail: on ? text.aboutPrivacyCounts : text.aboutCountsOffDetail,
-          trailing: on ? Icons.toggle_on : Icons.toggle_off,
-          toggled: on,
-          seed: 4,
-          onTap: on ? consent.decline : consent.allow,
-        );
-      },
-    );
-  }
-}
-
 /// One way out of the screen, built like a level card: a maple face in an iron
-/// rim that presses into its shadow. Or, with [toggled], a switch built the
-/// same way.
+/// rim that presses into its shadow.
 class _AboutRow extends StatelessWidget {
   const _AboutRow({
     required this.icon,
@@ -421,7 +357,6 @@ class _AboutRow extends StatelessWidget {
     required this.seed,
     this.detail,
     this.hint,
-    this.toggled,
     this.onTap,
   });
 
@@ -437,33 +372,13 @@ class _AboutRow extends StatelessWidget {
   /// What pressing it does that the player cannot see from here.
   final String? hint;
 
-  /// Where it leads: out of the game, or to another screen inside it. For a
-  /// switch, which way it is set.
+  /// Where it leads: out of the game, or to another screen inside it.
   final IconData trailing;
   final int seed;
-
-  /// Null for a row that leads somewhere. For a row that switches something,
-  /// whether it is on: a screen reader then hears a switch rather than a
-  /// button, and the trailing mark is the accent only while it is on.
-  final bool? toggled;
 
   /// Null where the platform cannot follow the link. The row then stands
   /// still and its [detail] can be selected and copied.
   final VoidCallback? onTap;
-
-  /// A switch's mark, turned round in a right-to-left language.
-  ///
-  /// On puts the knob at the end of the track, which is the left in Arabic
-  /// and Urdu, as Flutter's own `Switch` draws it. The toggle glyphs are drawn
-  /// for left to right and do not mirror themselves, so unturned an Urdu On
-  /// would show the knob where Off has it. The other marks already follow the
-  /// direction or have none to follow.
-  Widget _mirroredIfSwitch(BuildContext context, Widget mark) {
-    if (toggled == null || Directionality.of(context) != TextDirection.rtl) {
-      return mark;
-    }
-    return Transform.flip(flipX: true, child: mark);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -505,17 +420,8 @@ class _AboutRow extends StatelessWidget {
           ),
           if (tap != null) ...[
             const SizedBox(width: 8),
-            // The accent, as on a level card's chevron. A switch that is off
-            // is the secondary ink instead, so its state is told by the word
-            // in the label, the mark's shape and its colour, not colour alone.
-            _mirroredIfSwitch(
-              context,
-              Icon(
-                trailing,
-                size: toggled == null ? 24 : 34,
-                color: toggled == false ? colors.textSecondary : colors.accent,
-              ),
-            ),
+            // The accent, as on a level card's chevron.
+            Icon(trailing, size: 24, color: colors.accent),
           ],
         ],
       ),
@@ -533,8 +439,7 @@ class _AboutRow extends StatelessWidget {
 
     return Semantics(
       container: true,
-      button: toggled == null,
-      toggled: toggled,
+      button: true,
       label: detail == null ? label : '$label\n$detail',
       hint: hint,
       onTap: tap,

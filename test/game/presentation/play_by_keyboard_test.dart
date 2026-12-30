@@ -14,21 +14,19 @@ import 'package:courier_bot/l10n/app_localizations.dart';
 import 'package:courier_bot/l10n/labels.dart';
 import 'package:courier_bot/levels/level_catalog.dart';
 import 'package:courier_bot/levels/level_loader.dart';
-import 'package:courier_bot/review/review_invitation.dart';
 import 'package:courier_bot/theme/courier_colors.dart';
 import 'package:courier_bot/theme/courier_theme.dart';
 import 'package:courier_bot/theme/focus_ring.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 /// A level played with the keyboard alone (D-069).
 ///
-/// The Chrome extension is only ever a desktop tab (D-025), so a keyboard is
-/// always there. Every control is a Tab stop in reading order, in both of
+/// The game is often a desktop tab, where a keyboard is always there. Every
+/// control is a Tab stop in reading order, in both of
 /// D-070's arrangements and mirrored in Arabic; the game's own keys do what
 /// their controls do, and nothing where those controls are greyed -- which in
 /// the guided first level is every key but the one the arrow points at
@@ -52,7 +50,6 @@ void main() {
     int levelCount = 1,
     VoidCallback? onNext,
     Future<void> Function(int commands)? onCompleted,
-    ReviewInvitation? reviewInvitation,
   }) async {
     tester.view.physicalSize = window;
     tester.view.devicePixelRatio = 1;
@@ -80,7 +77,6 @@ void main() {
           showDemo: showDemo,
           onCompleted: onCompleted ?? (_) async {},
           onNext: onNext,
-          reviewInvitation: reviewInvitation,
         ),
       ),
     );
@@ -157,8 +153,6 @@ void main() {
         text.stop,
         text.next,
         text.done,
-        text.reviewInviteDismiss,
-        text.reviewInviteRate,
       ])
         label: find.ancestor(
           of: find.text(label),
@@ -559,7 +553,7 @@ void main() {
   testWidgets('Enter as a browser sends it presses a row, a key and Run', (
     tester,
   ) async {
-    // The Chrome extension runs in a browser, where Flutter sends Enter as
+    // The web build runs in a browser, where Flutter sends Enter as
     // ButtonActivateIntent rather than the ActivateIntent these tests get on
     // the VM, and the arrows as scrolling. A control that answers only the
     // first does nothing there.
@@ -612,54 +606,6 @@ void main() {
     expect(find.text(text.stop), findsOneWidget);
     await tester.pump(const Duration(seconds: 10));
   });
-
-  for (final answer in ['dismiss', 'rate']) {
-    testWidgets('the invitation answered by Enter leaves the keyboard on '
-        'Next ($answer)', (tester) async {
-      final opened = <Uri>[];
-      final invitation = (await ReviewInvitation.load(
-        SharedPreferencesAsync(),
-        url: 'https://chromewebstore.google.com/detail/courier-bot/abc',
-        open: (uri) async {
-          opened.add(uri);
-          return true;
-        },
-      ))!;
-      var next = 0;
-      final level = _short();
-      await open(
-        tester,
-        level,
-        levelNumber: 29,
-        levelCount: 50,
-        onNext: () => next += 1,
-        reviewInvitation: invitation,
-      );
-      for (final command in _shortSolution) {
-        await press(tester, _keyFor(command));
-      }
-      await press(tester, LogicalKeyboardKey.keyR);
-      await tester.pump(const Duration(seconds: 10));
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-      final key = answer == 'rate'
-          ? text.reviewInviteRate
-          : text.reviewInviteDismiss;
-      expect(find.text(key), findsOneWidget, reason: 'invited');
-
-      await tabTo(tester, level, key);
-      expectRingOnFocus(tester);
-      await press(tester, LogicalKeyboardKey.enter);
-      expect(find.text(key), findsNothing, reason: 'put away');
-      expect(opened, hasLength(answer == 'rate' ? 1 : 0));
-      // Not back up at the header's arrow, where the next Enter would leave
-      // the level.
-      expect(focused(tester, level), text.next);
-      expectRingOnFocus(tester);
-      await press(tester, LogicalKeyboardKey.enter);
-      expect(next, 1);
-    });
-  }
 
   for (final tabbedAway in [false, true]) {
     testWidgets('a delivery slow to save gives the blue key the keyboard back'
@@ -786,7 +732,7 @@ Rect _ringLine(CourierFocusRing ring, Rect box) {
   };
 }
 
-/// Flutter's keys in a browser, which is where the Chrome extension runs:
+/// Flutter's keys in a browser, which is where the web build runs:
 /// Enter is ButtonActivateIntent there, not ActivateIntent, and the arrows
 /// scroll.
 Map<ShortcutActivator, Intent> _browserShortcuts() => {

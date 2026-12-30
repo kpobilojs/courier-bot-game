@@ -85,18 +85,13 @@ void main() {
     }
   });
 
-  test('the surfaces are the four the receiver accepts', () {
+  test('the surfaces are the three the receiver accepts', () {
     // `server/test_events.py` reads this enum and holds the receiver's rule
     // to it; this is the Dart half, so a rename fails here too. A name added
     // here reaches a deployed receiver only when `server/` is merged and
     // redeployed, and a name it does not know is refused silently, with a 204
     // and no row -- so the order is the receiver first, the build second.
-    expect(ReportSurface.values.map((s) => s.name), [
-      'web',
-      'extension',
-      'android',
-      'itch',
-    ]);
+    expect(ReportSurface.values.map((s) => s.name), ['web', 'android', 'itch']);
   });
 
   test('no event carries an identifier of any kind', () async {

@@ -59,19 +59,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get consentTitle => 'Quer ajudar a encontrar os níveis pouco claros?';
-
-  @override
-  String get consentBody =>
-      'O jogo gostaria de enviar algumas contagens anónimas: quando é aberto e que níveis são iniciados, concluídos ou falhados. Ajudam a encontrar os níveis pouco claros. Nada nelas diz quem é, e nada é enviado a menos que o permita.';
-
-  @override
-  String get consentAllow => 'Permitir';
-
-  @override
-  String get consentDecline => 'Não, obrigado';
-
-  @override
   String get about => 'Sobre';
 
   @override
@@ -85,16 +72,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get aboutPrivacyCounts =>
       'O jogo envia algumas contagens anónimas para ajudar a encontrar níveis pouco claros.';
-
-  @override
-  String get aboutCountsOn => 'Contagens anónimas: ligadas';
-
-  @override
-  String get aboutCountsOff => 'Contagens anónimas: desligadas';
-
-  @override
-  String get aboutCountsOffDetail =>
-      'O jogo não envia nada. Ligue esta opção para enviar algumas contagens anónimas que ajudam a encontrar níveis pouco claros.';
 
   @override
   String get aboutContact => 'Dúvidas, problemas ou ideias';
@@ -255,20 +232,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get saveFailed =>
       'Não foi possível guardar o progresso neste dispositivo.';
-
-  @override
-  String get reviewInvite =>
-      'Está a gostar do Courier Bot? Uma avaliação ajuda outros jogadores a encontrá-lo.';
-
-  @override
-  String get reviewInviteRate => 'Avaliar';
-
-  @override
-  String get reviewInviteRateHint =>
-      'Abre a página da loja num novo separador.';
-
-  @override
-  String get reviewInviteDismiss => 'Não, obrigado';
 
   @override
   String get run => 'Executar';

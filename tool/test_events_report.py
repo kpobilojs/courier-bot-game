@@ -9,7 +9,7 @@ Run from the repository root:
 runs it in the part of the job that installs nothing.
 
 Most tests pass their own catalogue rather than reading the real one, so that
-moving a level -- which the owner does (D-052, D-055) -- cannot break a test
+moving a level -- which the owner does (D-055) -- cannot break a test
 about counting. The fixture's catalogue deliberately puts `starter-014` after
 `starter-030`, because a report that sorted by id would get exactly that wrong.
 """
@@ -363,13 +363,32 @@ def surface_lines() -> list[str]:
         stored('level_completed', level='starter-001', commands=5, par=5,
                surface='web'),
         stored('level_started', level='daily-001', surface='web'),
-        # The extension.
-        stored('opened', surface='extension'),
-        stored('level_started', level='starter-002', surface='extension'),
+        # The itch.io build.
+        stored('opened', surface='itch'),
+        stored('level_started', level='starter-002', surface='itch'),
         stored('run_failed', level='starter-002', outcome='blocked',
-               surface='extension'),
+               surface='itch'),
         stored('level_completed', level='starter-002', commands=6, par=6,
-               surface='extension'),
+               surface='itch'),
+    ]
+
+
+def retired_lines() -> list[str]:
+    """Rows as the endpoint stored them while it still accepted `extension`.
+
+    Written out by hand: today's endpoint refuses the name (D-081), so
+    `stored` cannot make them, and the file they are in is append-only.
+    """
+    return [
+        '{"event":"opened","levels_open":25,"version":"0.1.3",'
+        '"surface":"extension","hour":"2026-10-01T09"}\n',
+        '{"event":"level_started","level":"starter-002","version":"0.1.3",'
+        '"surface":"extension","hour":"2026-10-01T09"}\n',
+        '{"event":"run_failed","level":"starter-002","outcome":"blocked",'
+        '"version":"0.1.3","surface":"extension","hour":"2026-10-01T09"}\n',
+        '{"event":"level_completed","level":"starter-002","commands":6,'
+        '"par":6,"version":"0.1.3","surface":"extension",'
+        '"hour":"2026-10-01T10"}\n',
     ]
 
 
@@ -382,7 +401,48 @@ class RowsAreSplitBySurface(unittest.TestCase):
 
     def test_the_surfaces_are_the_ones_the_endpoint_accepts(self):
         self.assertEqual(set(report.SURFACES), events.STRINGS['surface'])
-        self.assertNotIn(report.UNKNOWN, report.SURFACES)
+        self.assertNotIn(report.UNKNOWN, report.STORED_SURFACES)
+
+    def test_rows_from_a_retired_surface_are_still_read(self):
+        self.assertEqual(report.RETIRED_SURFACES, ('extension',))
+        self.assertFalse(
+            set(report.RETIRED_SURFACES) & events.STRINGS['surface'])
+        # The endpoint would refuse the same reports today.
+        for line in retired_lines():
+            sent_body = json.loads(line)
+            del sent_body['hour']
+            sent_body.pop('levels_open', None)
+            with self.assertRaises(events.Rejected):
+                events.parse(json.dumps(sent_body).encode(), now=NOW)
+
+        lines = surface_lines() + retired_lines()
+        result = report.tally(lines, CATALOGUE, skip_first=0)
+        self.assertEqual(result.malformed, [])
+        self.assertEqual(result.counted, 14)
+        self.assertEqual(self.split(result)['extension'], (1, 1, 1, 1))
+        # They are in the curve with every other row.
+        self.assertEqual(counts_at(result, 2).rows(), 6)
+        self.assertEqual(result.opens(), 4)
+
+        # And can be counted alone.
+        alone = report.tally(lines, CATALOGUE, skip_first=0,
+                             surface='extension')
+        self.assertEqual((alone.counted, alone.other_surfaces), (4, 10))
+        self.assertEqual(alone.opens(), 1)
+        self.assertEqual(counts_at(alone, 2).rows(), 3)
+
+    def test_a_retired_surface_is_listed_only_when_it_has_rows(self):
+        def split(lines, surface=None):
+            text = report.report(
+                report.tally(lines, CATALOGUE, skip_first=0, surface=surface),
+                0, 'surfaces.jsonl')
+            return text.split('BY SURFACE\n')[1].split('BY CATALOGUE')[0]
+
+        self.assertNotIn('extension', split(surface_lines()))
+        self.assertRegex(split(surface_lines() + retired_lines()),
+                         r'\nextension +1 +1 +1 +1 +4\n')
+        self.assertRegex(split(surface_lines(), 'extension'),
+                         r'\nextension \* +0 +0 +0 +0 +0\n')
 
     def test_every_surface_is_counted_and_rows_without_one_apart(self):
         result = report.tally(surface_lines(), CATALOGUE, skip_first=0)
@@ -391,9 +451,9 @@ class RowsAreSplitBySurface(unittest.TestCase):
         self.assertEqual(result.other_surfaces, 0)
         self.assertEqual(self.split(result), {
             'web': (1, 2, 1, 0),
-            'extension': (1, 1, 1, 1),
             'android': (0, 0, 0, 0),
-            'itch': (0, 0, 0, 0),
+            'itch': (1, 1, 1, 1),
+            'extension': (0, 0, 0, 0),
             report.BEFORE_SURFACE: (1, 1, 0, 0),
         })
         self.assertEqual(report.BEFORE_SURFACE, 'unknown (before surface)')
@@ -412,22 +472,22 @@ class RowsAreSplitBySurface(unittest.TestCase):
         self.assertEqual(web.opens(), 1)
         self.assertEqual(set(web.unknown_levels), {'daily-001'})
 
-        extension = report.tally(surface_lines(), CATALOGUE, skip_first=0,
-                                 surface='extension')
-        self.assertEqual((extension.counted, extension.other_surfaces), (4, 6))
-        self.assertEqual(counts_at(extension, 1).rows(), 0)
-        second = counts_at(extension, 2)
+        itch = report.tally(surface_lines(), CATALOGUE, skip_first=0,
+                            surface='itch')
+        self.assertEqual((itch.counted, itch.other_surfaces), (4, 6))
+        self.assertEqual(counts_at(itch, 1).rows(), 0)
+        second = counts_at(itch, 2)
         self.assertEqual((second.starts, second.completions,
                           second.failed_runs), (1, 1, 1))
-        self.assertEqual(extension.opens(), 1)
-        self.assertEqual(extension.unknown_levels, {})
+        self.assertEqual(itch.opens(), 1)
+        self.assertEqual(itch.unknown_levels, {})
 
         android = report.tally(surface_lines(), CATALOGUE, skip_first=0,
                                surface='android')
         self.assertEqual((android.counted, android.other_surfaces), (0, 10))
 
         # Whatever is chosen, the split is the whole file's.
-        for result in (web, extension, android):
+        for result in (web, itch, android):
             self.assertEqual(
                 self.split(result),
                 self.split(report.tally(surface_lines(), CATALOGUE,
@@ -445,7 +505,7 @@ class RowsAreSplitBySurface(unittest.TestCase):
         result = report.tally(fixture_lines(), CATALOGUE)
         self.assertEqual(result.by_surface[report.BEFORE_SURFACE].rows(),
                          result.counted)
-        for surface in report.SURFACES:
+        for surface in report.STORED_SURFACES:
             self.assertEqual(result.by_surface[surface].rows(), 0)
 
     def test_the_test_rows_are_not_in_the_split(self):
@@ -467,8 +527,8 @@ class RowsAreSplitBySurface(unittest.TestCase):
                 self.assertEqual(result.counted, 0)
                 self.assertEqual(
                     [reason for _, reason in result.malformed],
-                    ['level_started: surface is none of web, extension, '
-                     'android, itch'],
+                    ['level_started: surface is none of web, android, itch, '
+                     'extension'],
                 )
                 self.assertEqual(
                     sum(c.rows() for c in result.by_surface.values()), 0)
@@ -485,7 +545,7 @@ class RowsAreSplitBySurface(unittest.TestCase):
         rows = {line.split('  ')[0].strip(): line.split()[-5:]
                 for line in split.splitlines()[2:] if line.strip()}
         self.assertEqual(rows['web'], ['1', '2', '1', '0', '4'])
-        self.assertEqual(rows['extension'], ['1', '1', '1', '1', '4'])
+        self.assertEqual(rows['itch'], ['1', '1', '1', '1', '4'])
         self.assertEqual(rows['android'], ['0', '0', '0', '0', '0'])
         self.assertEqual(rows['unknown (before surface)'],
                          ['1', '1', '0', '0', '2'])
@@ -495,12 +555,12 @@ class RowsAreSplitBySurface(unittest.TestCase):
 
         chosen = report.report(
             report.tally(surface_lines(), CATALOGUE, skip_first=0,
-                         surface='extension'), 0, 'surfaces.jsonl')
+                         surface='itch'), 0, 'surfaces.jsonl')
         self.assertIn('4 counted, 0 malformed, 6 from another surface.\n',
                       chosen)
-        self.assertIn('--surface extension: only rows the extension build '
+        self.assertIn('--surface itch: only rows the itch build '
                       'sent are counted below.', chosen)
-        self.assertIn('extension *', chosen)
+        self.assertIn('itch *', chosen)
 
         unknown = report.report(
             report.tally(surface_lines(), CATALOGUE, skip_first=0,
@@ -588,12 +648,12 @@ class TheCommandLine(unittest.TestCase):
             source = pathlib.Path(directory) / 'events.jsonl'
             source.write_text(''.join(surface_lines()), encoding='utf-8')
             code, out, _ = self.run_main(str(source), '--skip-first', '0',
-                                         '--surface', 'extension')
+                                         '--surface', 'itch')
             self.assertEqual(code, 0)
             self.assertIn('6 from another surface', out)
 
             code, out, _ = self.run_main(str(source), '--skip-first', '0',
-                                         '--surface', 'extension', '--csv',
+                                         '--surface', 'itch', '--csv',
                                          '-')
             self.assertEqual(code, 0)
             by_level = {row['level']: row
@@ -603,7 +663,7 @@ class TheCommandLine(unittest.TestCase):
             self.assertEqual(by_level['starter-002']['failed_runs'], '1')
             # A spreadsheet made from one surface says which, on every row.
             self.assertEqual({row['surface'] for row in by_level.values()},
-                             {'extension'})
+                             {'itch'})
 
             code, out, _ = self.run_main(str(source), '--skip-first', '0',
                                          '--surface', 'unknown')
@@ -664,7 +724,7 @@ class TheCommandLine(unittest.TestCase):
         '"par":5,"version":"0.1.3","surface":"web","hour":"2026-01-01T12"}': 1,
     }
     UNATTRIBUTED_ROW = ('{"event":"level_started","level":"starter-004",'
-                        '"version":"0.1.3","surface":"extension",'
+                        '"version":"0.1.3","surface":"itch",'
                         '"hour":"2026-01-02T18"}')
 
     def owner_rows(self):

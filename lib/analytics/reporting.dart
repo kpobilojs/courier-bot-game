@@ -1,22 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'analytics.dart';
-import 'consent.dart';
 import 'http_analytics.dart';
-
-/// What `main` hands the app for the session: what the game reports through,
-/// and, in a build that asks first, the player's answer.
-class ReportingSession {
-  const ReportingSession._(this.analytics, this.consent);
-
-  /// Every report the session makes goes through this, and nothing reaches
-  /// the network except through it.
-  final Analytics analytics;
-
-  /// The answer the consent card and the About row show and change. Null in a
-  /// build that does not ask (`Reporting.asksFirst`), which shows neither.
-  final AnalyticsConsent? consent;
-}
 
 /// Whether this session reports, and as which surface. Decided once, in
 /// `main`, by [openSession], before the first event is sent.
@@ -33,39 +18,21 @@ abstract final class Reporting {
   /// that is not for the web is the Android app, so an Android build that is
   /// given an endpoint and not the surface still reports as `android` rather
   /// than being counted as the website. The builds that report pass it anyway:
-  /// the web deploy passes `web`, `tool/build_extension.sh` passes `extension`
-  /// and refuses a value from its caller, and an Android release build would
-  /// pass `android` beside the endpoint. The extension is a web build, which is why
-  /// its packer cannot leave it to this default.
+  /// the web deploy passes `web`, `tool/build_itch.sh` passes `itch` and
+  /// refuses a value from its caller, and an Android release build would pass
+  /// `android` beside the endpoint. The itch.io build is a web build, which is
+  /// why its packer cannot leave it to this default.
   static const surface = String.fromEnvironment(
     'COURIER_SURFACE',
     defaultValue: kIsWeb ? 'web' : 'android',
   );
 
-  /// Whether a build of [surface] asks the player before it sends anything.
+  /// Starts this session's reporting: decides whether it reports at all, sends
+  /// `opened` if it does, and returns what the game reports through for the
+  /// rest of the session.
   ///
-  /// The Chrome extension asks (D-071, the owner's decision of 2026-09-17):
-  /// the store wants the disclosure inside the product, and agreement by a
-  /// specific action, before any data is collected, and says a store
-  /// description does not count. The website does not ask, and reports as it
-  /// did before. Android does not ask yet. The Android build that has to
-  /// changes its arm here and nothing else, because every surface's reports
-  /// already go through the gate [openSession] builds, and a surface added to
-  /// [ReportSurface] does not compile until it has an arm.
-  static bool asksFirst(ReportSurface surface) => switch (surface) {
-    ReportSurface.extension => true,
-    ReportSurface.web || ReportSurface.android || ReportSurface.itch => false,
-  };
-
-  /// Starts this session's reporting: decides whether it reports at all; in a
-  /// build that [asksFirst], reads the player's answer from [consent]; sends
-  /// `opened` if and when the session may; and returns both for the rest of
-  /// the session.
-  ///
-  /// This is the only way in, and `main` calls it once. It takes the store
-  /// rather than an answer so that a caller cannot hand it an Allow, and it
-  /// sends `opened` itself so that nothing can be sent before the answer is
-  /// decided.
+  /// This is the only way in, and `main` calls it once. It sends `opened`
+  /// itself so that nothing can be sent before the decision is made.
   ///
   /// Nothing at all is sent — `opened` included — and the session's reports go
   /// to [NoAnalytics], when any one of these holds:
@@ -77,41 +44,20 @@ abstract final class Reporting {
   ///   one build's numbers in another's curve. The build scripts are where a
   ///   bad value is stopped; this is what happens to a build made some other
   ///   way.
-  ///
-  /// **In a build that [asksFirst]**, what is left goes out only while the
-  /// player's answer is Allow. Until they answer, and after No thanks, the
-  /// gate drops every report. None is queued, so nothing that happened before
-  /// an Allow is sent after it. `opened` describes the session rather than
-  /// something the player did, and it goes once, at the moment the answer
-  /// becomes Allow: on the card, on the About screen, or at launch when an
-  /// earlier session kept Allow. Turned off and on again, the session does not
-  /// send it twice.
-  ///
-  /// A build that asks shows the card whether or not it was given an endpoint:
-  /// the question is the same, and what follows an Allow is nothing at all.
-  /// That over-declares, which is the safe direction (D-068).
-  static Future<ReportingSession> openSession({
-    required ConsentStore consent,
+  static Analytics openSession({
     required String version,
     String endpoint = Reporting.endpoint,
     String surface = Reporting.surface,
     Client? client,
-  }) async {
-    final reports = _decide(
+  }) {
+    final analytics = _decide(
       version: version,
       endpoint: endpoint,
       surface: surface,
       client: client,
     );
-    final named = surfaceNamed(surface);
-    // A build that does not ask reads nothing from the device for this.
-    final answer = named != null && asksFirst(named)
-        ? AnalyticsConsent(choice: await consent.read(), store: consent)
-        : null;
-    return ReportingSession._(
-      _ConsentGate(reports, answer, GameEvents.opened()),
-      answer,
-    );
+    analytics.send(GameEvents.opened());
+    return analytics;
   }
 
   static Analytics _decide({
@@ -151,42 +97,5 @@ abstract final class Reporting {
       }
     }
     return null;
-  }
-}
-
-/// The one place a session's reports pass on their way out.
-///
-/// With no consent — a build that does not ask — it passes everything, and
-/// `opened` goes as soon as the gate is built, before the first frame, as it
-/// did before there was a gate. With one, it passes nothing unless the answer
-/// is Allow.
-class _ConsentGate implements Analytics {
-  _ConsentGate(this._reports, this._consent, this._opened) {
-    _consent?.addListener(_release);
-    _release();
-  }
-
-  final Analytics _reports;
-  final AnalyticsConsent? _consent;
-
-  /// Until it has been sent, which is once a session.
-  AnalyticsEvent? _opened;
-
-  bool get _open => _consent?.allowed ?? true;
-
-  /// Sends `opened`, once, as soon as the session may report.
-  void _release() {
-    final opened = _opened;
-    if (opened != null && _open) {
-      _opened = null;
-      _reports.send(opened);
-    }
-  }
-
-  @override
-  void send(AnalyticsEvent event) {
-    if (_open) {
-      _reports.send(event);
-    }
   }
 }

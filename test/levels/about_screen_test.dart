@@ -124,7 +124,7 @@ void main() {
     expect(find.text(shownIssues), findsOneWidget);
     expect(shownIssues, 'github.com/example/courier-bot/issues');
     // Relative, so the browser takes the copy beside the game: the site's own,
-    // or the one packed into the extension, which needs no network.
+    // or the one packed into the itch.io build.
     expect(opener.opened.first.hasScheme, isFalse);
     expect(File('web/${opener.opened.first.path}').existsSync(), isTrue);
 
@@ -295,11 +295,9 @@ void main() {
     expect(find.byIcon(Icons.open_in_new), findsNothing);
   });
 
-  // The line under Privacy is the game's own statement that it reports (D-071,
-  // decision 4), so it has to be there, and be said, in every language the
-  // game speaks -- not only in the English a reviewer reads. It is not the
-  // store's in-product disclosure with consent before collection, which D-071
-  // leaves open.
+  // The line under Privacy is the game's own statement that it reports, so it
+  // has to be there, and be said, in every language the game speaks -- not
+  // only in the English a reviewer reads.
   for (final locale in AppLocalizations.supportedLocales) {
     testWidgets(
       'in ${locale.languageCode} Privacy says the game sends counts',

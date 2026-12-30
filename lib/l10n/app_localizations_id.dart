@@ -58,19 +58,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get consentTitle => 'Bantu temukan level yang kurang jelas?';
-
-  @override
-  String get consentBody =>
-      'Game ini ingin mengirim sedikit statistik anonim: kapan game dibuka, dan level mana yang dimulai, diselesaikan, atau gagal. Statistik ini membantu menemukan level yang kurang jelas. Tidak ada isinya yang menunjukkan siapa Anda, dan tidak ada yang dikirim kecuali Anda mengizinkannya.';
-
-  @override
-  String get consentAllow => 'Izinkan';
-
-  @override
-  String get consentDecline => 'Tidak, terima kasih';
-
-  @override
   String get about => 'Tentang';
 
   @override
@@ -84,16 +71,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get aboutPrivacyCounts =>
       'Game ini mengirim sedikit statistik anonim untuk membantu menemukan level yang kurang jelas.';
-
-  @override
-  String get aboutCountsOn => 'Statistik anonim: Aktif';
-
-  @override
-  String get aboutCountsOff => 'Statistik anonim: Nonaktif';
-
-  @override
-  String get aboutCountsOffDetail =>
-      'Game ini tidak mengirim apa pun. Aktifkan untuk mengirim sedikit statistik anonim yang membantu menemukan level yang kurang jelas.';
 
   @override
   String get aboutContact => 'Pertanyaan, masalah, atau ide';
@@ -251,19 +228,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get saveFailed => 'Progres tidak bisa disimpan di perangkat ini.';
-
-  @override
-  String get reviewInvite =>
-      'Suka Courier Bot? Rating membantu pemain lain menemukan game ini.';
-
-  @override
-  String get reviewInviteRate => 'Beri rating';
-
-  @override
-  String get reviewInviteRateHint => 'Membuka halaman toko di tab baru.';
-
-  @override
-  String get reviewInviteDismiss => 'Tidak, terima kasih';
 
   @override
   String get run => 'Jalankan';

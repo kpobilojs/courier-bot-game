@@ -132,7 +132,6 @@ class GameArrangement extends MultiChildRenderObjectWidget {
     this.hintKeeps = 0,
     this.columnMetrics,
     this.boardOnLeading = BOARD_ON_LEADING,
-    this.consoleHold,
     super.key,
   }) : super(children: [header, hint, board, console]);
 
@@ -205,15 +204,6 @@ class GameArrangement extends MultiChildRenderObjectWidget {
   /// See [BOARD_ON_LEADING].
   final bool boardOnLeading;
 
-  /// The most height the console may take in the column while something the
-  /// board must not pay for is showing in it -- the review invitation (D-052).
-  /// Null otherwise.
-  ///
-  /// The column only. A board standing beside the column takes nothing from
-  /// the console, so there the console grows up from the foot to show the
-  /// whole of what arrived, and not one key moves.
-  final double? consoleHold;
-
   /// Paper kept round a board standing beside the column, on all four sides,
   /// and so the gap between the column and the board at every window size.
   ///
@@ -239,7 +229,6 @@ class GameArrangement extends MultiChildRenderObjectWidget {
       hintKeeps: hintKeeps,
       columnMetrics: columnMetrics,
       boardOnLeading: boardOnLeading,
-      consoleHold: consoleHold,
       textDirection: Directionality.of(context),
     );
   }
@@ -261,7 +250,6 @@ class GameArrangement extends MultiChildRenderObjectWidget {
       ..hintKeeps = hintKeeps
       ..columnMetrics = columnMetrics
       ..boardOnLeading = boardOnLeading
-      ..consoleHold = consoleHold
       ..textDirection = Directionality.of(context);
   }
 }
@@ -287,7 +275,6 @@ class RenderGameArrangement extends RenderBox
     double boardFloor = 0,
     double hintKeeps = 0,
     Object? columnMetrics,
-    double? consoleHold,
   }) : _placement = placement,
        _columns = columns,
        _rows = rows,
@@ -299,7 +286,6 @@ class RenderGameArrangement extends RenderBox
        _hintKeeps = hintKeeps,
        _columnMetrics = columnMetrics,
        _boardOnLeading = boardOnLeading,
-       _consoleHold = consoleHold,
        _textDirection = textDirection;
 
   /// The arrangement this screen is standing in, as last decided.
@@ -379,13 +365,6 @@ class RenderGameArrangement extends RenderBox
   set boardOnLeading(bool value) {
     if (value == _boardOnLeading) return;
     _boardOnLeading = value;
-    markNeedsLayout();
-  }
-
-  double? _consoleHold;
-  set consoleHold(double? value) {
-    if (value == _consoleHold) return;
-    _consoleHold = value;
     markNeedsLayout();
   }
 
@@ -606,11 +585,7 @@ class RenderGameArrangement extends RenderBox
     // window, so a console capped at the room under the band's *natural*
     // height grows upward into a band the player has since opened, and paints
     // over it: 18 dp in English, 67 dp in Urdu, on an 844x390 window.
-    layoutConsole(
-      horizontal
-          ? underHint
-          : math.min(stackedCap, _consoleHold ?? double.infinity),
-    );
+    layoutConsole(horizontal ? underHint : stackedCap);
 
     final double columnLeft;
     // The size comes from the area the board is handed now, so a board in

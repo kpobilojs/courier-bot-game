@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../analytics/analytics.dart';
-import '../analytics/consent.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/languages.dart';
 import '../levels/level_select_screen.dart';
 import '../progression/progression_controller.dart';
-import '../review/review_invitation.dart';
 import '../theme/courier_theme.dart';
 
 class CourierBotApp extends StatelessWidget {
@@ -14,20 +12,12 @@ class CourierBotApp extends StatelessWidget {
     required this.progression,
     required this.language,
     this.analytics = const NoAnalytics(),
-    this.consent,
-    this.reviewInvitation,
     super.key,
   });
 
   final ProgressionController progression;
   final LocaleController language;
   final Analytics analytics;
-
-  /// The player's answer about the anonymous counts, in a build that asks
-  /// before it reports; null in one that does not, which shows no card and no
-  /// About row (`Reporting.asksFirst`).
-  final AnalyticsConsent? consent;
-  final ReviewInvitation? reviewInvitation;
 
   @override
   Widget build(BuildContext context) {
@@ -78,8 +68,6 @@ class CourierBotApp extends StatelessWidget {
         progression: progression,
         language: language,
         analytics: analytics,
-        consent: consent,
-        reviewInvitation: reviewInvitation,
       ),
     );
   }

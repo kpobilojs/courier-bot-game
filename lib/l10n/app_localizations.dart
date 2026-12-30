@@ -186,30 +186,6 @@ abstract class AppLocalizations {
   /// **'Level {number}, {title}. Not solved.'**
   String levelCardNotSolved(int number, String title);
 
-  /// Heading of a card at the top of the level list, shown only by the Chrome extension, once, before it sends anything. It asks whether the game may send anonymous counts; the player answers Allow or No thanks. Warm and plain, a question between people, not legal language.
-  ///
-  /// In en, this message translates to:
-  /// **'Help find the levels that are unclear?'**
-  String get consentTitle;
-
-  /// Under consentTitle. This is what the player agrees to, so every fact in it has to survive translation: what is sent (when the game is opened, and which level was started, finished or failed), why (to find the levels that are hard to understand), that nothing in it identifies the player, and that nothing at all is sent unless they allow it. Say it so that only Allow starts the sending: not 'until you choose', which reads as if No thanks would start it too. Plain words; the Privacy link under it gives the detail.
-  ///
-  /// In en, this message translates to:
-  /// **'The game would like to send a few anonymous counts: when it is opened, and which levels are started, finished or failed. They help find the levels that are unclear. Nothing in them says who you are, and nothing is sent unless you allow it.'**
-  String get consentBody;
-
-  /// Button on the consent card: the game may send the anonymous counts. Drawn exactly like consentDecline, so neither answer is pushed.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow'**
-  String get consentAllow;
-
-  /// Button on the consent card: the game sends nothing. The card does not come back, and the player can change the answer on the About screen, so this must not promise to ask later ('Not now', 'Maybe later').
-  ///
-  /// In en, this message translates to:
-  /// **'No thanks'**
-  String get consentDecline;
-
   /// The i button beside the globe on the level list, and the name a screen reader gives the screen it opens: the game's version, its privacy page, an address to write to and the licences.
   ///
   /// In en, this message translates to:
@@ -228,29 +204,11 @@ abstract class AppLocalizations {
   /// **'Privacy'**
   String get aboutPrivacy;
 
-  /// Second line of the Privacy button on the About screen, and the in-game notice that the game reports: when the game is opened, and which level was started, finished or failed. Anonymous: nothing in them says who the player is. The point is finding levels that are hard to understand. Plain words, not legal language; the privacy page it sits on gives the detail. In the Chrome extension, which asks first, it is the line under aboutCountsOn instead, shown only while the player has the counts on.
+  /// Second line of the Privacy button on the About screen, and the in-game notice that the game reports: when the game is opened, and which level was started, finished or failed. Anonymous: nothing in them says who the player is. The point is finding levels that are hard to understand. Plain words, not legal language; the privacy page it sits on gives the detail.
   ///
   /// In en, this message translates to:
   /// **'The game sends a few anonymous counts to help find unclear levels.'**
   String get aboutPrivacyCounts;
-
-  /// A row on the About screen of the Chrome extension that turns the anonymous counts on and off, while they are on; pressing it turns them off. The counts are the ones consentBody describes. The line under it is aboutPrivacyCounts.
-  ///
-  /// In en, this message translates to:
-  /// **'Anonymous counts: On'**
-  String get aboutCountsOn;
-
-  /// The same row while the counts are off, including before the player has answered the consent card; pressing it turns them on. The line under it is aboutCountsOffDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Anonymous counts: Off'**
-  String get aboutCountsOff;
-
-  /// Under aboutCountsOff: while the counts are off, no report of any kind leaves the device. The second sentence says what pressing the row starts, because the row is also a way to allow the counts, and a player may press it before ever reading the consent card: the same anonymous counts as aboutPrivacyCounts, for the same reason.
-  ///
-  /// In en, this message translates to:
-  /// **'The game sends nothing. Turn this on to send a few anonymous counts that help find unclear levels.'**
-  String get aboutCountsOffDetail;
 
   /// Button: opens the player's own email app with a message addressed to the developer. An invitation to write about anything, not a support desk: it promises no reply time.
   ///
@@ -467,30 +425,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Progress could not be saved on this device.'**
   String get saveFailed;
-
-  /// Shown in the console under the line that says the parcel arrived, at most twice in the life of an install: after the player finishes level 29 and level 50. Short and warm, and no guilt: no 'please', no 'it only takes a second', nothing about the person who made the game. The game's name is not translated.
-  ///
-  /// In en, this message translates to:
-  /// **'Enjoying Courier Bot? A rating helps other players find it.'**
-  String get reviewInvite;
-
-  /// Button: opens the game's store page in a new tab, where the player can leave a rating.
-  ///
-  /// In en, this message translates to:
-  /// **'Rate it'**
-  String get reviewInviteRate;
-
-  /// Screen-reader hint on the rate button, so nobody leaves the game without being told.
-  ///
-  /// In en, this message translates to:
-  /// **'Opens the store page in a new tab.'**
-  String get reviewInviteRateHint;
-
-  /// Button: closes the invitation. It is not asked again for this level, so this must not promise a later ('Not now', 'Maybe later').
-  ///
-  /// In en, this message translates to:
-  /// **'No thanks'**
-  String get reviewInviteDismiss;
 
   /// Starts the program.
   ///

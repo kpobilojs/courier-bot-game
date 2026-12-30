@@ -3,14 +3,11 @@ import 'package:flutter/material.dart';
 import '../game/domain/level_definition.dart';
 import '../theme/courier_layout.dart';
 import '../analytics/analytics.dart';
-import '../analytics/consent.dart';
-import '../analytics/consent_card.dart';
 import '../l10n/labels.dart';
 import '../l10n/languages.dart';
 import '../game/presentation/board_thumbnail.dart';
 import '../game/presentation/game_screen.dart';
 import '../progression/progression_controller.dart';
-import '../review/review_invitation.dart';
 import '../theme/courier_colors.dart';
 import '../theme/material_surface.dart';
 import 'about_screen.dart';
@@ -21,30 +18,12 @@ class LevelSelectScreen extends StatelessWidget {
     required this.progression,
     required this.language,
     this.analytics = const NoAnalytics(),
-    this.consent,
-    this.reviewInvitation,
-    this.open,
     super.key,
   });
 
   final ProgressionController progression;
   final LocaleController language;
   final Analytics analytics;
-
-  /// The player's answer about the anonymous counts, in a build that asks
-  /// before it reports (D-071). Unanswered, the question stands at the top of
-  /// the list; answered or null, nothing does. The About screen's row changes
-  /// it either way.
-  final AnalyticsConsent? consent;
-
-  /// Takes the player to a page outside the game: the privacy page, from the
-  /// consent card and the About screen. Null takes the platform's own way out
-  /// (`lib/review/open_link.dart`).
-  final Future<bool> Function(Uri uri)? open;
-
-  /// Handed to every level, which asks it with its catalogue position. Null in
-  /// a build with no store listing to invite to (D-052).
-  final ReviewInvitation? reviewInvitation;
 
   @override
   Widget build(BuildContext context) {
@@ -83,36 +62,9 @@ class LevelSelectScreen extends StatelessWidget {
                           completedCount: completedCount,
                           total: progression.catalog.length,
                           language: language,
-                          consent: consent,
-                          open: open,
                         ),
                       ),
                     ),
-                    // Under the header and above the first level: the first
-                    // thing on the first screen, and never over a level
-                    // (D-066). The cards' own margins, so it lines up with
-                    // them.
-                    if (consent case final consent?)
-                      ValueListenableBuilder<ConsentChoice>(
-                        valueListenable: consent,
-                        builder: (context, choice, _) =>
-                            choice == ConsentChoice.unasked
-                            ? SliverPadding(
-                                padding: EdgeInsets.fromLTRB(
-                                  16 + side,
-                                  0,
-                                  rightGutter + side,
-                                  14,
-                                ),
-                                sliver: SliverToBoxAdapter(
-                                  child: ConsentCard(
-                                    consent: consent,
-                                    open: open,
-                                  ),
-                                ),
-                              )
-                            : const SliverToBoxAdapter(),
-                      ),
                     SliverPadding(
                       padding: EdgeInsets.fromLTRB(
                         16 + side,
@@ -171,7 +123,6 @@ class LevelSelectScreen extends StatelessWidget {
     return MaterialPageRoute<void>(
       builder: (_) => GameScreen(
         analytics: analytics,
-        reviewInvitation: reviewInvitation,
         level: level,
         levelNumber: index + 1,
         levelCount: progression.catalog.length,
@@ -197,15 +148,11 @@ class _Header extends StatelessWidget {
     required this.completedCount,
     required this.total,
     required this.language,
-    required this.consent,
-    required this.open,
   });
 
   final int completedCount;
   final int total;
   final LocaleController language;
-  final AnalyticsConsent? consent;
-  final Future<bool> Function(Uri uri)? open;
 
   @override
   Widget build(BuildContext context) {
@@ -240,7 +187,7 @@ class _Header extends StatelessWidget {
                 // screen for a way out looks first, and clear of the level
                 // cards so it is not mistaken for one of them. The About i
                 // stands on its inner side, so the globe keeps the corner.
-                AboutButton(consent: consent, open: open),
+                const AboutButton(),
                 LanguageButton(controller: language),
               ],
             ),

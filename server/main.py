@@ -15,8 +15,8 @@ each quiet stretch, which is the drop-off curve itself (D-028).
 CORS-safelisted value, so the browser sends an `OPTIONS` preflight *before* the
 `POST`. A service that answers only `POST` fails with nothing useful in the
 console. `Access-Control-Allow-Origin: *` rather than an origin list, because
-the extension's origin is `chrome-extension://<id>` whatever hostname this has,
-and that is what lets its manifest declare no permissions at all (D-022).
+the game is served from more than one host -- GitHub Pages and itch.io's own
+domain -- and nothing in an answer is private to any of them.
 
 **No IP is recorded, anywhere.** `web/legal/privacy.html` promises no
 identifiers of any kind, and that promise is about what is *kept*, not only

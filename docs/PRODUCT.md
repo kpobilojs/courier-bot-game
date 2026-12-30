@@ -60,7 +60,7 @@ listing describes a puzzle game for people who like logic puzzles.
 A single early level should usually take seconds to a few minutes, not tens of minutes.
 
 The whole loop works from the keyboard alone as well as by pointer (D-069),
-because the extension is only ever a desktop tab: Tab and Shift+Tab reach every
+because the game is often a desktop tab: Tab and Shift+Tab reach every
 control and Enter or Space presses it, and the console has keys of its own --
 ↑ ← → add Forward, Left and Right, ↓ adds Pick / Drop, `1` adds Call P1,
 Backspace takes the last command off, `R` runs, resumes or stops, `,` and `.`
@@ -153,54 +153,6 @@ The preferred content model includes:
 Content groupings are data organization. Every build carries the whole catalogue, and every level in it is open from the first launch (D-080).
 
 Level content should remain data, not forks of game code. The first release should favor fewer well-tested levels over a large quantity of filler.
-
-## Asking for a store review
-
-Built 2026-09-17, and off in every build until it is given the listing's
-address (the last point below).
-
-**The ask.** After finishing a level, invite the player to rate the game on its
-Chrome Web Store listing. Twice in the life of the install, after finishing
-level 29 and after finishing level 50, and nowhere else. The owner set that cap
-explicitly: *"no more than that"*. It is the feature, not a parameter of it — a
-third prompt is not a tuning decision, it is a different product.
-
-**What that constrains.**
-
-- Two prompts, ever, per install. The fact that a prompt has been shown is
-  persisted beside progress, under its own storage key rather than inside the
-  progress schema (D-022), and written before the prompt appears, so an
-  uninstall — or clearing the game's site data, which erases progress too — is
-  the only thing that resets it. Replaying a level is not a new occasion:
-  finishing it again after its prompt was shown does nothing.
-- After a completed level, never after a failed run. The anchors are catalogue
-  positions, not level ids (D-055), and the prompt waits for a delivery rather than firing on
-  entry. Concretely: **on finishing level 29** and **on finishing level 50**
-  (the owner, 2026-09-17). Level 29 is "Everything you have", moved there for
-  this among other reasons (D-055) — the ask lands on somebody who has just
-  solved a hard one, not on somebody who has just walked through an easy one.
-- Dismissing is one tap and is remembered. A player who says no at 29 is still
-  asked at 50, because that is the agreed schedule, and never again after.
-- The prompt is a link out. An extension has no in-place review API, so this
-  opens the listing in a new tab. It never blocks play: it sits in the console
-  under the line that says the parcel arrived, covers no control and needs no
-  answer — Next, Done and editing the program all work with it showing.
-- Analytics records nothing about it — not that a prompt was shown, taken or
-  dismissed (the owner, 2026-09-17). That would change what the game collects,
-  which the privacy page has to say first (D-068).
-- The listing's address is a build flag,
-  `--dart-define=COURIER_REVIEW_URL=https://…`, because the store assigns the
-  extension's ID at first upload. Empty, or anything but an `https://` URL
-  with a host and no whitespace, turns the feature off entirely — which is
-  what the live web build and today's extension are. `tool/build_extension.sh`
-  asks the game's own rule and refuses an address the game would not link to,
-  rather than packing an extension that silently never asks.
-
-**Level 50 exists, so both prompts can fire.** This paragraph once warned that
-the level-50 prompt was dead because the catalogue held 42 levels. The
-catalogue reached 50 on 2026-09-04 and that is settled. The positions are 29
-and 50 and the cap is still two in the life of an install; what changed is
-that the feature can now be built whole. See the note on D-052.
 
 ## Product differentiation
 

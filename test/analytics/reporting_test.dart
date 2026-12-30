@@ -2,12 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:courier_bot/analytics/analytics.dart';
-import 'package:courier_bot/analytics/consent.dart';
 import 'package:courier_bot/analytics/http_analytics.dart';
 import 'package:courier_bot/analytics/reporting.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -33,12 +31,11 @@ class _RecordingClient implements Client {
 const _endpoint = 'https://example.invalid/e';
 
 /// A session opened as `main` opens it: one launch of the game.
-Future<ReportingSession> _open(
+Analytics _open(
   _RecordingClient client, {
   String endpoint = _endpoint,
   String surface = 'web',
 }) => Reporting.openSession(
-  consent: ConsentStore(SharedPreferencesAsync()),
   version: '0.1.0',
   endpoint: endpoint,
   surface: surface,
@@ -46,19 +43,19 @@ Future<ReportingSession> _open(
 );
 
 /// Everything a player does on one level: starts it, fails a run, finishes it.
-void _playOneLevel(ReportingSession session) => session.analytics
+void _playOneLevel(Analytics analytics) => analytics
   ..send(GameEvents.levelStarted('starter-001'))
   ..send(GameEvents.runFailed('starter-001', 'blocked'))
   ..send(GameEvents.levelCompleted('starter-001', commands: 5, par: 5));
 
 /// What a session sends when it opens the game, as `main` opens it, and plays
-/// one level. In a build that asks, nobody has answered.
+/// one level.
 Future<List<Map<String, Object?>>> _openAndPlayOneLevel({
   String endpoint = _endpoint,
   String surface = 'web',
 }) async {
   final client = _RecordingClient();
-  _playOneLevel(await _open(client, endpoint: endpoint, surface: surface));
+  _playOneLevel(_open(client, endpoint: endpoint, surface: surface));
   return client.reports();
 }
 
@@ -72,7 +69,7 @@ void main() {
     // The ordinary test run is compiled without COURIER_SURFACE, like a local
     // build, and runs on the VM, where the default is `android`; a web build
     // told nothing is `web`. The builds that report pass it anyway
-    // (tool/build_extension.sh, tool/build_itch.sh).
+    // (.github/workflows/deploy-web.yml, tool/build_itch.sh).
     expect(Reporting.surface, kIsWeb ? 'web' : 'android');
     expect(
       Reporting.surfaceNamed(Reporting.surface),
@@ -80,206 +77,54 @@ void main() {
     );
   });
 
-  test('only the extension asks first', () {
-    // D-071, the owner's decision of 2026-09-17. Android does not ask yet;
-    // the build that has to changes its arm in `asksFirst`.
-    expect(
-      {
-        for (final surface in ReportSurface.values)
-          surface: Reporting.asksFirst(surface),
-      },
-      {
-        ReportSurface.web: false,
-        ReportSurface.extension: true,
-        ReportSurface.android: false,
-        ReportSurface.itch: false,
-      },
-    );
-  });
-
   test('no endpoint means nothing is sent, whatever the surface', () async {
     for (final surface in ReportSurface.values) {
       final client = _RecordingClient();
-      final session = await _open(client, endpoint: '', surface: surface.name);
-      await session.consent?.allow();
-      _playOneLevel(session);
+      _playOneLevel(_open(client, endpoint: '', surface: surface.name));
       expect(await client.reports(), isEmpty, reason: surface.name);
     }
   });
 
-  test('a session that does not ask sends opened first, and every event with '
-      'its surface', () async {
-    for (final surface in ReportSurface.values.where(
-      (surface) => !Reporting.asksFirst(surface),
-    )) {
-      final sent = await _openAndPlayOneLevel(surface: surface.name);
-      expect(sent.map((e) => e['event']), [
-        'opened',
-        'level_started',
-        'run_failed',
-        'level_completed',
-      ]);
-      // Every level is open from the first launch (D-080), so `opened` says
-      // that the game was opened and nothing else.
-      expect(sent.first, {
-        'event': 'opened',
-        'version': '0.1.0',
-        'surface': surface.name,
-      });
-      for (final payload in sent) {
-        expect(payload['surface'], surface.name);
+  test(
+    'a session sends opened first, and every event with its surface',
+    () async {
+      for (final surface in ReportSurface.values) {
+        final sent = await _openAndPlayOneLevel(surface: surface.name);
+        expect(sent.map((e) => e['event']), [
+          'opened',
+          'level_started',
+          'run_failed',
+          'level_completed',
+        ]);
+        // Every level is open from the first launch (D-080), so `opened` says
+        // that the game was opened and nothing else.
+        expect(sent.first, {
+          'event': 'opened',
+          'version': '0.1.0',
+          'surface': surface.name,
+        });
+        for (final payload in sent) {
+          expect(payload['surface'], surface.name);
+        }
       }
-    }
-  });
+    },
+  );
 
-  test('the website sends opened as it opens, and has no consent to show or '
-      'change', () async {
-    // "Exactly as today": `main` awaits `openSession` before `runApp`, and a
-    // build that does not ask has sent `opened` by the time it returns, with
-    // nothing pressed and nothing read from the device.
+  test('opened goes once, as the session opens', () async {
+    // `main` opens the session before `runApp`, and nothing has been pressed
+    // by then.
     final client = _RecordingClient();
-    final session = await _open(client, surface: 'web');
-    expect(session.consent, isNull);
+    _open(client, surface: 'web');
     expect(await client.events(), ['opened']);
   });
 
-  test('a build that does not ask never reads or writes the answer', () async {
+  test('opening a session reads and writes nothing on the device', () async {
     final storage = _Watched();
     SharedPreferencesAsyncPlatform.instance = storage;
-    for (final surface in ['web', 'android', 'Web', '']) {
+    for (final surface in ['web', 'android', 'itch', 'Web', '']) {
       await _openAndPlayOneLevel(surface: surface);
     }
     expect(storage.touched, isEmpty);
-  });
-
-  group('the extension', () {
-    test('sends nothing before an answer, opened included', () async {
-      final client = _RecordingClient();
-      final session = await _open(client, surface: 'extension');
-      expect(session.consent!.value, ConsentChoice.unasked);
-
-      _playOneLevel(session);
-      _playOneLevel(session);
-      expect(await client.reports(), isEmpty);
-    });
-
-    test('sends opened once on Allow, and then reports normally', () async {
-      final client = _RecordingClient();
-      final session = await _open(client, surface: 'extension');
-      // Played before the answer: dropped, not queued.
-      _playOneLevel(session);
-
-      await session.consent!.allow();
-      expect(await client.reports(), [
-        {'event': 'opened', 'version': '0.1.0', 'surface': 'extension'},
-      ]);
-
-      _playOneLevel(session);
-      await session.consent!.allow();
-      expect(await client.events(), [
-        'opened',
-        'level_started',
-        'run_failed',
-        'level_completed',
-      ]);
-      for (final report in await client.reports()) {
-        expect(report['surface'], 'extension');
-      }
-    });
-
-    test('sends nothing, ever, after No thanks', () async {
-      final client = _RecordingClient();
-      final session = await _open(client, surface: 'extension');
-
-      await session.consent!.decline();
-      expect(session.consent!.value, ConsentChoice.declined);
-      _playOneLevel(session);
-      _playOneLevel(session);
-      expect(await client.reports(), isEmpty);
-    });
-
-    test('keeps the answer across a restart', () async {
-      // Allow in one launch: the next sends opened as it opens, and asks
-      // nothing.
-      var client = _RecordingClient();
-      await (await _open(client, surface: 'extension')).consent!.allow();
-
-      client = _RecordingClient();
-      var session = await _open(client, surface: 'extension');
-      expect(session.consent!.value, ConsentChoice.allowed);
-      expect(await client.events(), ['opened']);
-      _playOneLevel(session);
-      expect(await client.events(), hasLength(4));
-
-      // No thanks in one launch: the next sends nothing and asks nothing.
-      await session.consent!.decline();
-      client = _RecordingClient();
-      session = await _open(client, surface: 'extension');
-      expect(session.consent!.value, ConsentChoice.declined);
-      _playOneLevel(session);
-      expect(await client.reports(), isEmpty);
-    });
-
-    test('turned on later, sends opened then; turned off and on again, does '
-        'not send it twice', () async {
-      final client = _RecordingClient();
-      final session = await _open(client, surface: 'extension');
-      final consent = session.consent!;
-      await consent.decline();
-      _playOneLevel(session);
-      expect(await client.reports(), isEmpty);
-
-      // The About screen's row, pressed.
-      await consent.allow();
-      expect(await client.events(), ['opened']);
-      await consent.decline();
-      _playOneLevel(session);
-      await consent.allow();
-      session.analytics.send(GameEvents.levelStarted('starter-002'));
-      expect(await client.events(), ['opened', 'level_started']);
-    });
-
-    test('an answer the device cannot give back asks again', () async {
-      // Something this build never wrote, and storage that fails outright:
-      // both are no answer, so nothing is sent until the player gives one.
-      await SharedPreferencesAsync().setString(ConsentStore.key, 'yes');
-      var client = _RecordingClient();
-      var session = await _open(client, surface: 'extension');
-      expect(session.consent!.value, ConsentChoice.unasked);
-      _playOneLevel(session);
-      expect(await client.reports(), isEmpty);
-
-      SharedPreferencesAsyncPlatform.instance = _Watched();
-      client = _RecordingClient();
-      session = await _open(client, surface: 'extension');
-      expect(session.consent!.value, ConsentChoice.unasked);
-      _playOneLevel(session);
-      expect(await client.reports(), isEmpty);
-
-      // An Allow that cannot be kept still holds for the session that gave
-      // it, and the next launch asks again.
-      await session.consent!.allow();
-      expect(await client.events(), ['opened']);
-      expect(
-        await ConsentStore(SharedPreferencesAsync()).read(),
-        ConsentChoice.unasked,
-      );
-    });
-
-    test('keeps the last of two quick answers', () async {
-      final session = await _open(_RecordingClient(), surface: 'extension');
-      final consent = session.consent!;
-      await Future.wait([consent.allow(), consent.decline()]);
-      expect(
-        await ConsentStore(SharedPreferencesAsync()).read(),
-        ConsentChoice.declined,
-      );
-      await Future.wait([consent.decline(), consent.allow()]);
-      expect(
-        await ConsentStore(SharedPreferencesAsync()).read(),
-        ConsentChoice.allowed,
-      );
-    });
   });
 
   test('a surface the receiver would refuse reports nothing', () async {
@@ -291,8 +136,8 @@ void main() {
       'WEB',
       ' web',
       'web ',
-      'chrome',
-      'extensions',
+      'extension',
+      'webs',
       'ios',
       'android\n',
     ]) {
@@ -301,10 +146,10 @@ void main() {
     }
   });
 
-  test('nothing in lib/ reaches the network except through the gate', () {
-    // The gate is only worth something if it is the only way out. The client
-    // is built in one place, `Reporting._decide`, and what that returns is
-    // handed straight to the gate; nothing else imports the HTTP package.
+  test('nothing in lib/ reaches the network except through Reporting', () {
+    // The decision is only worth something if it is the only way out. The
+    // client is built in one place, `Reporting._decide`, and nothing else
+    // imports the HTTP package.
     const client = 'lib/analytics/http_analytics.dart';
     final built = <String>[];
     final posts = <String>[];
@@ -327,37 +172,31 @@ void main() {
 
     final reporting = File('lib/analytics/reporting.dart').readAsStringSync();
     expect('HttpAnalytics('.allMatches(reporting), hasLength(1));
+    // `opened`, once, and nothing else of its own.
+    expect('.send('.allMatches(reporting), hasLength(1));
     expect(
-      RegExp(r'_ConsentGate\(\s*reports,').allMatches(reporting),
+      'analytics.send(GameEvents.opened())'.allMatches(reporting),
       hasLength(1),
-      reason: 'what _decide returns goes to the gate',
     );
-    expect('.send('.allMatches(reporting), hasLength(2));
   });
 
-  test('main opens the session with the stored answer', () {
-    // No test runs `main`, so the lines that link the answer to the gate are
-    // read here instead: an Allow built beside it, an `opened` sent next to it
-    // or a client built around it would otherwise pass every test above.
+  test('main opens the session as this build was compiled', () {
+    // No test runs `main`, so the lines that start reporting are read here
+    // instead: an endpoint or a surface passed by hand, an `opened` sent next
+    // to it or a client built around it would otherwise pass every test above.
     final source = File('lib/main.dart').readAsStringSync();
 
     expect(
-      RegExp(
-        r'final reporting = await Reporting\.openSession\('
-        r'\s*consent: ConsentStore\(preferences\),',
-      ).allMatches(source),
+      'final analytics = Reporting.openSession(version: appVersion);'
+          .allMatches(source),
       hasLength(1),
     );
     expect('Reporting.openSession('.allMatches(source), hasLength(1));
-    expect('analytics: reporting.analytics,'.allMatches(source), hasLength(1));
-    expect('consent: reporting.consent,'.allMatches(source), hasLength(1));
+    expect('analytics: analytics,'.allMatches(source), hasLength(1));
     for (final bypass in [
       'GameEvents.',
       'HttpAnalytics(',
       'NoAnalytics(',
-      'AnalyticsConsent(',
-      'ConsentChoice.',
-      '.allow(',
       'surface:',
       'endpoint:',
       'client:',

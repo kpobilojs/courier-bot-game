@@ -13,11 +13,9 @@ import 'analytics.dart';
 /// is down, or who runs a blocker, plays exactly the same game. Analytics that
 /// can degrade the thing being measured is worse than no analytics.
 ///
-/// The endpoint must send permissive CORS headers. That is not a detail: it is
-/// what lets the extension declare **no permissions at all**, since a
-/// cross-origin request the server allows needs no host permission — and under
-/// D-022 a permission added later disables the extension for every user until
-/// they approve it.
+/// The endpoint must send permissive CORS headers. That is not a detail: the
+/// game is served from one host and posts to another, and a browser refuses a
+/// cross-origin request the server does not allow.
 class HttpAnalytics implements Analytics {
   HttpAnalytics({
     required this.endpoint,
@@ -32,10 +30,10 @@ class HttpAnalytics implements Analytics {
   /// Build version, so a change in the numbers can be attributed to a release.
   final String version;
 
-  /// Which kind of build this is, so the website's numbers and the
-  /// extension's stay apart. Sent by name; it is not part of [version], which
-  /// stays the one number D-022 keeps in step across the pubspec, the
-  /// manifest and `appVersion`.
+  /// Which kind of build this is, so the website's numbers and the itch.io
+  /// page's stay apart. Sent by name; it is not part of [version], which
+  /// stays the one number D-022 keeps in step across the pubspec and
+  /// `appVersion`.
   final ReportSurface surface;
 
   final Client _client;

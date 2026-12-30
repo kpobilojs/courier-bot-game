@@ -257,10 +257,9 @@ expansion.
 
 ### When the stars ship
 
-Not with the extension. The extension has no endpoint to send them to, and a
-rating that goes nowhere is worse than no rating: it teaches the player that the
-prompt is decoration. Ratings ship **with the web release**, which is when the
-endpoint exists (`docs/PRODUCT.md`, D-025), and not before.
+With a build that has an endpoint to send them to, and not before: a rating that
+goes nowhere is worse than no rating, because it teaches the player that the
+prompt is decoration.
 
 > **Note, 2026-09-17.** The endpoint exists: it has answered since 2026-09-16,
 > the web build reports to it, and the extension is to carry it from the build

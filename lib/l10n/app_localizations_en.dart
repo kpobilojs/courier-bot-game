@@ -59,19 +59,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get consentTitle => 'Help find the levels that are unclear?';
-
-  @override
-  String get consentBody =>
-      'The game would like to send a few anonymous counts: when it is opened, and which levels are started, finished or failed. They help find the levels that are unclear. Nothing in them says who you are, and nothing is sent unless you allow it.';
-
-  @override
-  String get consentAllow => 'Allow';
-
-  @override
-  String get consentDecline => 'No thanks';
-
-  @override
   String get about => 'About';
 
   @override
@@ -85,16 +72,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aboutPrivacyCounts =>
       'The game sends a few anonymous counts to help find unclear levels.';
-
-  @override
-  String get aboutCountsOn => 'Anonymous counts: On';
-
-  @override
-  String get aboutCountsOff => 'Anonymous counts: Off';
-
-  @override
-  String get aboutCountsOffDetail =>
-      'The game sends nothing. Turn this on to send a few anonymous counts that help find unclear levels.';
 
   @override
   String get aboutContact => 'Questions, problems or ideas';
@@ -254,19 +231,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveFailed => 'Progress could not be saved on this device.';
-
-  @override
-  String get reviewInvite =>
-      'Enjoying Courier Bot? A rating helps other players find it.';
-
-  @override
-  String get reviewInviteRate => 'Rate it';
-
-  @override
-  String get reviewInviteRateHint => 'Opens the store page in a new tab.';
-
-  @override
-  String get reviewInviteDismiss => 'No thanks';
 
   @override
   String get run => 'Run';

@@ -2,16 +2,16 @@
 
 **A small logic puzzle: write a short program for a delivery robot, press Run,
 and watch it carry the parcel to the dock — or watch exactly where your plan
-goes wrong.** Built with Flutter from one codebase for the web, a Chrome
-extension and Android, offline-first, in 13 languages. Developed by one person
-directing AI coding agents under a written, repository-enforced process.
+goes wrong.** Built with Flutter from one codebase for the web and Android,
+offline-first, in 13 languages. Developed by one person directing AI coding
+agents under a written, repository-enforced process.
 
 > **Status: paused (December 2026).** The MVP is playable end to end: 50
-> levels, a step-through debugger, 13 languages. It was published as a Chrome
-> extension and a web build in September 2026 and as an itch.io package in
-> October. Android builds a debug APK and was never released. The game is free
-> and every level ships to everyone. This repository is a public snapshot of the
-> code and documents, without history. Details in [docs/STATUS.md](docs/STATUS.md).
+> levels, a step-through debugger, 13 languages. It ships as a website on
+> GitHub Pages and as an itch.io package. Android builds a debug APK and was
+> never released. The game is free and every level ships to everyone. This
+> repository is a public snapshot of the code and documents, without history.
+> Details in [docs/STATUS.md](docs/STATUS.md).
 
 ![Level 50 paused on step 15 of 16: the main program calls the procedure P1, the executing command is highlighted, and the route so far is drawn on the board](tool/store/01-program.png)
 
@@ -35,15 +35,15 @@ The screenshots are rendered from the running app by
     must be *unsolvable* without it;
   - **13 languages** generated from translation sources, with fonts cut to the
     glyphs actually used, and right-to-left layouts tested;
-  - **one build, three surfaces**: web, a Manifest V3 Chrome extension with no
-    permissions and no remote code, and Android;
-  - **offline and private by default**: analytics is compiled out unless a
-    build is given an endpoint, and the extension asks before sending anything;
+  - **one codebase, three surfaces**: the website, a self-contained itch.io
+    package, and Android;
+  - **offline and private by default**: a build reports nothing unless it is
+    given an endpoint;
   - **documentation held to the code**: a CI check fails when a document
     states a level count, language count or file that the code contradicts.
 - **How it was built:** with AI agents (Claude Code, OpenAI Codex) working
   under rules that live in this repository — [AGENTS.md](AGENTS.md), a
-  [decision log](docs/DECISIONS.md) of 78 entries, a
+  [decision log](docs/DECISIONS.md) of 81 entries, a
   [two-agent handoff protocol](docs/agents/PROTOCOL.md) with its own tooling,
   and CI gates. See [How it was built](#how-it-was-built).
 
@@ -93,22 +93,21 @@ that the bundled fonts — cut down to the characters each script actually uses 
 can draw every string. Arabic and Urdu are laid out right to left, Urdu in
 Nastaliq, and widget tests assert where the engine actually places characters.
 
-**One build, three surfaces.** The web build is the Flutter web output served
-with its own renderer (no CDN). The Chrome extension is that build plus a
-manifest: [`tool/build_extension.sh`](tool/build_extension.sh) refuses to pack
-anything that would fetch remote code, declare a permission, or carry an
-inline script (which Manifest V3 silently refuses to run — a lesson recorded in
-[D-076](docs/DECISIONS.md)). Android is the same code in the official scaffold;
-a manual workflow builds a debug APK.
+**One codebase, three surfaces.** The web build is the Flutter web output served
+with its own renderer (no CDN). The itch.io package is that build made to run
+from any path: [`tool/build_itch.sh`](tool/build_itch.sh) refuses to pack one
+that would fetch the renderer from a CDN, register a service worker, or leave
+out the privacy page. Android is the same code in the official scaffold; a
+manual workflow builds a debug APK.
 
 **Privacy is designed, not bolted on.** The game has no account and keeps
 progress on the device. Analytics is four anonymous events with no identifiers
 and arrival times rounded to the hour, and it is **off unless the build is
 given `COURIER_ANALYTICS_ENDPOINT`** — the default is a no-op implementation,
-and nothing in this repository passes an endpoint. The Chrome extension asks
-before sending anything. The receiver in [`server/`](server/README.md) refuses
-anything the game does not send and stores no IP addresses, and a test reads
-the Dart event definitions and fails if the receiver's schema drifts from them.
+and nothing in this repository passes an endpoint. The receiver in
+[`server/`](server/README.md) refuses anything the game does not send and
+stores no IP addresses, and a test reads the Dart event definitions and fails
+if the receiver's schema drifts from them.
 [docs/ANALYTICS.md](docs/ANALYTICS.md) and
 [`web/legal/privacy.html`](web/legal/privacy.html) describe it; two tests hold
 that page to what the code sends.
@@ -131,7 +130,7 @@ Every level is open from the first launch, in every build (D-080).
 
 ```bash
 tool/build_web.sh               # release web build in build/web
-tool/build_extension.sh         # Chrome extension in build/extension (load unpacked)
+tool/build_itch.sh              # itch.io package in build/courier-bot-itch.zip
 flutter build apk --debug       # Android debug APK
 ```
 
@@ -141,7 +140,6 @@ Optional build-time settings, all off by default:
 |---|---|
 | `COURIER_ANALYTICS_ENDPOINT=https://…` | Turns on the four anonymous events, posted to that address |
 | `COURIER_CONTACT_URL=https://…` | Adds a "Questions, problems or ideas" row on the About screen |
-| `COURIER_REVIEW_URL=https://…` | Store listing that the review invitation links to |
 
 The analytics receiver runs locally with
 `pip install -r server/requirements.txt` and uvicorn; see
@@ -157,12 +155,12 @@ python3 -m unittest discover -s server         # analytics receiver
 python3 -m unittest discover -s tool -p 'test_*.py'
 ```
 
-- **About 460 Dart tests in 63 files**: the simulator and solver; every bundled
+- **About 380 Dart tests in 61 files**: the simulator and solver; every bundled
   level (solvable at par, needs what it teaches, demo still delivers); widget
   tests for the editor, debugger, failure and completion flows; layout at phone
   and desktop sizes; keyboard-only play; right-to-left rendering; persistence;
-  analytics and consent, including that nothing is sent
-  before consent and that the privacy page names every field.
+  analytics, including that a build without an endpoint sends nothing and that
+  the privacy page names what a report carries.
 - **Python tests** for the analytics receiver (schema, size limits, CORS, no IP
   stored), the report that reads its data, the plural-form parser, and the
   agent handoff state machine.
@@ -203,8 +201,7 @@ decisions and the checks all live in the repository, where the next session
 - **Automatic checks over good intentions.** "A metric may reject, never
   accept" ([D-033](docs/DECISIONS.md)): art is measured automatically, but only
   a person accepts it, and every rejected sheet becomes a regression fixture.
-  The documentation checker exists because prose drifted from the code; the
-  inline-script check exists because a published build once failed to start.
+  The documentation checker exists because prose drifted from the code.
   Most checks name, in their own comments, the incident that produced them.
 - **External audit.** A separate Claude session audited the project cold; its
   findings were accepted, deferred or declined explicitly
@@ -217,11 +214,11 @@ lib/
   game/domain/        simulator, solver, commands, level model (pure Dart)
   game/application/   game session: running, stepping, outcomes
   game/presentation/  board painter, sprites, program strip, layouts
+  app/                the application widget, boot overlay, links out
   levels/             catalogue, loader, level list, About screen, language picker
   persistence/        progress repository, retired-key cleanup
   progression/        progression controller
-  analytics/          events, consent, HTTP client (off by default)
-  review/             store review invitation (off unless configured)
+  analytics/          events, HTTP client (off by default)
   theme/              colours, materials, focus ring, script fonts
   l10n/               generated localisations (do not edit by hand)
 assets/levels/        50 level files (starter + depot packs)
@@ -229,7 +226,7 @@ assets/art/           sprite atlases; assets/fonts/ subset Noto fonts + OFL.txt
 server/               analytics receiver (Python)
 tool/                 build scripts, solver/level tools, l10n pipeline, art metrics,
                       screenshot tools, docs checker, agent handoff tool
-web/, extension/, android/   platform shells
+web/, android/        platform shells
 docs/                 design, decisions, process
 ```
 

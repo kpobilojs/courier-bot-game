@@ -13,8 +13,7 @@ void main() {
     // "Everything you have" is a compression puzzle -- nine slots for a
     // thirteen-command route -- and it used to be level 14, between two levels
     // that ask far less. The owner moved it to 29, where the difficulty fits
-    // and where the review invitation that follows it lands after a real win
-    // (D-052).
+    // (D-055).
     //
     // Its id stayed starter-014, because progress is keyed by id: renaming the
     // file to match the new position would erase every record of solving it.

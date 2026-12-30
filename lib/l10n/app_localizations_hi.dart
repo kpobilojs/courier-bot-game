@@ -59,19 +59,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get consentTitle => 'अस्पष्ट स्तर ढूँढने में मदद करेंगे?';
-
-  @override
-  String get consentBody =>
-      'खेल कुछ गुमनाम आँकड़े भेजना चाहता है: खेल कब खोला जाता है, और कौन-से स्तर शुरू हुए, पूरे हुए या असफल रहे। इनसे अस्पष्ट स्तरों का पता लगाने में मदद मिलती है। इनमें ऐसा कुछ नहीं होता जिससे पता चले कि आप कौन हैं, और आपकी अनुमति के बिना कुछ भी नहीं भेजा जाता।';
-
-  @override
-  String get consentAllow => 'अनुमति दें';
-
-  @override
-  String get consentDecline => 'नहीं, धन्यवाद';
-
-  @override
   String get about => 'गेम के बारे में';
 
   @override
@@ -85,16 +72,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get aboutPrivacyCounts =>
       'खेल कुछ गुमनाम आँकड़े भेजता है, ताकि अस्पष्ट स्तरों का पता लगाया जा सके।';
-
-  @override
-  String get aboutCountsOn => 'गुमनाम आँकड़े: चालू';
-
-  @override
-  String get aboutCountsOff => 'गुमनाम आँकड़े: बंद';
-
-  @override
-  String get aboutCountsOffDetail =>
-      'खेल कुछ नहीं भेजता। इसे चालू करने पर खेल कुछ गुमनाम आँकड़े भेजता है, जिनसे अस्पष्ट स्तरों का पता लगाने में मदद मिलती है।';
 
   @override
   String get aboutContact => 'सवाल, समस्याएँ या सुझाव';
@@ -253,19 +230,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get saveFailed => 'इस डिवाइस पर प्रगति सहेजी नहीं जा सकी।';
-
-  @override
-  String get reviewInvite =>
-      'Courier Bot पसंद आ रहा है? आपकी रेटिंग से दूसरे खिलाड़ी इस खेल को ढूँढ पाते हैं।';
-
-  @override
-  String get reviewInviteRate => 'रेटिंग दें';
-
-  @override
-  String get reviewInviteRateHint => 'स्टोर का पेज नए टैब में खुलता है।';
-
-  @override
-  String get reviewInviteDismiss => 'नहीं, धन्यवाद';
 
   @override
   String get run => 'चलाएँ';

@@ -59,19 +59,6 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get consentTitle => 'غیر واضح لیول تلاش کرنے میں مدد کریں گے؟';
-
-  @override
-  String get consentBody =>
-      'کھیل چند گمنام اعداد و شمار بھیجنا چاہتا ہے: کھیل کب کھولا جاتا ہے، اور کون سے لیول شروع، مکمل یا ناکام ہوئے۔ ان سے غیر واضح لیول تلاش کرنے میں مدد ملتی ہے۔ ان میں ایسا کچھ نہیں جس سے پتا چلے کہ آپ کون ہیں، اور آپ کی اجازت کے بغیر کچھ نہیں بھیجا جاتا۔';
-
-  @override
-  String get consentAllow => 'اجازت دیں';
-
-  @override
-  String get consentDecline => 'نہیں، شکریہ';
-
-  @override
   String get about => 'گیم کے بارے میں';
 
   @override
@@ -85,16 +72,6 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get aboutPrivacyCounts =>
       'کھیل چند گمنام اعداد و شمار بھیجتا ہے تاکہ غیر واضح لیول تلاش کیے جا سکیں۔';
-
-  @override
-  String get aboutCountsOn => 'گمنام اعداد و شمار: آن';
-
-  @override
-  String get aboutCountsOff => 'گمنام اعداد و شمار: آف';
-
-  @override
-  String get aboutCountsOffDetail =>
-      'کھیل کچھ نہیں بھیجتا۔ آن کرنے پر کھیل چند گمنام اعداد و شمار بھیجتا ہے تاکہ غیر واضح لیول تلاش کیے جا سکیں۔';
 
   @override
   String get aboutContact => 'سوالات، مسائل یا تجاویز';
@@ -253,19 +230,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get saveFailed => 'اس ڈیوائس پر پیش رفت محفوظ نہ ہو سکی۔';
-
-  @override
-  String get reviewInvite =>
-      'کیا آپ کو Courier Bot پسند آ رہا ہے؟ آپ کی ریٹنگ سے دوسرے کھلاڑی یہ کھیل ڈھونڈ پاتے ہیں۔';
-
-  @override
-  String get reviewInviteRate => 'ریٹنگ دیں';
-
-  @override
-  String get reviewInviteRateHint => 'اسٹور کا صفحہ نئے ٹیب میں کھلتا ہے۔';
-
-  @override
-  String get reviewInviteDismiss => 'نہیں، شکریہ';
 
   @override
   String get run => 'چلائیں';

@@ -1,4 +1,3 @@
-import 'package:courier_bot/analytics/consent.dart';
 import 'package:courier_bot/l10n/languages.dart';
 import 'package:courier_bot/persistence/local_progress_repository.dart';
 import 'package:courier_bot/persistence/progress_state.dart';
@@ -15,14 +14,16 @@ void main() {
         InMemorySharedPreferencesAsync.empty();
   });
 
-  test('what the daily accrual kept is removed, and nothing else', () async {
-    // As a device that ran a build from before D-080 has it.
+  test('what removed features kept is removed, and nothing else', () async {
+    // As a device that ran builds from before D-080 and D-081 has it.
     final preferences = SharedPreferencesAsync();
     await preferences.setString(
       'courier_bot_first_seen_v1',
       DateTime(2026, 9, 2).toIso8601String(),
     );
     await preferences.setBool('courier_bot_url_unlock_v1', true);
+    await preferences.setString('courier_bot_counts_consent_v1', 'allowed');
+    await preferences.setStringList('courier_bot_review_invitation_v1', ['29']);
     // And everything the privacy page says the game keeps.
     final progress = LocalProgressRepository(preferences);
     await progress.save(
@@ -31,26 +32,30 @@ void main() {
         bestCommandCounts: {'starter-001': 5},
       ),
     );
-    final consent = ConsentStore(preferences);
-    expect(await consent.write(ConsentChoice.allowed), isTrue);
     await preferences.setString('courier_bot_language_v1', 'de');
-    await preferences.setStringList('courier_bot_review_invitation_v1', ['29']);
 
     await RetiredKeys.remove(preferences);
 
     expect(await preferences.getString('courier_bot_first_seen_v1'), isNull);
     expect(await preferences.getBool('courier_bot_url_unlock_v1'), isNull);
+    expect(
+      await preferences.getString('courier_bot_counts_consent_v1'),
+      isNull,
+    );
+    expect(
+      await preferences.getStringList('courier_bot_review_invitation_v1'),
+      isNull,
+    );
     expect((await progress.load()).completedLevelIds, {'starter-001'});
     expect((await progress.load()).bestCommandCounts, {'starter-001': 5});
-    expect(await consent.read(), ConsentChoice.allowed);
     expect(
       (await LocaleController.create(preferences)).value,
       const Locale('de'),
     );
-    expect(
-      await preferences.getStringList('courier_bot_review_invitation_v1'),
-      ['29'],
-    );
+    expect(await preferences.getKeys(), {
+      'courier_bot_progress_v1',
+      'courier_bot_language_v1',
+    });
   });
 
   test('storage that cannot be reached does not stop the launch', () async {

@@ -54,7 +54,7 @@ would be counted as a player:
 curl -i http://127.0.0.1:8099/healthz
 
 curl -i -X OPTIONS http://127.0.0.1:8099/v1/events \
-  -H 'Origin: chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' \
+  -H 'Origin: https://example.github.io' \
   -H 'Access-Control-Request-Method: POST' \
   -H 'Access-Control-Request-Headers: content-type'
 
@@ -88,25 +88,21 @@ below.
 ## Which build sent it
 
 Every report the game sends names its **surface**: `web` for the website,
-`extension` for the Chrome extension, `itch` for the itch.io package, and
-`android`, which no build sends yet and is accepted now so the Android app will
-not need a change here. It is the
-one field that may be absent, for a reason that will not go away quickly: the
-web build before it sent none, and an extension installed before it keeps
-sending none until it updates. So:
+`itch` for the itch.io package, and `android`, which no build sends yet and is
+accepted now so the Android app will not need a change here. It is the one
+field that may be absent, because builds from before it existed send none. So:
 
 - a report **without** `surface` is stored byte for byte as it was before the
   field existed;
 - a report **with** one is stored with it after `version` and before `hour`,
   wherever the body put the key;
-- a `surface` that is not exactly one of the four names — `Web`, `chrome`,
+- a `surface` that is not exactly one of the three names — `Web`, `extension`,
   an empty string, `null`, a number — is refused like any other value the game
   does not send: answered 204, and not stored.
 
 The builds decide it, not the running game: `deploy-web.yml` passes
-`COURIER_SURFACE=web`, `tool/build_extension.sh` passes `extension` and
-`tool/build_itch.sh` passes `itch`; a build given none is `web` for the web and
-`android` otherwise. `test_events.py` holds the names to `ReportSurface` in
+`COURIER_SURFACE=web` and `tool/build_itch.sh` passes `itch`; a build given none
+is `web` for the web and `android` otherwise. `test_events.py` holds the names to `ReportSurface` in
 `lib/analytics/analytics.dart`, and every value a workflow or build script
 passes to them.
 
@@ -140,7 +136,7 @@ is read a chunk at a time and never past 2 KB, so one that goes over is
 answered at that point, unread beyond it and with `connection: close`; its
 size cannot cost memory. And a value must be one the game can send — a level
 id is lower-case ASCII and three digits, not any 64 characters — which is what
-keeps a row at 154 bytes at most, and 132 without a `surface`, so the disk fills
+keeps a row at 152 bytes at most, and 132 without a `surface`, so the disk fills
 only as fast as players do.
 
 **The disk is not an optimisation.** Without it a typical host's filesystem is
@@ -154,8 +150,9 @@ curve until two things are corrected: level ids are not catalogue positions
 (D-055), and the first rows are the operator's own setup checks. `tool/events_report.py` does both,
 and says at the top of its output what the numbers cannot mean. It also prints
 how many rows each surface sent, with the rows from before `surface` as
-`unknown (before surface)`, and `--surface web`, `extension`, `android` or
-`unknown` counts one of them alone.
+`unknown (before surface)`, and `--surface web`, `android`, `itch` or
+`unknown` counts one of them alone. Rows the retired Chrome extension sent
+(D-081) are still read, under `extension`.
 
 Copy the file off the service's disk into `analytics-data/events.jsonl`
 (ignored by git) and run `python3 tool/events_report.py`. The copy is the only

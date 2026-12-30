@@ -49,6 +49,9 @@ lib/
     boot_overlay.dart           # conditional export: stub / web
     boot_overlay_stub.dart
     boot_overlay_web.dart       # the loading steps the web build shows (D-047)
+    open_link.dart              # conditional export: stub / web, and which addresses it takes
+    open_link_stub.dart         # no way out of the game off the web yet
+    open_link_web.dart          # a new tab through window.open, no package
   game/
     domain/
       command.dart
@@ -86,7 +89,6 @@ lib/
     material_surface.dart       # the iron-and-maple construction (D-046)
     tactile_press.dart          # the press motion shared by every control
     focus_ring.dart             # where the keyboard is (D-069)
-    compact_key.dart            # the small maple key under a sentence: review, consent
     courier_layout.dart         # the column width, applied per screen (#43)
   levels/
     level_catalog.dart          # the catalogue and its order
@@ -104,16 +106,7 @@ lib/
   analytics/
     analytics.dart              # the event taxonomy, and a no-op default
     http_analytics.dart         # plain JSON to one endpoint, no SDK, no IDs
-    reporting.dart              # whether a session reports, as which surface, and the one gate
-    consent.dart                # the extension's Allow / No thanks, under its own key (D-071)
-    consent_card.dart           # the question at the top of the extension's level list
-  review/
-    review_invitation.dart      # the two store invitations and their own key (D-052)
-    review_invitation_prompt.dart  # the sentence and two keys, in the console
-    review_listing.dart         # which review URLs it links to; the packer runs it too
-    open_link.dart              # conditional export: stub / web
-    open_link_stub.dart         # no way out of the game yet; Android goes here
-    open_link_web.dart          # a new tab through window.open, no package
+    reporting.dart              # whether a session reports, and as which surface
   experiments/                  # planned lightweight seam
     experiment_config.dart
     experiment_service.dart

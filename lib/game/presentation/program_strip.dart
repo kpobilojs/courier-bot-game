@@ -265,10 +265,9 @@ class _RowSelectState extends State<_RowSelect> {
         // the one selected.
         includeFocusSemantics: false,
         // Both intents, as an ink well takes both: Space and Enter send
-        // ActivateIntent on the desktop platforms, but in a browser -- the
-        // Chrome extension, where the keyboard is -- Flutter sends Enter as
-        // ButtonActivateIntent, and a row that took only the first answered
-        // Space alone.
+        // ActivateIntent on the desktop platforms, but in a browser Flutter
+        // sends Enter as ButtonActivateIntent, and a row that took only the
+        // first answered Space alone.
         actions: {
           ActivateIntent: CallbackAction<ActivateIntent>(
             onInvoke: (_) {
