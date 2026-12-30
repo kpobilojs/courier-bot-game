@@ -11,6 +11,7 @@ import 'package:courier_bot/levels/level_catalog.dart';
 import 'package:courier_bot/persistence/progress_repository.dart';
 import 'package:courier_bot/persistence/progress_state.dart';
 import 'package:courier_bot/progression/progression_controller.dart';
+import 'package:courier_bot/theme/script_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,6 +22,14 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 /// do not read has to be able to leave that language without reading a word of
 /// it.
 void main() {
+  // Opening the globe loads thirteen scripts' faces in the background, and the
+  // engine announces each one when it lands. Loaded before any screen is up,
+  // none lands after the last one is gone, which Flutter 3.50 fails a test for.
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await ScriptFonts.ensureAll();
+  });
+
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
