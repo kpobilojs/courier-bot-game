@@ -15,6 +15,7 @@ import 'package:courier_bot/progression/progression_controller.dart';
 import 'package:courier_bot/theme/courier_colors.dart';
 import 'package:courier_bot/theme/courier_theme.dart';
 import 'package:courier_bot/theme/focus_ring.dart';
+import 'package:courier_bot/theme/script_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +29,14 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 /// Enter and Space press it, Esc is the back arrow, and coming back to the
 /// list puts the keyboard back on what opened the screen.
 void main() {
+  // Opening the globe loads thirteen scripts' faces in the background, and the
+  // engine announces each one when it lands. Loaded before any screen is up,
+  // none lands after the last one is gone, which Flutter 3.50 fails a test for.
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await ScriptFonts.ensureAll();
+  });
+
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
